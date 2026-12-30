@@ -2572,11 +2572,11 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate, onGoHome }) {
         initialUseSample={createWithSample}
         editingAlbum={editingAlbum}
         onCancel={() => { setEditingAlbum(null); setScreen('dashboard'); }}
-        onPublishAlbum={async (draft) => {
+        onPublishAlbum={async (draft, onProgress) => {
           const norm = normalizeAlbum(draft);
           if (editingAlbum) {
             const slug = editingAlbum.shareSlug || norm.shareSlug || '';
-            const updated = {
+            let updated = {
               ...norm,
               id: editingAlbum.id,
               shareSlug: slug,
@@ -2584,27 +2584,29 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate, onGoHome }) {
               completedAt: editingAlbum.completedAt || Date.now(),
               status: editingAlbum.status || 'completed'
             };
+            if (slug && isBackendConfigured) {
+              updated = (await publishAlbumBackend(user.id, updated, onProgress)) || updated;
+            }
             const nextAlbums = albums.map((a) => (a.id === editingAlbum.id ? updated : a));
             setAlbums(nextAlbums);
             setActiveId(updated.id);
             await dbSet(storageKey, nextAlbums).catch(console.error);
-            if (slug) {
-              await dbSet(`${PUBLIC_PREFIX}${slug}`, updated).catch(console.error);
-              if (isBackendConfigured) await publishAlbumBackend(user.id, updated).catch(console.error);
-            }
+            if (slug) await dbSet(`${PUBLIC_PREFIX}${slug}`, updated).catch(console.error);
             setEditingAlbum(null);
             setScreen('dashboard');
             setToast('Album updated & synced to live link!');
             return;
           }
           const slug = `${norm.id.slice(-7)}-${Math.random().toString(36).slice(2, 6)}`;
-          const published = { ...norm, shareSlug: slug, publishedAt: Date.now(), completedAt: Date.now(), status: 'completed' };
+          let published = { ...norm, shareSlug: slug, publishedAt: Date.now(), completedAt: Date.now(), status: 'completed' };
+          if (isBackendConfigured) {
+            published = (await publishAlbumBackend(user.id, published, onProgress)) || published;
+          }
           const nextAlbums = [published, ...albums];
           setAlbums(nextAlbums);
           setActiveId(published.id);
           await dbSet(storageKey, nextAlbums).catch(console.error);
           await dbSet(`${PUBLIC_PREFIX}${slug}`, published).catch(console.error);
-          if (isBackendConfigured) await publishAlbumBackend(user.id, published).catch(console.error);
           setScreen('publish');
           setToast('Album streamed to showcase! Share link & QR ready.');
         }}

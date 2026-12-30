@@ -834,6 +834,31 @@ export function EventFoldCreator({
   const [musicStatus, setMusicStatus] = useState({ type: '', text: '' });
   const [dragIdx, setDragIdx] = useState(null);
   const [livePreviewOpen, setLivePreviewOpen] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishText, setPublishText] = useState('');
+  const [publishError, setPublishError] = useState('');
+
+  const handlePublishClick = async () => {
+    if (publishing || !canPublish) return;
+    setPublishing(true);
+    setPublishError('');
+    setPublishText(`Preparing ${sheets.length} sheet(s)...`);
+    try {
+      await onPublishAlbum(buildDraftAlbum(), (done, total, label) => {
+        if (total > 0 && label !== 'Publishing live link') {
+          setPublishText(`${label || 'Uploading'} (${done}/${total})...`);
+        } else {
+          setPublishText(label || 'Publishing live link...');
+        }
+      });
+    } catch (err) {
+      console.error('Publish failed:', err);
+      setPublishError(err?.message || 'Could not publish album. Please try again.');
+    } finally {
+      setPublishing(false);
+      setPublishText('');
+    }
+  };
   const audioRef = useRef(null);
   const creatorMusicInputRef = useRef(null);
 
@@ -1427,17 +1452,26 @@ export function EventFoldCreator({
             </div>
           </label>
 
+          {publishError && (
+            <div className="efs-mm-status err" style={{ marginBottom: 12 }}>{publishError}</div>
+          )}
+
           <div className="efs-card-footer">
             <span className="efs-req-hint">
-              {sheets.length === 0 ? 'Add at least 1 sheet to save' : `${sheets.length} sheet(s) ready${backCover ? ' + Front & Back cover' : ' + Front cover'}`}
+              {publishing
+                ? (publishText || 'Uploading & publishing...')
+                : (sheets.length === 0 ? 'Add at least 1 sheet to save' : `${sheets.length} sheet(s) ready${backCover ? ' + Front & Back cover' : ' + Front cover'}`)}
             </span>
             <button
               type="button"
               className="efs-btn-purple lg"
-              disabled={!canPublish}
-              onClick={() => onPublishAlbum(buildDraftAlbum())}
+              disabled={!canPublish || publishing}
+              onClick={handlePublishClick}
             >
-              {editingAlbum ? 'Save Changes' : 'Stream to Showcase'} <ArrowRight size={15} />
+              {publishing
+                ? (publishText || 'Publishing...')
+                : (editingAlbum ? 'Save Changes' : 'Stream to Showcase')}
+              {!publishing && <ArrowRight size={15} />}
             </button>
           </div>
         </section>

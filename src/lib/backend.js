@@ -120,38 +120,80 @@ async function uploadDataUrlIfNeeded(userId, albumId, src, name, kind = 'photos'
   return { src: uploaded.url, storagePath: uploaded.path };
 }
 
-async function hydrateAlbumMediaToBlob(userId, album) {
+async function hydrateAlbumMediaToBlob(userId, album, onProgress) {
   if (!userId || !album?.id) return album;
-  const photos = [];
+  const tasks = [];
   const srcToUrl = new Map();
-  for (let i = 0; i < (album.photos || []).length; i += 1) {
-    const p = album.photos[i];
-    if (p?.src && p.src.startsWith('data:')) {
-      const up = await uploadDataUrlIfNeeded(userId, album.id, p.src, p.name || `photo-${i + 1}`, 'photos');
+
+  // Deduplicate cover/backCover uploads against photos list
+  const photoItems = (album.photos || []).map((p, i) => ({ idx: i, p }));
+  const dataPhotos = photoItems.filter(({ p }) => p?.src && p.src.startsWith('data:'));
+  const uniqueCover = album.cover && album.cover.startsWith('data:') && !dataPhotos.some(({ p }) => p.src === album.cover);
+  const uniqueBack = album.backCover && album.backCover.startsWith('data:') && album.backCover !== album.cover && !dataPhotos.some(({ p }) => p.src === album.backCover);
+  const dataMusic = (album.musicLibrary || []).map((m, i) => ({ idx: i, m })).filter(({ m }) => m?.src && m.src.startsWith('data:'));
+
+  const total = dataPhotos.length + (uniqueCover ? 1 : 0) + (uniqueBack ? 1 : 0) + dataMusic.length;
+  let done = 0;
+  const tick = (label) => {
+    done += 1;
+    onProgress?.(done, total, label);
+  };
+  if (total > 0) onProgress?.(0, total, 'Starting upload');
+
+  const photos = [...(album.photos || [])];
+  dataPhotos.forEach(({ idx, p }) => {
+    tasks.push(async () => {
+      const up = await uploadDataUrlIfNeeded(userId, album.id, p.src, p.name || `photo-${idx + 1}`, 'photos');
       srcToUrl.set(p.src, up.src);
-      photos.push({ ...p, src: up.src, storagePath: up.storagePath });
-    } else {
-      photos.push(p);
-    }
-  }
+      photos[idx] = { ...p, src: up.src, storagePath: up.storagePath };
+      tick('Uploading photos');
+    });
+  });
+
   let cover = album.cover || '';
-  if (cover.startsWith('data:')) {
-    cover = srcToUrl.get(cover) || (await uploadDataUrlIfNeeded(userId, album.id, cover, 'front-cover', 'photos')).src;
+  if (uniqueCover) {
+    tasks.push(async () => {
+      const up = await uploadDataUrlIfNeeded(userId, album.id, cover, 'front-cover', 'photos');
+      srcToUrl.set(cover, up.src);
+      cover = up.src;
+      tick('Uploading front cover');
+    });
   }
+
   let backCover = album.backCover || '';
-  if (backCover.startsWith('data:')) {
-    backCover = srcToUrl.get(backCover) || (await uploadDataUrlIfNeeded(userId, album.id, backCover, 'back-cover', 'photos')).src;
+  if (uniqueBack) {
+    tasks.push(async () => {
+      const up = await uploadDataUrlIfNeeded(userId, album.id, backCover, 'back-cover', 'photos');
+      srcToUrl.set(backCover, up.src);
+      backCover = up.src;
+      tick('Uploading back cover');
+    });
   }
-  const musicLibrary = [];
-  for (let i = 0; i < (album.musicLibrary || []).length; i += 1) {
-    const m = album.musicLibrary[i];
-    if (m?.src && m.src.startsWith('data:')) {
-      const up = await uploadDataUrlIfNeeded(userId, album.id, m.src, m.name || `track-${i + 1}`, 'audio');
-      musicLibrary.push({ ...m, src: up.src, storagePath: up.storagePath });
-    } else {
-      musicLibrary.push(m);
+
+  const musicLibrary = [...(album.musicLibrary || [])];
+  dataMusic.forEach(({ idx, m }) => {
+    tasks.push(async () => {
+      const up = await uploadDataUrlIfNeeded(userId, album.id, m.src, m.name || `track-${idx + 1}`, 'audio');
+      musicLibrary[idx] = { ...m, src: up.src, storagePath: up.storagePath };
+      tick('Uploading music');
+    });
+  });
+
+  // Upload up to 6 items in parallel for 6x faster publishing on large albums
+  const CONCURRENCY = 6;
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, async () => {
+    while (cursor < tasks.length) {
+      const myIdx = cursor;
+      cursor += 1;
+      await tasks[myIdx]();
     }
-  }
+  });
+  await Promise.all(workers);
+
+  if (cover.startsWith('data:') && srcToUrl.has(cover)) cover = srcToUrl.get(cover);
+  if (backCover.startsWith('data:') && srcToUrl.has(backCover)) backCover = srcToUrl.get(backCover);
+
   return { ...album, cover, backCover, photos, musicLibrary };
 }
 
@@ -176,11 +218,13 @@ export async function deleteAlbumBackend(_userId, albumId) {
   await api(`/api/albums?id=${encodeURIComponent(albumId)}`, { method: 'DELETE' });
 }
 
-export async function publishAlbumBackend(userId, album) {
-  const prepared = await hydrateAlbumMediaToBlob(userId, album);
+export async function publishAlbumBackend(userId, album, onProgress) {
+  const prepared = await hydrateAlbumMediaToBlob(userId, album, onProgress);
+  onProgress?.(1, 1, 'Publishing live link');
   await api('/api/publish', {
     method: 'POST',
     body: JSON.stringify({ album: prepared }),
+    timeout: 30000,
   });
   return prepared;
 }

@@ -4,7 +4,7 @@ import { json, methodNotAllowed } from '../server/http.js';
 import { errorResponse } from '../server/errors.js';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
-const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/mp4', 'audio/aac', 'audio/webm'];
+const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/webm', 'audio/flac', 'video/mp4'];
 
 async function handler(request) {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
