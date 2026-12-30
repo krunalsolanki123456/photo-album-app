@@ -711,12 +711,18 @@ export function EventFoldDashboard({
               </a>
             )}
 
-            <form onSubmit={handleSavePassword} className="efs-sm-pw-form">
-              <span className="efs-block-label">CLIENT PASSWORD (OPTIONAL)</span>
+            <form onSubmit={handleSavePassword} className="efs-sm-pw-form" autoComplete="off">
+              <span className="efs-block-label">CLIENT ACCESS CODE (OPTIONAL)</span>
               <div className="efs-sm-pw-row">
                 <input
                   type="text"
-                  placeholder="Enter password (e.g. 2026)"
+                  name="album-share-code"
+                  autoComplete="new-password"
+                  spellCheck={false}
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  data-form-type="other"
+                  placeholder="Enter code (e.g. 2026)"
                   value={pwDraft}
                   onChange={(e) => setPwDraft(e.target.value)}
                 />
@@ -1047,8 +1053,19 @@ export function EventFoldCreator({
             </label>
 
             <label className="efs-field">
-              <span>CLIENT PASSWORD (OPTIONAL)</span>
-              <input type="text" placeholder="e.g. 1234" value={clientPassword} onChange={(e) => setClientPassword(e.target.value)} />
+              <span>CLIENT ACCESS CODE (OPTIONAL)</span>
+              <input
+                type="text"
+                name="album-access-code"
+                autoComplete="new-password"
+                spellCheck={false}
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-form-type="other"
+                placeholder="e.g. 1234"
+                value={clientPassword}
+                onChange={(e) => setClientPassword(e.target.value)}
+              />
             </label>
 
             <div className="efs-field">

@@ -6791,15 +6791,27 @@ function PublicShareView({ slug, currentUser, onExit }) {
   if (album.clientPassword && !unlocked) {
     return (
       <main className="efs-pw-gate">
-        <form className="efs-pw-card" onSubmit={(e) => {
+        <form className="efs-pw-card" autoComplete="off" onSubmit={(e) => {
           e.preventDefault();
           if (pwInput.trim() === album.clientPassword) { setUnlocked(true); setPwError(''); }
-          else setPwError('Incorrect password. Please try again.');
+          else setPwError('Incorrect code. Please try again.');
         }}>
           <div className="efs-pw-ico"><Lock size={24} /></div>
           <h1>{album.title || 'Private Album'}</h1>
-          <p>Enter the client password shared by your studio to unlock this 3D album.</p>
-          <input type="password" value={pwInput} onChange={(e) => { setPwInput(e.target.value); setPwError(''); }} placeholder="Enter client password" autoFocus />
+          <p>Enter the access code shared by your studio to unlock this 3D album.</p>
+          <input
+            type="text"
+            name="album-unlock-code"
+            autoComplete="one-time-code"
+            spellCheck={false}
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
+            value={pwInput}
+            onChange={(e) => { setPwInput(e.target.value); setPwError(''); }}
+            placeholder="Enter access code"
+            autoFocus
+          />
           {pwError && <small className="efs-pw-err">{pwError}</small>}
           <button type="submit" className="efs-btn-purple lg" style={{ width: '100%' }}>Unlock 3D Album</button>
           <button type="button" className="efs-pw-back" onClick={onExit}>Back to Flipora</button>
@@ -6852,15 +6864,27 @@ function PublicStudioView({ handle, currentUser, onExit }) {
     if (activeAlbum.clientPassword && unlockedId !== activeAlbum.id) {
       return (
         <main className="efs-pw-gate">
-          <form className="efs-pw-card" onSubmit={(e) => {
+          <form className="efs-pw-card" autoComplete="off" onSubmit={(e) => {
             e.preventDefault();
             if (pwInput.trim() === activeAlbum.clientPassword) { setUnlockedId(activeAlbum.id); setPwError(''); }
-            else setPwError('Incorrect password. Please try again.');
+            else setPwError('Incorrect code. Please try again.');
           }}>
             <div className="efs-pw-ico"><Lock size={24} /></div>
             <h1>{activeAlbum.title || 'Private Album'}</h1>
-            <p>Enter the client password shared by this studio to unlock this 3D album.</p>
-            <input type="password" value={pwInput} onChange={(e) => { setPwInput(e.target.value); setPwError(''); }} placeholder="Enter client password" autoFocus />
+            <p>Enter the access code shared by this studio to unlock this 3D album.</p>
+            <input
+              type="text"
+              name="studio-album-unlock-code"
+              autoComplete="one-time-code"
+              spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
+              value={pwInput}
+              onChange={(e) => { setPwInput(e.target.value); setPwError(''); }}
+              placeholder="Enter access code"
+              autoFocus
+            />
             {pwError && <small className="efs-pw-err">{pwError}</small>}
             <button type="submit" className="efs-btn-purple lg" style={{ width: '100%' }}>Unlock 3D Album</button>
             <button type="button" className="efs-pw-back" onClick={() => { setActiveAlbum(null); setPwInput(''); setPwError(''); }}>Back to Studio</button>
