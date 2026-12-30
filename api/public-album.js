@@ -2,7 +2,7 @@ import { getDb } from '../server/db.js';
 import { json, methodNotAllowed } from '../server/http.js';
 import { errorResponse } from '../server/errors.js';
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'GET') return methodNotAllowed(['GET']);
   try {
     const slug = new URL(request.url).searchParams.get('slug');
@@ -19,3 +19,5 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const GET = handler;

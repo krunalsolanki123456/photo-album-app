@@ -10,7 +10,7 @@ function parsePath(pathname) {
   return { userId: parts[1], albumId: parts[3] };
 }
 
-export default async function handler(request) {
+async function handler(request) {
   if (!['GET', 'DELETE'].includes(request.method)) return methodNotAllowed(['GET', 'DELETE']);
   try {
     const url = new URL(request.url);
@@ -64,3 +64,6 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const GET = handler;
+export const DELETE = handler;

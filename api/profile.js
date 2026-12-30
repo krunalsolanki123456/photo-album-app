@@ -3,7 +3,7 @@ import { publicUser, requireSession } from '../server/auth.js';
 import { json, methodNotAllowed, readJson } from '../server/http.js';
 import { errorResponse } from '../server/errors.js';
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'PATCH') return methodNotAllowed(['PATCH']);
   try {
     const session = await requireSession(request);
@@ -38,3 +38,5 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const PATCH = handler;

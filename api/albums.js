@@ -23,7 +23,7 @@ function mediaPaths(album) {
   return [...new Set([...photos, ...music])];
 }
 
-export default async function handler(request) {
+async function handler(request) {
   if (!['GET', 'POST', 'DELETE'].includes(request.method)) return methodNotAllowed(['GET', 'POST', 'DELETE']);
   try {
     const session = await requireSession(request);
@@ -71,3 +71,7 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const GET = handler;
+export const POST = handler;
+export const DELETE = handler;

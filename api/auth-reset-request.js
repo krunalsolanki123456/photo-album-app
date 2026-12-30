@@ -22,7 +22,7 @@ async function sendResetEmail({ to, resetUrl }) {
   return true;
 }
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
   try {
     const body = await readJson(request);
@@ -60,3 +60,5 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const POST = handler;

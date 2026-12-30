@@ -3,7 +3,7 @@ import { createSession, publicUser, sessionCookie, verifyPassword } from '../ser
 import { json, methodNotAllowed, readJson } from '../server/http.js';
 import { errorResponse } from '../server/errors.js';
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
   try {
     const body = await readJson(request);
@@ -31,3 +31,5 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const POST = handler;

@@ -3,7 +3,7 @@ import { requireSession } from '../server/auth.js';
 import { json, methodNotAllowed, readJson } from '../server/http.js';
 import { errorResponse } from '../server/errors.js';
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
   try {
     const session = await requireSession(request);
@@ -40,3 +40,5 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const POST = handler;

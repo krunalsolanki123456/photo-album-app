@@ -2,7 +2,7 @@ import { clearSessionCookie, revokeSession } from '../server/auth.js';
 import { json, methodNotAllowed } from '../server/http.js';
 import { errorResponse } from '../server/errors.js';
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
   try {
     await revokeSession(request);
@@ -11,3 +11,5 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const POST = handler;

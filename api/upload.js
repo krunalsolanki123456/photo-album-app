@@ -6,7 +6,7 @@ import { errorResponse } from '../server/errors.js';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/mp4', 'audio/aac', 'audio/webm'];
 
-export default async function handler(request) {
+async function handler(request) {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
   try {
     const body = await request.json();
@@ -36,3 +36,5 @@ export default async function handler(request) {
     return errorResponse(error);
   }
 }
+
+export const POST = handler;
