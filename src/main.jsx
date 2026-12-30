@@ -1,12 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowLeft, BookOpen, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, Crown,
-  FileText, GripVertical, ImagePlus, LayoutGrid, LogOut, Music, Pause, Play,
+  ArrowLeft, ArrowRight, BookOpen, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Copy, Crown,
+  FileText, Gift, GripVertical, ImagePlus, LayoutGrid, LogOut, Music, Pause, Play,
   Plus, Save, Share2, Trash2, Type, Upload, User, Volume2, VolumeX, Heart, X, ZoomIn, ZoomOut, Move, RotateCcw, Eye, EyeOff, Sparkles,
-  Bell, Undo2, Redo2, Maximize2, Edit3, Image as ImageIcon, Sliders, Palette, Sticker, Layers, Search
+  Undo2, Redo2, Maximize2, Edit3, Image as ImageIcon, Sliders, Palette, Sticker, Layers, Search,
+  Calendar, Clock, Grid, List, SlidersHorizontal, ArrowUpRight, CheckCircle2, MoreHorizontal,
+  Star, Truck, Send, Instagram, Facebook, Youtube, SkipBack, SkipForward,
+  Menu, ShieldCheck, Download, Link2, HelpCircle, Lock, Unlock, RotateCw, FlipHorizontal2, FlipVertical2, Sun
 } from 'lucide-react';
 import './styles.css';
+import FliporaLanding from './fliporaLanding';
+import {
+  EventFoldDashboard,
+  EventFoldCreator,
+  StudioLivePreviewModal,
+  ROYAL_STYLES
+} from './eventfoldStudio';
+import './fliporaTheme.css';
 import {
   isBackendConfigured,
   deleteAlbumBackend,
@@ -36,105 +47,87 @@ const PUBLIC_PREFIX = 'public_album_v1:';
 
 const PLANS = [
   {
-    id: 'trial',
-    name: 'Trial',
-    duration: '7 Days',
-    durationDays: 7,
-    price: 0,
-    priceLabel: 'Free',
-    albums: 1,
-    photos: 30,
-    pages: 10,
-    watermark: true,
-    hdDownload: false,
-    badge: '7-Day Free Trial',
-    description: '1 album, limited photos, watermark preview',
-    features: [
-      '7 Days duration (Free)',
-      '1 album allowed',
-      'Limited photos (30 photos)',
-      'Watermark preview',
-      'Basic page layouts & text'
-    ]
-  },
-  {
-    id: 'single',
-    name: 'Single Album',
-    duration: '30 Days',
-    durationDays: 30,
-    price: 299,
-    priceLabel: '₹299',
+    id: "single",
+    name: "One Link Pass",
+    tagline: "1 Live-Link 3D Album · Music & QR",
+    duration: "/ album",
+    durationDays: 365,
+    price: 99,
+    oldPrice: "₹199",
+    priceLabel: "₹99",
     albums: 1,
     photos: 100,
-    pages: 30,
+    pages: 60,
     watermark: false,
     hdDownload: true,
-    badge: 'Single Event',
-    description: '1 album, 100 photos, HD PDF download',
+    badge: "Single Album",
+    description: "1 live-link 3D album with music, password & QR",
     features: [
-      '30 Days duration',
-      '1 album allowed',
-      '100 photos storage',
-      'HD PDF download',
-      'No watermark on preview',
-      'All 12 wedding layouts'
+      "1 Live-Link 3D Digital Album",
+      "Background Music (MP3 / Presets)",
+      "Optional Password Protection",
+      "Print-Ready QR Code & Mobile Fit"
     ]
   },
   {
-    id: 'quarterly',
-    name: 'Quarterly',
-    duration: '3 Months',
-    durationDays: 90,
-    price: 699,
-    priceLabel: '₹699',
+    id: "monthly",
+    name: "Creator Monthly",
+    tagline: "Up to 3 Live Links / day · Custom MP3",
+    duration: "/ mo",
+    durationDays: 30,
+    price: 199,
+    oldPrice: "₹499",
+    priceLabel: "₹199",
     popular: true,
-    albums: 5,
-    photos: 500,
-    pages: 100,
-    watermark: false,
-    hdDownload: true,
-    badge: 'Most Popular',
-    description: '5 albums, 500 photos',
-    features: [
-      '3 Months duration',
-      '5 albums allowed',
-      '500 photos storage',
-      'HD PDF download',
-      'Background music & scrapbook themes',
-      'Public sharing links'
-    ]
-  },
-  {
-    id: 'yearly',
-    name: 'Yearly',
-    duration: '12 Months',
-    durationDays: 365,
-    price: 1999,
-    priceLabel: '₹1,999',
-    popular: false,
-    vip: true,
-    albums: 20,
-    photos: 2000,
+    albums: 90,
+    photos: 3000,
     pages: Infinity,
     watermark: false,
     hdDownload: true,
-    badge: 'Best Value',
-    description: '20 albums, higher storage and priority support',
+    badge: "Most Popular",
+    description: "Only ~₹20 / album · Save 60% vs. single pass",
     features: [
-      '12 Months duration',
-      '20 albums allowed',
-      'Higher storage (2000+ photos)',
-      'Unlimited pages & HD PDF',
-      '24/7 Priority support',
-      'All premium features included'
+      "Up to 3 Live Album Links / day",
+      "Custom MP3 / WAV Soundtracks",
+      "Client Password Lock on Every Link",
+      "WhatsApp Share & Print-Ready QR"
+    ]
+  },
+  {
+    id: "yearly",
+    name: "Creator Yearly",
+    tagline: "All Year · Up to 3 Live Links / day",
+    duration: "/ yr",
+    durationDays: 365,
+    price: 899,
+    oldPrice: "₹3,999",
+    priceLabel: "₹899",
+    popular: false,
+    vip: true,
+    albums: 1000,
+    photos: 30000,
+    pages: Infinity,
+    watermark: false,
+    hdDownload: true,
+    badge: "Save 85%",
+    description: "Only ~₹7 / album · Save 85% vs. single pass",
+    features: [
+      "Everything in Monthly (All Year)",
+      "Up to 3 Live Album Links / day",
+      "Zero-Cut Phone, iPad & Desktop View",
+      "Priority Support & Fast Hosting"
     ]
   }
 ];
 const PLAN_MAP = Object.fromEntries(PLANS.map((p) => [p.id, p]));
-// Compatibility aliases for existing sessions:
-PLAN_MAP.free = PLAN_MAP.trial;
+// Compatibility aliases for existing sessions & old links:
+PLAN_MAP.free = PLAN_MAP.single;
+PLAN_MAP.trial = PLAN_MAP.single;
 PLAN_MAP.starter = PLAN_MAP.single;
-PLAN_MAP.plus = PLAN_MAP.quarterly;
+PLAN_MAP.pro = PLAN_MAP.monthly;
+PLAN_MAP.plus = PLAN_MAP.monthly;
+PLAN_MAP.quarterly = PLAN_MAP.monthly;
+PLAN_MAP.business = PLAN_MAP.yearly;
 PLAN_MAP.unlimited = PLAN_MAP.yearly;
 
 const LAYOUTS = [
@@ -162,6 +155,7 @@ const LAYOUTS = [
 const LAYOUT_MAP = Object.fromEntries(LAYOUTS.map((l) => [l.id, l]));
 
 const FONTS = [
+  { value: 'Great Vibes', label: 'Great Vibes (Wedding Calligraphy)' },
   { value: 'Playfair Display', label: 'Playfair Display (Luxury Serif)' },
   { value: 'Dancing Script', label: 'Dancing Script (Romantic Cursive)' },
   { value: 'Alex Brush', label: 'Alex Brush (Royal Calligraphy)' },
@@ -170,6 +164,16 @@ const FONTS = [
   { value: 'Brush Script MT', label: 'Brush Script (Handwritten)' },
   { value: 'Courier New', label: 'Courier (Typewriter)' }
 ];
+
+const FRAME_SHAPES = [
+  { id: 'rect', label: 'Rect', radius: '0px', clip: 'none' },
+  { id: 'rounded', label: 'Rounded', radius: '16px', clip: 'none' },
+  { id: 'circle', label: 'Circle', radius: '50%', clip: 'none' },
+  { id: 'arch', label: 'Arch', radius: '999px 999px 6px 6px', clip: 'none' },
+  { id: 'pill', label: 'Pill', radius: '999px', clip: 'none' },
+  { id: 'heart', label: 'Heart', radius: '0px', clip: 'polygon(50% 92%, 12% 58%, 4% 38%, 10% 18%, 26% 10%, 42% 16%, 50% 28%, 58% 16%, 74% 10%, 90% 18%, 96% 38%, 88% 58%)' }
+];
+const FRAME_SHAPE_MAP = Object.fromEntries(FRAME_SHAPES.map((s) => [s.id, s]));
 
 const WEDDING_QUOTE_PRESETS = [
   { title: 'Together Always', text: 'Together Always ♡', font: 'Dancing Script', fontSize: 32, style: 'gold' },
@@ -189,26 +193,39 @@ const SCRAPBOOK_THEMES = [
   { id: 'vintage', name: 'Vintage Notes', icon: '📷' }
 ];
 const ALBUM_TEMPLATES = [
-  { id: 'wedding', name: 'Wedding (12×36)', eventType: 'Wedding', storyMode: true, theme: 'love', coverStyle: 'photo', icon: '💍', sizeStyle: '12x36', aspectRatio: '3/2', hint: '12×36 Spread · 3:2 Page' },
-  { id: 'general', name: 'Classic Album', eventType: 'General', storyMode: false, theme: 'kraft', coverStyle: 'photo', icon: '📖', sizeStyle: '12x36', aspectRatio: '3/2', hint: '3:2 Standard Landscape' },
-  { id: 'birthday', name: 'Birthday', eventType: 'Birthday', storyMode: true, theme: 'birthday', coverStyle: 'photo', icon: '🎂', sizeStyle: '12x36', aspectRatio: '3/2' },
-  { id: 'baby', name: 'Baby First Year', eventType: 'Baby', storyMode: true, theme: 'baby', coverStyle: 'minimal', icon: '🧸', sizeStyle: '12x36', aspectRatio: '3/2' },
-  { id: 'travel', name: 'Travel Story', eventType: 'Travel', storyMode: true, theme: 'travel', coverStyle: 'photo', icon: '✈️', sizeStyle: '12x36', aspectRatio: '3/2' },
-  { id: 'family', name: 'Family Heritage', eventType: 'Family', storyMode: true, theme: 'kraft', coverStyle: 'photo', icon: '❤', sizeStyle: '12x36', aspectRatio: '3/2' }
+  { id: 'wedding', name: 'Wedding (16:9 HD)', eventType: 'Wedding', storyMode: true, theme: 'love', coverStyle: 'photo', icon: '💍', sizeStyle: '16x9', aspectRatio: '16/9', hint: '16:9 HD Widescreen Spread' },
+  { id: 'general', name: 'Classic Album', eventType: 'General', storyMode: false, theme: 'kraft', coverStyle: 'photo', icon: '📖', sizeStyle: '16x9', aspectRatio: '16/9', hint: '16:9 Standard Widescreen' },
+  { id: 'birthday', name: 'Birthday', eventType: 'Birthday', storyMode: true, theme: 'birthday', coverStyle: 'photo', icon: '🎂', sizeStyle: '16x9', aspectRatio: '16/9' },
+  { id: 'baby', name: 'Baby First Year', eventType: 'Baby', storyMode: true, theme: 'baby', coverStyle: 'minimal', icon: '🧸', sizeStyle: '16x9', aspectRatio: '16/9' },
+  { id: 'travel', name: 'Travel Story', eventType: 'Travel', storyMode: true, theme: 'travel', coverStyle: 'photo', icon: '✈️', sizeStyle: '16x9', aspectRatio: '16/9' },
+  { id: 'family', name: 'Family Heritage', eventType: 'Family', storyMode: true, theme: 'kraft', coverStyle: 'photo', icon: '❤', sizeStyle: '16x9', aspectRatio: '16/9' }
 ];
 
 const ALBUM_SIZES = [
   {
+    id: '16x9',
+    name: '16 : 9 Widescreen',
+    title: '16 : 9 HD Widescreen Spread',
+    spread: '16 : 9 Widescreen HD Spread',
+    leaf: '16 : 9 HD Leaf',
+    aspectRatio: '16/9',
+    ratioValue: 16 / 9,
+    resolution: '1920 × 1080 px (16:9 HD)',
+    badge: '★ 16:9 HD Recommended',
+    recommended: true,
+    hint: 'Ultra-wide cinematic 16:9 HD digital & print format'
+  },
+  {
     id: '12x36',
-    name: '12 × 36 inch',
-    title: '12 × 36" Wedding Spread',
+    name: '12 × 36 inch (16:9 Widescreen)',
+    title: '12 × 36" HD Wedding Spread',
     spread: '36 × 12" Spread',
     leaf: '18 × 12" Leaf',
-    aspectRatio: '3/2',
-    ratioValue: 1.5,
-    resolution: '1800 × 1200 px (3:2 Leaf)',
-    badge: '★ Most Popular Wedding',
-    recommended: true,
+    aspectRatio: '16/9',
+    ratioValue: 16 / 9,
+    resolution: '1920 × 1080 px (16:9 HD)',
+    badge: 'Classic Wedding',
+    recommended: false,
     hint: 'Karizma & Canvera standard Indian wedding format'
   },
   {
@@ -217,9 +234,9 @@ const ALBUM_SIZES = [
     title: '12 × 30" Medium Spread',
     spread: '30 × 12" Spread',
     leaf: '15 × 12" Leaf',
-    aspectRatio: '5/4',
-    ratioValue: 1.25,
-    resolution: '1500 × 1200 px (5:4 Leaf)',
+    aspectRatio: '16/9',
+    ratioValue: 16 / 9,
+    resolution: '1600 × 900 px (16:9 Spread)',
     badge: 'Compact Wedding',
     recommended: false,
     hint: 'Ideal for reception, sangeet & ring ceremony'
@@ -243,9 +260,9 @@ const ALBUM_SIZES = [
     title: '10 × 14" Classic Landscape',
     spread: '28 × 10" Spread',
     leaf: '14 × 10" Leaf',
-    aspectRatio: '7/5',
-    ratioValue: 1.4,
-    resolution: '1400 × 1000 px (7:5 Leaf)',
+    aspectRatio: '16/9',
+    ratioValue: 16 / 9,
+    resolution: '1600 × 900 px (16:9 Landscape)',
     badge: 'Classic Storybook',
     recommended: false,
     hint: 'Pre-wedding, family heritage & portrait albums'
@@ -256,9 +273,9 @@ const ALBUM_SIZES = [
     title: '8 × 12" Pocket / Mini',
     spread: '16 × 12" Spread',
     leaf: '12 × 8" Pocket',
-    aspectRatio: '3/2',
-    ratioValue: 1.5,
-    resolution: '1200 × 800 px (3:2 Pocket)',
+    aspectRatio: '16/9',
+    ratioValue: 16 / 9,
+    resolution: '1280 × 720 px (16:9 720p HD)',
     badge: 'Mini Gift Book',
     recommended: false,
     hint: 'Gift copy for parents, bridesmaids & travel'
@@ -285,21 +302,67 @@ function openDb() {
   });
 }
 async function dbGet(key) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
-    req.onsuccess = () => resolve(req.result || null);
-    req.onerror = () => reject(req.error);
-  });
+  let localVal = null;
+  try {
+    const db = await openDb();
+    localVal = await new Promise((resolve, reject) => {
+      const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch { /* fallback to dev sync */ }
+
+  if (import.meta.env.DEV && !isBackendConfigured) {
+    try {
+      const isPublic = String(key).startsWith(PUBLIC_PREFIX);
+      if (isPublic || !localVal) {
+        const res = await fetch(`/__flipora_sync/kv?key=${encodeURIComponent(key)}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.value != null) {
+            try {
+              const db = await openDb();
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE, 'readwrite');
+                tx.objectStore(STORE).put(data.value, key);
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+              });
+            } catch { /* ignore cache write errors */ }
+            return data.value;
+          }
+        }
+      }
+      // If local IndexedDB already has albums created earlier on localhost, push once to LAN store
+      if (localVal && !isPublic) {
+        fetch('/__flipora_sync/kv', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key, value: localVal })
+        }).catch(() => {});
+      }
+    } catch { /* ignore offline sync errors */ }
+  }
+  return localVal;
 }
 async function dbSet(key, value) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(value, key);
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-  });
+  try {
+    const db = await openDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(value, key);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch { /* still mirror to dev sync */ }
+
+  if (import.meta.env.DEV && !isBackendConfigured) {
+    fetch('/__flipora_sync/kv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key, value })
+    }).catch(() => {});
+  }
 }
 
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -315,8 +378,54 @@ const photoAdjust = (photo) => {
     panY: clamp(defaultPanY, -150, 150),
     focusX: clamp(Number.isFinite(legacyX) ? legacyX : 50, 0, 100),
     focusY: clamp(Number.isFinite(legacyY) ? legacyY : 50, 0, 100),
-    rotation: ((Number(photo?.rotation) || 0) % 360 + 360) % 360
+    rotation: ((Number(photo?.rotation) || 0) % 360 + 360) % 360,
+    flipX: Boolean(photo?.flipX),
+    flipY: Boolean(photo?.flipY),
+    brightness: clamp(Number.isFinite(Number(photo?.brightness)) ? Number(photo.brightness) : 100, 50, 150),
+    contrast: clamp(Number.isFinite(Number(photo?.contrast)) ? Number(photo.contrast) : 100, 50, 150),
+    saturation: clamp(Number.isFinite(Number(photo?.saturation)) ? Number(photo.saturation) : 100, 0, 200),
+    sepia: clamp(Number.isFinite(Number(photo?.sepia)) ? Number(photo.sepia) : 0, 0, 100),
+    grayscale: clamp(Number.isFinite(Number(photo?.grayscale)) ? Number(photo.grayscale) : 0, 0, 100),
+    opacity: clamp(Number.isFinite(Number(photo?.opacity)) ? Number(photo.opacity) : 100, 10, 100),
+    borderWidth: clamp(Number.isFinite(Number(photo?.borderWidth)) ? Number(photo.borderWidth) : 0, 0, 24),
+    borderColor: photo?.borderColor || '#ffffff',
+    radius: clamp(Number.isFinite(Number(photo?.radius)) ? Number(photo.radius) : 0, 0, 120),
+    shadow: Boolean(photo?.shadow),
+    framePreset: photo?.framePreset || 'none',
+    filterPreset: photo?.filterPreset || 'original',
+    fitMode: photo?.fitMode === 'contain' ? 'contain' : 'cover'
   };
+};
+
+const PHOTO_FILTER_PRESETS = [
+  { id: 'original', label: 'Original', values: { brightness: 100, contrast: 100, saturation: 100, sepia: 0, grayscale: 0 } },
+  { id: 'warm', label: 'Warm', values: { brightness: 104, contrast: 105, saturation: 118, sepia: 22, grayscale: 0 } },
+  { id: 'cool', label: 'Cool', values: { brightness: 102, contrast: 106, saturation: 88, sepia: 0, grayscale: 0 } },
+  { id: 'bw', label: 'B&W', values: { brightness: 104, contrast: 118, saturation: 0, sepia: 0, grayscale: 100 } },
+  { id: 'sepia', label: 'Sepia', values: { brightness: 102, contrast: 104, saturation: 70, sepia: 72, grayscale: 0 } },
+  { id: 'vintage', label: 'Vintage', values: { brightness: 96, contrast: 92, saturation: 78, sepia: 36, grayscale: 0 } },
+  { id: 'vivid', label: 'Vivid', values: { brightness: 104, contrast: 114, saturation: 138, sepia: 0, grayscale: 0 } },
+  { id: 'matte', label: 'Matte', values: { brightness: 108, contrast: 84, saturation: 86, sepia: 10, grayscale: 0 } }
+];
+
+const PHOTO_FRAME_PRESETS = [
+  { id: 'none', label: 'Clean', values: { framePreset: 'none', borderWidth: 0, borderColor: '#ffffff', radius: 0, shadow: false } },
+  { id: 'white', label: 'Matte', values: { framePreset: 'white', borderWidth: 8, borderColor: '#ffffff', radius: 2, shadow: true } },
+  { id: 'polaroid', label: 'Polaroid', values: { framePreset: 'polaroid', borderWidth: 8, borderColor: '#fffdf9', radius: 4, shadow: true } },
+  { id: 'rounded', label: 'Rounded', values: { framePreset: 'rounded', borderWidth: 0, borderColor: '#ffffff', radius: 18, shadow: true } },
+  { id: 'circle', label: 'Oval', values: { framePreset: 'circle', borderWidth: 4, borderColor: '#ffffff', radius: 120, shadow: true } },
+  { id: 'gold', label: 'Gold', values: { framePreset: 'gold', borderWidth: 7, borderColor: '#c9a252', radius: 2, shadow: true } },
+  { id: 'dark', label: 'Studio', values: { framePreset: 'dark', borderWidth: 8, borderColor: '#1e1916', radius: 2, shadow: true } }
+];
+
+const buildPhotoFilter = (adjust) => {
+  const parts = [];
+  if (adjust.brightness !== 100) parts.push(`brightness(${adjust.brightness}%)`);
+  if (adjust.contrast !== 100) parts.push(`contrast(${adjust.contrast}%)`);
+  if (adjust.saturation !== 100) parts.push(`saturate(${adjust.saturation}%)`);
+  if (adjust.sepia > 0) parts.push(`sepia(${adjust.sepia}%)`);
+  if (adjust.grayscale > 0) parts.push(`grayscale(${adjust.grayscale}%)`);
+  return parts.length ? parts.join(' ') : undefined;
 };
 const fileSignature = (file) => `${file.name}::${file.size}::${file.lastModified}`;
 const fileToDataUrl = (file) => new Promise((resolve, reject) => {
@@ -399,14 +508,90 @@ function getPresetAudioTracks() {
 function readUsers() {
   try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]'); } catch { return []; }
 }
-function writeUsers(users) { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users)); }
+function writeUsers(users) {
+  localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+  if (import.meta.env.DEV && !isBackendConfigured) {
+    fetch('/__flipora_sync/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(users)
+    }).catch(() => {});
+  }
+}
+async function syncUsersWithDevServer() {
+  const local = readUsers();
+  if (!import.meta.env.DEV || isBackendConfigured) return local;
+  try {
+    const res = await fetch('/__flipora_sync/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(local)
+    });
+    if (res.ok) {
+      const merged = await res.json();
+      if (Array.isArray(merged)) {
+        localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(merged));
+        return merged;
+      }
+    }
+  } catch { /* ignore */ }
+  return local;
+}
+// Pure-JS SHA-256 fallback so http://<LAN-IP>:5174 produces the EXACT same hash as localhost!
+function sha256HexFallback(str) {
+  const utf8 = unescape(encodeURIComponent(str));
+  const bytes = [];
+  for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while ((bytes.length % 64) !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 0x100000000);
+  const lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+  bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const R = (n, x) => (x >>> n) | (x << (32 - n));
+  for (let i = 0; i < bytes.length; i += 64) {
+    const W = new Array(64);
+    for (let t = 0; t < 16; t++) {
+      W[t] = (bytes[i + t*4] << 24) | (bytes[i + t*4 + 1] << 16) | (bytes[i + t*4 + 2] << 8) | bytes[i + t*4 + 3];
+    }
+    for (let t = 16; t < 64; t++) {
+      const s0 = R(7, W[t-15]) ^ R(18, W[t-15]) ^ (W[t-15] >>> 3);
+      const s1 = R(17, W[t-2]) ^ R(19, W[t-2]) ^ (W[t-2] >>> 10);
+      W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = R(6, e) ^ R(11, e) ^ R(25, e);
+      const ch = (e & f) ^ (~e & g);
+      const T1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = R(2, a) ^ R(13, a) ^ R(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const T2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + T1) | 0; d = c; c = b; b = a; a = (T1 + T2) | 0;
+    }
+    H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+  }
+  return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
 async function hashPassword(value) {
   if (globalThis.crypto?.subtle) {
     const bytes = new TextEncoder().encode(value);
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
   }
-  return btoa(value);
+  return sha256HexFallback(value);
 }
 function planPrice(plan) {
   if (!plan || plan.price === 0) return 'Free';
@@ -420,8 +605,9 @@ function blankPage() {
     textColor: '#2b211a', textStyle: 'clean',
     textBoxes: [],
     musicId: '',
+    pageBgColor: '#fffdf9', pageBgImage: '', pageBgBlur: 0, pageBgDim: 20, pageTexture: 'none', pageEffect: 'none', showPageNumber: true, pageNumberPos: 'bottom-right',
     storyMode: false, scrapbookTheme: 'kraft', frameStyle: 'polaroid',
-    storyTitle: '', storyDate: '', storyLocation: '', storyNote: '', stickers: [], scrapbookFrames: {}
+    storyTitle: '', storyDate: '', storyLocation: '', storyNote: '', stickers: [], scrapbookFrames: {}, decorPanels: []
   };
 }
 
@@ -449,7 +635,9 @@ function normalizeAlbum(album) {
       ...album, sizeStyle, sizeName, sizeDimensions, aspectRatio, photos, musicLibrary, musicId, musicScope,
       pages: album.pages.map((p) => {
         const layout = LAYOUT_MAP[p.layout] ? p.layout : 'fullbleed';
-        const slots = Array.from({ length: LAYOUT_MAP[layout].slots }, (_, i) => p.slots?.[i] || null);
+        const baseLen = LAYOUT_MAP[layout].slots;
+        const slotCount = p.storyMode && Array.isArray(p.slots) ? p.slots.length : Math.max(baseLen, Array.isArray(p.slots) ? p.slots.length : 0);
+        const slots = Array.from({ length: slotCount }, (_, i) => p.slots?.[i] || null);
         let textBoxes = Array.isArray(p.textBoxes) ? p.textBoxes : [];
         if (!textBoxes.length && p.text && p.text.trim()) {
           textBoxes = [{
@@ -471,7 +659,8 @@ function normalizeAlbum(album) {
           textPosition: 'free',
           textX: clamp(Number.isFinite(Number(p.textX)) ? Number(p.textX) : 50, 4, 96),
           textY: clamp(Number.isFinite(Number(p.textY)) ? Number(p.textY) : 86, 4, 96),
-          scrapbookFrames: p.scrapbookFrames && typeof p.scrapbookFrames === 'object' ? p.scrapbookFrames : {}
+          scrapbookFrames: p.scrapbookFrames && typeof p.scrapbookFrames === 'object' ? p.scrapbookFrames : {},
+          decorPanels: Array.isArray(p.decorPanels) ? p.decorPanels : []
         };
       })
     };
@@ -484,259 +673,680 @@ function normalizeAlbum(album) {
     pages.push({ ...blankPage(), layout: legacyLayout, musicId, slots: photos.slice(i, i + slotCount).map((p) => p.id) });
   }
   if (!pages.length) pages.push({ ...blankPage(), musicId });
-  return { ...album, sizeStyle, sizeName, sizeDimensions, aspectRatio, photos, pages, musicLibrary, musicId, musicScope, cover: album.cover || photos[0]?.src || '', shareSlug: album.shareSlug || '' };
+  return { ...album, sizeStyle, sizeName, sizeDimensions, aspectRatio, photos, pages, musicLibrary, musicId, musicScope, cover: album.cover || photos[0]?.src || '', backCover: album.backCover || '', royalStyle: album.royalStyle || 'gold', productionDate: album.productionDate || '', clientPassword: album.clientPassword || '', isPublicFeatured: Boolean(album.isPublicFeatured), shareSlug: album.shareSlug || '' };
 }
 
 
-function LandingPage({ onLogin, onRegister }) {
-  const [activeNav, setActiveNav] = useState('flip-home');
-  const [occasionIndex, setOccasionIndex] = useState(0);
-  const [occasionVisible, setOccasionVisible] = useState(() => window.innerWidth <= 480 ? 1 : window.innerWidth <= 760 ? 2 : 4);
-  const [billingView, setBillingView] = useState('monthly');
+function LandingPage({ user, onGoDashboard, onLogin, onRegister, onLogout }) {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeBeat, setActiveBeat] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const [shareCode, setShareCode] = useState("");
+  const [shareError, setShareError] = useState("");
+  const [openFaq, setOpenFaq] = useState(0);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSaved, setNewsletterSaved] = useState(false);
+  const [infoModal, setInfoModal] = useState(null);
+  const [favCards, setFavCards] = useState({});
 
-  const scrollTo = (id) => {
-    setActiveNav(id);
-    const el = document.getElementById(id);
-    if (!el) return;
-    const headerOffset = 78;
-    const elementPosition = el.getBoundingClientRect().top;
-    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-    window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+  const movieTrackRef = useRef(null);
+  const stageRef = useRef(null);
+  const autoRafRef = useRef(0);
+
+  const albumCards = [
+    { id: "wedding", side: "left", depth: "far", title: "Wedding", sub: "12 Editorial Layouts", img: "/assets/landing/occasion-wedding.jpg", plan: "quarterly" },
+    { id: "travel", side: "left", depth: "near", title: "Travel", sub: "16:9 Widescreen", img: "/assets/landing/occasion-travel.jpg", plan: "single" },
+    { id: "baby", side: "right", depth: "near", title: "Baby & Kids", sub: "Soft Scrapbook", img: "/assets/landing/occasion-baby.jpg", plan: "trial" },
+    { id: "family", side: "right", depth: "far", title: "Family", sub: "Golden Hour Classic", img: "/assets/landing/occasion-family.jpg", plan: "quarterly" }
+  ];
+
+  const fallingPhotos = [
+    { src: "/assets/landing/occasion-wedding.jpg", id: 1, x: "-14%", delay: 0.0, rot: -16, sz: "74px" },
+    { src: "/assets/landing/occasion-travel.jpg", id: 2, x: "10%", delay: 0.08, rot: 14, sz: "68px" },
+    { src: "/assets/landing/occasion-baby.jpg", id: 3, x: "-3%", delay: 0.14, rot: -8, sz: "62px" },
+    { src: "/assets/landing/occasion-family.jpg", id: 4, x: "20%", delay: 0.2, rot: 22, sz: "58px" },
+    { src: "/assets/landing/occasion-birthday.jpg", id: 5, x: "-22%", delay: 0.24, rot: -24, sz: "64px" },
+    { src: "/assets/landing/occasion-graduation.jpg", id: 6, x: "4%", delay: 0.3, rot: 11, sz: "60px" },
+    { src: "/assets/landing/kids-birthday-cover.jpg", id: 7, x: "-9%", delay: 0.36, rot: -12, sz: "56px" }
+  ];
+
+  const faqItems = [
+    {
+      q: "Can I try Flipora for free?",
+      a: "Yes! Our 7-Day Trial is completely free — create 1 album with up to 30 photos, build Canva-style custom frames, add music, and preview in 3D."
+    },
+    {
+      q: "Can I edit frames like Photoshop & Canva?",
+      a: "Yes! Resize from all 8 handles, rotate freely with the top knob, switch shapes (Arch, Circle, Heart, Pill, Rounded), upload blurred BG images, and adjust z-index layers."
+    },
+    {
+      q: "Does every page support music?",
+      a: "Yes — pick built-in preset melodies or upload your own MP3/audio tracks for the full album or individual pages."
+    },
+    {
+      q: "How do guests open my shared album?",
+      a: "Publish once to get a private share link & code. Anyone with the link opens the 3D flipbook directly in their browser — no login required."
+    }
+  ];
+
+  // Smooth range normalizer [a, b] -> [0, 1]
+  const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  // One continuous 60fps GPU-driven scroll-movie timeline (0.00 -> 1.00)
+  useEffect(() => {
+    const stage = stageRef.current;
+    const track = movieTrackRef.current;
+    if (!stage || !track) return undefined;
+
+    let rafId = 0;
+
+    const applyProgress = () => {
+      rafId = 0;
+      const rect = track.getBoundingClientRect();
+      const maxScroll = Math.max(1, rect.height - window.innerHeight);
+      const p = clamp(-rect.top / maxScroll, 0, 1);
+      setIsScrolled(window.scrollY > 28);
+
+      // Compute eased sub-phase variables
+      const explode = easeInOut(seg(p, 0.14, 0.38));         // Album splits apart in 3D!
+      const explodeExit = easeInOut(seg(p, 0.42, 0.56));     // Exploded parts slide up/out
+      const stream = seg(p, 0.02, 0.58);                     // Photos cascading downward
+      const assemble = easeInOut(seg(p, 0.46, 0.68));        // Photos snap into live Wedding Spread
+      const assembleExit = easeInOut(seg(p, 0.68, 0.78));    // Spread lifts as curtain wipes
+      const curtain = easeInOut(seg(p, 0.69, 0.81));         // Espresso silk curtain wipe
+      const reveal = easeInOut(seg(p, 0.79, 0.96));          // Final FIND YOUR ALBUM reveal
+
+      const s = stage.style;
+      s.setProperty("--p", p.toFixed(4));
+      s.setProperty("--explode", explode.toFixed(4));
+      s.setProperty("--explode-exit", explodeExit.toFixed(4));
+      s.setProperty("--stream", stream.toFixed(4));
+      s.setProperty("--assemble", assemble.toFixed(4));
+      s.setProperty("--assemble-exit", assembleExit.toFixed(4));
+      s.setProperty("--curtain", curtain.toFixed(4));
+      s.setProperty("--reveal", reveal.toFixed(4));
+
+      // Individual photo snap-in progress (staggered like pouring water/building spread!)
+      s.setProperty("--snap1", easeOut(seg(p, 0.44, 0.56)).toFixed(4));
+      s.setProperty("--snap2", easeOut(seg(p, 0.49, 0.60)).toFixed(4));
+      s.setProperty("--snap3", easeOut(seg(p, 0.53, 0.64)).toFixed(4));
+      s.setProperty("--snap4", easeOut(seg(p, 0.57, 0.67)).toFixed(4));
+      s.setProperty("--title-in", easeOut(seg(p, 0.58, 0.69)).toFixed(4));
+
+      // Active beat indicator
+      const beat = p < 0.16 ? 0 : p < 0.44 ? 1 : p < 0.69 ? 2 : p < 0.80 ? 3 : 4;
+      setActiveBeat((prev) => (prev === beat ? prev : beat));
+      stage.classList.toggle("is-past-intro", p >= 0.38);
+      stage.classList.toggle("is-assemble-active", p >= 0.48 && p < 0.72);
+      stage.classList.toggle("is-reveal-active", p >= 0.80);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(applyProgress);
+    };
+
+    applyProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Stop auto-play on manual wheel/touch
+  useEffect(() => {
+    if (!isAutoPlaying) return undefined;
+    const stop = () => {
+      if (autoRafRef.current) window.cancelAnimationFrame(autoRafRef.current);
+      setIsAutoPlaying(false);
+    };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", stop, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [isAutoPlaying]);
+
+  const jumpToBeat = (beatIdx) => {
+    const track = movieTrackRef.current;
+    if (!track) return;
+    const stops = [0, 0.30, 0.60, 0.76, 0.96];
+    const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: track.offsetTop + maxScroll * (stops[beatIdx] || 0), behavior: "smooth" });
   };
 
-  const [isScrolled, setIsScrolled] = useState(false);
+  // Smooth 1-Click 9-Second Auto-Play Movie Tour (feels just like watching the video!)
+  const playMovieTour = () => {
+    if (isAutoPlaying) {
+      if (autoRafRef.current) window.cancelAnimationFrame(autoRafRef.current);
+      setIsAutoPlaying(false);
+      return;
+    }
+    const track = movieTrackRef.current;
+    if (!track) return;
+    const startTop = track.offsetTop;
+    const endTop = startTop + Math.max(1, track.offsetHeight - window.innerHeight);
+    const duration = 9200;
+    const t0 = performance.now();
+    setIsAutoPlaying(true);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      setIsScrolled(scrollY > 20);
-      const sectionIds = ['flip-home', 'flip-templates', 'flip-features', 'flip-about', 'flip-pricing', 'flip-explore'];
-      const headerOffset = 110;
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sectionIds[i]);
-        if (el && scrollY >= el.offsetTop - headerOffset) {
-          setActiveNav(sectionIds[i]);
-          break;
-        }
+    const step = (now) => {
+      const t = clamp((now - t0) / duration, 0, 1);
+      window.scrollTo(0, startTop + (endTop - startTop) * t);
+      if (t < 1) {
+        autoRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        setIsAutoPlaying(false);
       }
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    autoRafRef.current = window.requestAnimationFrame(step);
+  };
 
-  useEffect(() => {
-    const updateVisible = () => {
-      const nextVisible = window.innerWidth <= 480 ? 1 : window.innerWidth <= 760 ? 2 : 4;
-      setOccasionVisible(nextVisible);
-      setOccasionIndex((v) => Math.min(v, 8 - nextVisible));
-    };
-    window.addEventListener('resize', updateVisible, { passive: true });
-    return () => window.removeEventListener('resize', updateVisible);
-  }, []);
+  const scrollTo = (id) => {
+    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-  const occasionCards = [
-    { title: 'Wedding', icon: '💍', image: '/assets/landing/story-wedding.jpg' },
-    { title: 'Birthday', icon: '🎂', image: '/assets/landing/story-birthday.jpg' },
-    { title: 'Baby', icon: '🧸', image: '/assets/landing/story-baby.jpg' },
-    { title: 'Family', icon: '👨‍👩‍👧', image: '/assets/landing/story-family.jpg' },
-    { title: 'Travel', icon: '✈️', image: '/assets/landing/template-travel.jpg' },
-    { title: 'Festival', icon: '🪔', image: '/assets/landing/template-festive.jpg' },
-    { title: 'School', icon: '🎒', image: '/assets/landing/template-kids.jpg' },
-    { title: 'Love', icon: '❤', image: '/assets/landing/template-love.jpg' }
-  ];
+  const handleOpenSharedAlbum = (e) => {
+    e.preventDefault();
+    const raw = shareCode.trim();
+    if (!raw) { setShareError("Paste a share link or code first."); return; }
+    let slug = raw;
+    if (raw.includes("#/share/")) slug = raw.split("#/share/").pop().split(/[?#]/)[0];
+    else if (raw.includes("/share/")) slug = raw.split("/share/").pop().split(/[?#]/)[0];
+    slug = slug.replace(/^\/+|\/+$/g, "").trim();
+    if (!slug) { setShareError("Invalid share code."); return; }
+    setShareError("");
+    location.hash = `#/share/${encodeURIComponent(slug)}`;
+  };
 
-  const occasionMax = Math.max(0, occasionCards.length - occasionVisible);
-  const nextOccasion = () => setOccasionIndex((v) => v >= occasionMax ? 0 : v + 1);
-  const prevOccasion = () => setOccasionIndex((v) => v <= 0 ? occasionMax : v - 1);
+  const beatLabels = ["Intro", "Explode 3D", "Assemble", "Flip", "Explore"];
 
-  const pricingDisplay = [
-    { ...PLANS[0], displayName: 'Free', sub: 'For casual users', button: 'Get Started', priceText: '₹0' },
-    { ...PLANS[1], displayName: 'Starter', sub: 'For personal use', button: 'Choose Plan', priceText: '₹299', suffix: '/album' },
-    { ...PLANS[2], displayName: 'Standard', sub: 'For most users', button: 'Choose Plan', priceText: '₹699', suffix: '/album' },
-    { ...PLANS[3], displayName: 'Premium', sub: 'For special moments', button: 'Choose Plan', priceText: '₹1,999', suffix: '/album' }
-  ];
+  const infoContent = {
+    privacy: { title: "Privacy Policy", body: "Your albums stay private by default. Shared links only open for people with your unique URL or code, and we never sell your photos." },
+    terms: { title: "Terms of Use", body: "You retain 100% ownership of every photo and caption. Test freely on Trial and upgrade anytime for watermark-free HD PDF export." },
+    support: { title: "Help & Support", body: "Need help with custom frames, background blur, music, or sharing? Check the FAQ above or sign in to your studio." }
+  };
 
-  return <main className="lp-page">
-    <header className={`lp-header ${isScrolled ? 'lp-header-scrolled' : 'lp-header-integrated'}`}>
-      <div className="lp-nav-wrap">
-        <button className="lp-logo" onClick={() => scrollTo('flip-home')} aria-label="Flipora home">
-          <img src="/assets/brand/flipora-logo.png" alt="Flipora" />
-        </button>
-        <nav className="lp-nav-links">
-          <button className={activeNav === 'flip-home' ? 'active' : ''} onClick={() => scrollTo('flip-home')}>Home</button>
-          <button className={activeNav === 'flip-features' ? 'active' : ''} onClick={() => scrollTo('flip-features')}>Features</button>
-          <button className={activeNav === 'flip-templates' ? 'active' : ''} onClick={() => scrollTo('flip-templates')}>Templates</button>
-          <button className={activeNav === 'flip-pricing' ? 'active' : ''} onClick={() => scrollTo('flip-pricing')}>Pricing</button>
-          <button className={activeNav === 'flip-explore' ? 'active' : ''} onClick={() => scrollTo('flip-explore')}>Explore</button>
-          <button className={activeNav === 'flip-about' ? 'active' : ''} onClick={() => scrollTo('flip-about')}>About</button>
-        </nav>
-        <div className="lp-nav-actions">
-          <button className="lp-search" aria-label="Search">⌕</button>
-          <button className="lp-login" onClick={onLogin}>Login</button>
-          <button className="lp-cta" onClick={() => onRegister('trial')}>Get Started</button>
-        </div>
-      </div>
-    </header>
+  return (
+    <main className="smv-root">
+      {/* Minimal Glass Header (exact POUR / PLAY feel) */}
+      <header className={`smv-header ${isScrolled ? "is-scrolled" : ""}`}>
+        <div className="smv-header-inner">
+          <button className="smv-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Flipora Home">
+            <img src="/assets/brand/flipora-logo.png" alt="Flipora" />
+          </button>
 
-    <div className="lp-hero-unified-wrapper">
-      <section id="flip-home" className="lp-hero">
-        <div className="lp-hero-inner">
-          <div className="lp-hero-copy">
-            <div className="lp-kicker">TURN MOMENTS INTO MEMORIES</div>
-            <h1>Beautiful <span>Photo Albums</span> Made Easy</h1>
-            <p>Create stunning digital albums with the feel of a real photo book.<br />Add photos, text, music and beautiful layouts — all in minutes.</p>
-            <div className="lp-hero-buttons">
-              <button className="lp-main-btn" onClick={() => onRegister('trial')}>Start Creating Free <ChevronRight size={17} /></button>
-              <button className="lp-watch-btn" onClick={() => scrollTo('flip-features')}><i><Play size={13} fill="currentColor" /></i> Watch Video</button>
-            </div>
-            <div className="lp-trust-line"><span>✓ No design skills required</span><span>✓ Works on all devices</span><span>✓ Beautiful templates</span></div>
+          <nav className="smv-nav">
+            <button onClick={() => jumpToBeat(1)}>3D Layers</button>
+            <button onClick={() => jumpToBeat(2)}>Assembly</button>
+            <button onClick={() => jumpToBeat(4)}>Albums</button>
+            <button onClick={() => scrollTo("smv-pricing")}>Pricing</button>
+            <button onClick={() => scrollTo("smv-faq")}>FAQ</button>
+          </nav>
+
+          <div className="smv-head-actions">
+            <button className={`smv-play-tour ${isAutoPlaying ? "active" : ""}`} onClick={playMovieTour} title="Auto-play scroll animation">
+              {isAutoPlaying ? <Pause size={12} /> : <Play size={12} fill="currentColor" />}
+              <span>{isAutoPlaying ? "Pause" : "Watch Tour"}</span>
+            </button>
+            {user ? (
+              <button className="smv-pill-dark" onClick={onGoDashboard}>My Studio <ArrowRight size={13} /></button>
+            ) : (
+              <>
+                <button className="smv-link-btn smv-desk" onClick={onLogin}>Log in</button>
+                <button className="smv-pill-dark smv-desk" onClick={() => onRegister("trial")}>Sign up</button>
+              </>
+            )}
+            <button className="smv-burger" onClick={() => setMobileMenuOpen((v) => !v)} aria-label="Menu">
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
-          <div className="lp-hero-visual">
-            <div className="lp-leaf lp-leaf-a"></div><div className="lp-leaf lp-leaf-b"></div>
-            <div className="lp-hero-book"><img src="/assets/landing/hero-album.jpg" alt="Flipora family photo album" /></div>
-            <div className="lp-sticky">Collect<br />Create<br />Share<br />Forever ♡</div>
-            <div className="lp-camera-deco">◉</div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="smv-mobile-menu">
+            <button onClick={() => { setMobileMenuOpen(false); jumpToBeat(1); }}>3D Exploded Album</button>
+            <button onClick={() => { setMobileMenuOpen(false); jumpToBeat(2); }}>Live Page Assembly</button>
+            <button onClick={() => { setMobileMenuOpen(false); jumpToBeat(4); }}>Album Styles</button>
+            <button onClick={() => scrollTo("smv-pricing")}>Pricing</button>
+            <button onClick={() => scrollTo("smv-faq")}>FAQ</button>
+            <div className="smv-mobile-ctas">
+              {user ? (
+                <button className="smv-pill-dark" onClick={onGoDashboard}>My Studio</button>
+              ) : (
+                <>
+                  <button className="smv-pill-outline" onClick={onLogin}>Log in</button>
+                  <button className="smv-pill-dark" onClick={() => onRegister("trial")}>Sign up</button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* ===================================================================
+          THE CONTINUOUS PINNED 3D SCROLL MOVIE (420vh track -> 1 sticky stage)
+          =================================================================== */}
+      <section ref={movieTrackRef} className="smv-movie-track" aria-label="Interactive Flipora Scroll Experience">
+        <div ref={stageRef} className="smv-sticky-stage">
+
+          {/* Floating Chapter Dot Rail */}
+          <div className="smv-beat-rail" aria-label="Scroll chapters">
+            {beatLabels.map((lbl, idx) => (
+              <button
+                key={lbl}
+                type="button"
+                className={activeBeat === idx ? "active" : ""}
+                onClick={() => jumpToBeat(idx)}
+                title={lbl}
+              >
+                <span />
+                <em>{lbl}</em>
+              </button>
+            ))}
+          </div>
+
+          {/* ---------------------------------------------------------------
+              SCENE 1 & 2: GIANT "FRAME / STORY" + EXPLODED 3D ALBUM ANATOMY
+              (Exact mechanical homage to the grinder disassembly at 00:00–00:03!)
+              --------------------------------------------------------------- */}
+          <div className="smv-scene-12">
+            {/* Layer A: Hero words (FRAME / STORY) parting outward */}
+            <div className="smv-hero-words" aria-hidden="true">
+              <span className="smv-word-left">FRAME</span>
+              <span className="smv-word-right">STORY</span>
+            </div>
+
+            {/* Layer B: Giant terracotta word ("Craft") revealed behind exploded book */}
+            <div className="smv-craft-word" aria-hidden="true">Craft</div>
+
+            {/* Layer C: Cascading glossy photos falling from top into & out of album */}
+            <div className="smv-photo-stream" aria-hidden="true">
+              {fallingPhotos.map((fp) => (
+                <div
+                  key={fp.id}
+                  className="smv-stream-card"
+                  style={{
+                    "--fx": fp.x,
+                    "--fd": fp.delay,
+                    "--frot": `${fp.rot}deg`,
+                    "--fsz": fp.sz
+                  }}
+                >
+                  <img src={fp.src} alt="" />
+                </div>
+              ))}
+            </div>
+
+            {/* Layer D: THE 3D EXPLODING FLIPORA HARDCOVER ALBUM */}
+            <div className="smv-exploded-book" aria-hidden="true">
+              {/* Top Gold Spine Binding Cap (lifts UP!) */}
+              <div className="smv-part smv-part-spine">
+                <span>FLIPORA · HANDCRAFTED</span>
+              </div>
+
+              {/* Left Leather Hardcover Door (slides & swings LEFT!) */}
+              <div className="smv-part smv-part-cover-left">
+                <div className="smv-cover-window">
+                  <img src="/assets/landing/occasion-wedding.jpg" alt="" />
+                </div>
+                <div className="smv-cover-foil">
+                  <small>VOLUME 01</small>
+                  <b>Memories</b>
+                </div>
+                <span className="smv-corner-brass tl" /><span className="smv-corner-brass bl" />
+              </div>
+
+              {/* Right Leather Hardcover Door (slides & swings RIGHT!) */}
+              <div className="smv-part smv-part-cover-right">
+                <div className="smv-cover-window">
+                  <img src="/assets/landing/occasion-travel.jpg" alt="" />
+                </div>
+                <div className="smv-cover-foil">
+                  <small>EDITION</small>
+                  <b>2026</b>
+                </div>
+                <span className="smv-corner-brass tr" /><span className="smv-corner-brass br" />
+              </div>
+
+              {/* Bottom Cream Page-Stack Depth Block (drops DOWN!) */}
+              <div className="smv-part smv-part-stack">
+                <span>30+ SILK LAY-FLAT PAGES</span>
+              </div>
+
+              {/* 3 Inner Silk Photo Pages (fan out in 3D depth in the center!) */}
+              <div className="smv-part smv-part-page-1">
+                <img src="/assets/landing/occasion-wedding.jpg" alt="" />
+              </div>
+              <div className="smv-part smv-part-page-2">
+                <img src="/assets/landing/occasion-travel.jpg" alt="" />
+              </div>
+              <div className="smv-part smv-part-page-3">
+                <img src="/assets/landing/occasion-family.jpg" alt="" />
+                <div className="smv-core-badge">16:9 HD · 3D</div>
+              </div>
+
+              {/* Architectural Exploded Callout Labels */}
+              <div className="smv-callout c-spine">GOLD FOIL SPINE</div>
+              <div className="smv-callout c-left">LINEN HARDCOVER</div>
+              <div className="smv-callout c-right">CANVA FRAMES</div>
+              <div className="smv-callout c-bottom">PER-PAGE MUSIC</div>
+            </div>
+
+            {/* Layer E: Hero Intro Bottom Copy */}
+            <div className="smv-intro-footer">
+              <div className="smv-intro-copy">
+                <span className="smv-eyebrow">PREMIUM · 3D ALBUMS</span>
+                <p>Watch your memories unfold — custom frames, silky 3D page turns, blur backgrounds &amp; music in one effortless studio.</p>
+                <div className="smv-intro-btns">
+                  <button className="smv-pill-dark lg" onClick={user ? onGoDashboard : () => onRegister("trial")}>
+                    {user ? "Open Studio" : "Create Album"} <ArrowRight size={14} />
+                  </button>
+                  <button className="smv-pill-outline lg" onClick={playMovieTour}>
+                    <Play size={12} fill="currentColor" /> Play Animation
+                  </button>
+                </div>
+              </div>
+              <button className="smv-scroll-arrow" onClick={() => jumpToBeat(1)} aria-label="Scroll to see explosion">
+                <span>Scroll</span>
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* ---------------------------------------------------------------
+              SCENE 3: LIVE SPREAD ASSEMBLY (photos snap into Wedding Strip!)
+              (Homage to pouring coffee into dripper at 00:04–00:06!)
+              --------------------------------------------------------------- */}
+          <div className="smv-scene-3">
+            <div className="smv-s3-bg-word" aria-hidden="true">Design</div>
+            <div className="smv-s3-header">
+              <span className="smv-eyebrow">FEATURE · LIVE BUILD</span>
+              <h2>ASSEMBLE <ArrowRight size={22} /></h2>
+            </div>
+
+            <div className="smv-assembly-board">
+              {/* Left Full-bleed Hero snaps in */}
+              <div className="smv-asm-slot smv-asm-hero">
+                <img src="/assets/landing/occasion-wedding.jpg" alt="Hero photo" />
+                <div className="smv-asm-vignette" />
+                <div className="smv-asm-title">
+                  <b>Happy Wedding</b>
+                  <small>OLIVIA &amp; DANIEL · 2026</small>
+                </div>
+              </div>
+
+              {/* Right Stone Strip Panel + 3 photos snap in one-by-one! */}
+              <div className="smv-asm-strip">
+                <span className="smv-asm-strip-head">HAPPY WEDDING</span>
+                <div className="smv-asm-tile t1"><img src="/assets/landing/occasion-family.jpg" alt="" /></div>
+                <div className="smv-asm-tile t2"><img src="/assets/landing/occasion-travel.jpg" alt="" /></div>
+                <div className="smv-asm-tile t3"><img src="/assets/landing/occasion-baby.jpg" alt="" /></div>
+                <span className="smv-asm-strip-foot">Forever begins today.</span>
+              </div>
+            </div>
+
+            <div className="smv-asm-legend">
+              <span className="s1">01 Hero Cover</span>
+              <span className="s2">02 Strip Panel</span>
+              <span className="s3">03 Stacked Photos</span>
+              <span className="s4">04 Calligraphy Title</span>
+              <button type="button" className="smv-asm-try" onClick={user ? onGoDashboard : () => onRegister("trial")}>
+                Build This Layout <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+
+          {/* ---------------------------------------------------------------
+              SCENE 4: DEEP ESPRESSO SILK CURTAIN WIPE ("FLIP")
+              (Homage to liquid espresso transition at 00:07!)
+              --------------------------------------------------------------- */}
+          <div className="smv-scene-4">
+            <div className="smv-curtain-ribbon" aria-hidden="true" />
+            <div className="smv-curtain-sheen" aria-hidden="true" />
+            <div className="smv-s4-content">
+              <span className="smv-eyebrow light">3D EXPERIENCE</span>
+              <h2 className="smv-s4-word">FLIP</h2>
+              <p>Smooth silk page turns, ambient soundtracks, and private share links.</p>
+              <div className="smv-s4-strip">
+                <img src="/assets/landing/occasion-wedding.jpg" alt="" />
+                <img src="/assets/landing/occasion-family.jpg" alt="" />
+                <img src="/assets/landing/occasion-travel.jpg" alt="" />
+                <img src="/assets/landing/occasion-baby.jpg" alt="" />
+              </div>
+              <div className="smv-s4-pills">
+                <span><BookOpen size={13} /> 3D Page Curl</span>
+                <span><Music size={13} /> Music Studio</span>
+                <span><Link2 size={13} /> Share Links</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ---------------------------------------------------------------
+              SCENE 5: "FIND YOUR PERFECT ALBUM" — CLEAN SYMMETRICAL REVEAL
+              (Exact visual match to 00:08–00:09 of the reference video!)
+              --------------------------------------------------------------- */}
+          <div className="smv-scene-5">
+            <div className="smv-sunbeam" aria-hidden="true" />
+            <div className="smv-s5-top">
+              <h2>
+                FIND<br />
+                YOUR <em>PERFECT</em><br />
+                ALBUM
+              </h2>
+              <button className="smv-pill-dark lg" onClick={user ? onGoDashboard : () => onRegister("trial")}>
+                Create Now <ArrowRight size={14} />
+              </button>
+            </div>
+
+            <div className="smv-s5-stage">
+              {/* Left 2 Clean Floating Cards (far + near, NO ugly pile-up!) */}
+              <div className="smv-s5-wing left">
+                {albumCards.filter((c) => c.side === "left").map((card) => (
+                  <article key={card.id} className={`smv-s5-card ${card.depth}`}>
+                    <button
+                      type="button"
+                      className={`smv-fav ${favCards[card.id] ? "on" : ""}`}
+                      onClick={() => setFavCards((p) => ({ ...p, [card.id]: !p[card.id] }))}
+                      aria-label="Favorite"
+                    >
+                      <Heart size={12} fill={favCards[card.id] ? "currentColor" : "none"} />
+                    </button>
+                    <img src={card.img} alt={card.title} />
+                    <strong>{card.title}</strong>
+                    <small>{card.sub}</small>
+                    <button className="smv-card-cta" onClick={user ? onGoDashboard : () => onRegister(card.plan)}>
+                      Create
+                    </button>
+                  </article>
+                ))}
+              </div>
+
+              {/* Center Sunlit Stacked Hardcover Albums (matches ceramic cup at 00:09!) */}
+              <div className="smv-s5-center">
+                <img src="/assets/landing/stacked-books-banner.jpg" alt="Luxury stacked photo albums" />
+              </div>
+
+              {/* Right 2 Clean Floating Cards */}
+              <div className="smv-s5-wing right">
+                {albumCards.filter((c) => c.side === "right").map((card) => (
+                  <article key={card.id} className={`smv-s5-card ${card.depth}`}>
+                    <button
+                      type="button"
+                      className={`smv-fav ${favCards[card.id] ? "on" : ""}`}
+                      onClick={() => setFavCards((p) => ({ ...p, [card.id]: !p[card.id] }))}
+                      aria-label="Favorite"
+                    >
+                      <Heart size={12} fill={favCards[card.id] ? "currentColor" : "none"} />
+                    </button>
+                    <img src={card.img} alt={card.title} />
+                    <strong>{card.title}</strong>
+                    <small>{card.sub}</small>
+                    <button className="smv-card-cta" onClick={user ? onGoDashboard : () => onRegister(card.plan)}>
+                      Create
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ===================================================================
+          CLEAN BELOW-THE-FOLD: GUEST SHARE, REAL INR PRICING, FAQ, FOOTER
+          =================================================================== */}
+      <section className="fp3-share-section">
+        <div className="fp3-share-card">
+          <div>
+            <span className="fp3-micro-label"><Link2 size={12} /> GUEST ACCESS</span>
+            <h3>Have a Share Code? Open It Instantly</h3>
+            <p>Paste a Flipora link or code — opens the 3D flipbook with zero sign-up needed.</p>
+          </div>
+          <form className="fp3-share-form" onSubmit={handleOpenSharedAlbum}>
+            <input
+              type="text"
+              value={shareCode}
+              onChange={(e) => { setShareCode(e.target.value); if (shareError) setShareError(""); }}
+              placeholder="Paste share link or code..."
+              aria-label="Share link or code"
+            />
+            <button type="submit" className="fp3-pill-dark">Open <ArrowRight size={14} /></button>
+          </form>
+          {shareError && <p className="fp3-share-err">{shareError}</p>}
+        </div>
+      </section>
+
+      <section id="smv-pricing" className="fp3-pricing-section">
+        <div className="fp3-section-head">
+          <span className="fp3-micro-label">SIMPLE &amp; TRANSPARENT</span>
+          <h2>Choose Your Studio Plan</h2>
+          <p>Start free with our 7-day trial — upgrade anytime for watermark-free HD PDF export.</p>
+        </div>
+
+        <div className="fp3-price-grid">
+          {PLANS.map((plan) => (
+            <article key={plan.id} className={`fp3-price-card ${plan.popular ? "is-popular" : ""} ${plan.vip ? "is-vip" : ""}`}>
+              {plan.badge && <span className={`fp3-plan-badge ${plan.popular ? "popular" : plan.vip ? "vip" : ""}`}>{plan.badge}</span>}
+              <h3>{plan.name}</h3>
+              <p className="fp3-plan-tag">{plan.tagline}</p>
+              <div className="fp3-price-row">
+                <strong>{plan.priceLabel}</strong>
+                <span>/ {plan.duration}</span>
+              </div>
+              <div className="fp3-limit-chip">
+                {plan.albums} {plan.albums === 1 ? "Album" : "Albums"} · {plan.photos} Photos · {plan.pages === Infinity ? "Unlimited pages" : `${plan.pages} pages`}
+              </div>
+              <ul>
+                {plan.features.map((f) => (
+                  <li key={f}><Check size={14} /> {f}</li>
+                ))}
+              </ul>
+              <button
+                className={plan.popular ? "fp3-pill-accent full" : "fp3-pill-outline full"}
+                onClick={() => (user ? onGoDashboard() : onRegister(plan.id))}
+              >
+                {plan.price === 0 ? "Start Free Trial" : `Choose ${plan.name}`}
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="smv-faq" className="fp3-faq-section">
+        <div className="fp3-faq-grid">
+          <div>
+            <span className="fp3-micro-label">FAQ</span>
+            <h2>Quick Answers</h2>
+            <p>Everything you need before crafting your first Flipora album.</p>
+          </div>
+          <div className="fp3-faq-list">
+            {faqItems.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className={`fp3-faq-item ${isOpen ? "is-open" : ""}`}>
+                  <button type="button" onClick={() => setOpenFaq(isOpen ? -1 : idx)} aria-expanded={isOpen}>
+                    <span>{item.q}</span>
+                    <ChevronDown size={17} />
+                  </button>
+                  {isOpen && <div className="fp3-faq-ans">{item.a}</div>}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
-    </div>
 
-    <section className="lp-metrics-strip">
-      <div className="lp-metrics-wrap">
-        <div className="lp-metric-item">
-          <div className="lp-metric-icon"><Sparkles size={22} /></div>
-          <div>
-            <b>Instant 3D Page Flip</b>
-            <small>Feels just like turning pages of a real paper book</small>
+      <footer className="fp3-footer">
+        <div className="fp3-footer-top">
+          <div className="fp3-foot-brand">
+            <img src="/assets/brand/flipora-logo.png" alt="Flipora" />
+            <p>Digital 3D photo albums crafted with Canva &amp; Photoshop precision.</p>
+          </div>
+          <div className="fp3-foot-col">
+            <h5>Experience</h5>
+            <button onClick={() => jumpToBeat(1)}>3D Exploded Album</button>
+            <button onClick={() => jumpToBeat(2)}>Live Assembly</button>
+            <button onClick={() => jumpToBeat(4)}>Album Styles</button>
+            <button onClick={playMovieTour}>Watch Tour</button>
+          </div>
+          <div className="fp3-foot-col">
+            <h5>Account</h5>
+            <button onClick={user ? onGoDashboard : onLogin}>{user ? "My Studio" : "Log in"}</button>
+            <button onClick={user ? onGoDashboard : () => onRegister("trial")}>Sign up</button>
+            <button onClick={() => scrollTo("smv-pricing")}>Pricing</button>
+            <button onClick={() => setInfoModal("support")}>Support</button>
+          </div>
+          <div className="fp3-foot-news">
+            <h5>Template Drops</h5>
+            <p>New wedding &amp; storybook themes right in your inbox.</p>
+            {newsletterSaved ? (
+              <div className="fp3-news-ok"><CheckCircle2 size={15} /> Subscribed!</div>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); if (newsletterEmail.trim()) { setNewsletterSaved(true); setNewsletterEmail(""); } }}>
+                <input type="email" value={newsletterEmail} onChange={(e) => setNewsletterEmail(e.target.value)} placeholder="Your email" required />
+                <button type="submit" aria-label="Subscribe"><Send size={14} /></button>
+              </form>
+            )}
           </div>
         </div>
-        <div className="lp-metric-divider" />
-        <div className="lp-metric-item">
-          <div className="lp-metric-icon"><Music size={22} /></div>
-          <div>
-            <b>Background Music & Audio</b>
-            <small>Add soulful songs matching your precious moments</small>
+        <div className="fp3-footer-bottom">
+          <span>© 2026 Flipora. All rights reserved.</span>
+          <div className="fp3-legal">
+            <button onClick={() => setInfoModal("privacy")}>Privacy</button>
+            <span>·</span>
+            <button onClick={() => setInfoModal("terms")}>Terms</button>
+            <span>·</span>
+            <button onClick={() => setInfoModal("support")}>Support</button>
           </div>
         </div>
-        <div className="lp-metric-divider" />
-        <div className="lp-metric-item">
-          <div className="lp-metric-icon"><Heart size={22} /></div>
-          <div>
-            <b>Loved by 10,000+ Families</b>
-            <small>★★★★★ 4.9/5 rated digital keepsake platform</small>
-          </div>
-        </div>
-      </div>
-    </section>
+      </footer>
 
-    <section id="flip-templates" className="lp-section lp-occasion-section">
-      <div className="lp-section-head"><h2>Create for Every Occasion</h2><div className="lp-slider-actions"><button onClick={prevOccasion} aria-label="Previous"><ChevronLeft size={19} /></button><button onClick={nextOccasion} aria-label="Next"><ChevronRight size={19} /></button></div></div>
-      <div className="lp-occasion-viewport">
-        <div className="lp-occasion-track" style={{ transform: `translateX(-${occasionIndex * (100 / occasionVisible)}%)` }}>
-          {occasionCards.map((a) => <button className="lp-occasion-card" key={a.title} onClick={() => onRegister('trial')}>
-            <img src={a.image} alt={a.title} /><div><span>{a.icon}</span><b>{a.title}</b></div>
-          </button>)}
-        </div>
-      </div>
-      <div className="lp-slider-dots">{Array.from({ length: occasionMax + 1 }).map((_, i) => <button key={i} className={i === occasionIndex ? 'active' : ''} onClick={() => setOccasionIndex(i)} aria-label={`Slide ${i + 1}`} />)}</div>
-    </section>
-
-    <section id="flip-features" className="lp-why-wrap">
-      <div className="lp-why">
-        <div className="lp-why-art">
-          <div className="lp-album-stage">
-            <div className="lp-album-casing">
-              <div className="lp-album-sheet">
-                <div className="lp-sheet-half left">
-                  <div className="lp-frame-polaroid">
-                    <img src="/assets/landing/public-family.jpg" alt="Family moments" />
-                    <span>Together Always ♡</span>
-                    <i className="tape-corner"></i>
-                  </div>
-                  <div className="lp-sheet-script">Not just an album, it’s your story ♡</div>
-                </div>
-                <div className="lp-sheet-spine"></div>
-                <div className="lp-sheet-half right">
-                  <div className="lp-dual-grid">
-                    <div className="lp-mini-photo">
-                      <img src="/assets/landing/story-birthday.jpg" alt="Birthday joy" />
-                      <i className="washi-tape"></i>
-                    </div>
-                    <div className="lp-mini-photo">
-                      <img src="/assets/landing/public-college.jpg" alt="Memories" />
-                      <i className="washi-tape"></i>
-                    </div>
-                  </div>
-                  <div className="lp-sheet-note">Good Times Live Forever ★</div>
-                </div>
-              </div>
+      {infoModal && infoContent[infoModal] && (
+        <div className="lp2-modal-backdrop" onMouseDown={() => setInfoModal(null)} role="dialog" aria-modal="true">
+          <div className="lp2-info-modal" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="lp2-demo-head">
+              <h3>{infoContent[infoModal].title}</h3>
+              <button className="lp2-modal-close" onClick={() => setInfoModal(null)} aria-label="Close"><X size={18} /></button>
             </div>
-            <div className="lp-album-badge top">
-              <BookOpen size={16} />
-              <span>Realistic 3D Flip</span>
+            <p className="lp2-info-body">{infoContent[infoModal].body}</p>
+            <div className="lp2-info-actions">
+              <button className="fp3-pill-dark" onClick={() => setInfoModal(null)}>Got it</button>
             </div>
-            <div className="lp-album-badge bottom">
-              <Music size={16} />
-              <span>Music & Sound FX</span>
-            </div>
-            <div className="lp-album-heart">♡</div>
           </div>
         </div>
-        <div className="lp-why-copy">
-          <h2>Why Choose Flipora?</h2>
-          <p className="lp-why-subtitle">Everything you need to turn cherished moments into breathtaking digital photo books.</p>
-          <div className="lp-feature-grid">
-            <article><i className="pink"><LayoutGrid size={20} /></i><div><b>Beautiful Templates</b><span>Professional designs for every occasion</span></div></article>
-            <article><i className="mint"><BookOpen size={20} /></i><div><b>Realistic Page Flip</b><span>Feel like a real photo book</span></div></article>
-            <article><i className="blue"><Music size={20} /></i><div><b>Add Music & Text</b><span>Make your memories come alive</span></div></article>
-            <article><i className="lav"><Share2 size={20} /></i><div><b>Share with Anyone</b><span>Share a link with friends & family</span></div></article>
-            <article><i className="peach"><Move size={20} /></i><div><b>Easy Drag & Drop</b><span>Simple and fun to use</span></div></article>
-            <article><i className="sky"><Eye size={20} /></i><div><b>Works on All Devices</b><span>Create anywhere, anytime</span></div></article>
-          </div>
-          <div className="lp-why-footer">
-            <button className="lp-dark-btn" onClick={() => onRegister('trial')}>Start Creating Now <ChevronRight size={17} /></button>
-            <div className="lp-script-small">Preserve<br />What Matters ♡</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="flip-about" className="lp-premium-wrap">
-      <div className="lp-premium-banner">
-        <div className="lp-premium-copy"><span>NEW</span><h2>Premium Scrapbook Templates</h2><p>Give your memories a creative touch with our new scrapbook collection.</p><button onClick={() => scrollTo('flip-templates')}>Explore Templates <ChevronRight size={16} /></button></div>
-        <div className="lp-premium-image"><img src="/assets/landing/scrapbook-feature.jpg" alt="Premium scrapbook template" /><div className="lp-premium-note">Collect<br />Moments<br />Not Things ♡</div><div className="lp-camera">◉</div></div>
-      </div>
-    </section>
-
-    <section id="flip-pricing" className="lp-section lp-pricing-section">
-      <div className="lp-pricing-head"><h2>Simple Plans for Everyone</h2><div className="lp-billing-toggle"><button className={billingView === 'monthly' ? 'active' : ''} onClick={() => setBillingView('monthly')}>Monthly</button><button className={billingView === 'yearly' ? 'active' : ''} onClick={() => setBillingView('yearly')}>Yearly <small>Save 50%</small></button></div></div>
-      <div className="lp-price-layout">
-        <div className="lp-price-grid-new">
-          {pricingDisplay.map((p) => <article className={`lp-price-card-new ${p.popular ? 'popular' : ''}`} key={p.id}>
-            {p.popular && <span className="lp-popular">Popular</span>}
-            <h3>{p.displayName}</h3><small>{p.sub}</small><div className="lp-price-main">{p.priceText}<em>{p.suffix || ''}</em></div>
-            <ul>{p.features.slice(0, 5).map((f) => <li key={f}><Check size={13} />{f}</li>)}</ul>
-            <button className={p.popular ? 'accent' : ''} onClick={() => onRegister(p.id)}>{p.button}</button>
-          </article>)}
-        </div>
-        <aside className="lp-price-photo"><div className="lp-price-script">Make it<br />Memorable ♡</div><div className="lp-photo-frame"><img src="/assets/landing/pricing-girl.jpg" alt="Memory maker" /></div><div className="lp-twig">⌁</div></aside>
-      </div>
-    </section>
-
-    <section id="flip-explore" className="lp-section lp-reviews">
-      <div className="lp-section-head"><h2>What Our Users Say</h2><div className="lp-review-arrows"><button><ChevronLeft size={17} /></button><button><ChevronRight size={17} /></button></div></div>
-      <div className="lp-review-grid">
-        <article><div className="lp-review-user"><img src="/assets/landing/public-wedding.jpg" /><div><b>Priya Mehta</b><span>★★★★★</span></div></div><p>“Flipora made it so easy to create my daughter’s birthday album. The templates are beautiful!”</p></article>
-        <article><div className="lp-review-user"><img src="/assets/landing/public-family.jpg" /><div><b>Rahul Shah</b><span>★★★★★</span></div></div><p>“Loved the page flip effect and music feature. It feels like a real album.”</p></article>
-        <article><div className="lp-review-user"><img src="/assets/landing/public-birthday.jpg" /><div><b>Neha Patel</b><span>★★★★★</span></div></div><p>“Simple, elegant and so much fun to use. Highly recommended!”</p></article>
-      </div>
-    </section>
-
-    <footer className="lp-footer">
-      <div className="lp-footer-inner"><div className="lp-footer-brand"><img src="/assets/brand/flipora-logo.png" alt="Flipora" /><small>Your Memories, Our Magic</small></div><nav><button onClick={() => scrollTo('flip-home')}>Home</button><button onClick={() => scrollTo('flip-features')}>Features</button><button onClick={() => scrollTo('flip-templates')}>Templates</button><button onClick={() => scrollTo('flip-pricing')}>Pricing</button><button onClick={() => scrollTo('flip-about')}>About</button><button>Contact</button></nav><div className="lp-social"><span>◎</span><span>▶</span><span>f</span><span>p</span></div></div>
-      <div className="lp-footer-copy">© 2026 Flipora. All rights reserved.</div>
-    </footer>
-  </main>;
+      )}
+    </main>
+  );
 }
 
 function AuthScreen({ onAuthenticated, initialMode = 'login', initialPlan = 'free', resetToken = '', onRecoveryComplete, onBack }) {
@@ -805,9 +1415,9 @@ function AuthScreen({ onAuthenticated, initialMode = 'login', initialPlan = 'fre
         return;
       }
 
-      // Local prototype fallback when VITE_LOCAL_ONLY=true.
+      // Local prototype fallback when VITE_LOCAL_ONLY=true (auto-synced across localhost & LAN IP!).
       if (!cleanEmail || !password) throw new Error('Please enter your email and password.');
-      const users = readUsers();
+      const users = await syncUsersWithDevServer();
       if (mode === 'forgot') {
         if (password.length < 6) throw new Error('New password must be at least 6 characters.');
         if (password !== confirm) throw new Error('Passwords do not match.');
@@ -851,128 +1461,172 @@ function AuthScreen({ onAuthenticated, initialMode = 'login', initialPlan = 'fre
   const showConfirmField = mode === 'register' || mode === 'recovery' || (!isBackendConfigured && mode === 'forgot');
   const buttonLabel = mode === 'login' ? 'Log In' : mode === 'forgot' ? (isBackendConfigured ? 'Send Reset Link' : 'Reset Password') : mode === 'recovery' ? 'Update Password' : 'Create Account';
 
-  return <div className="auth-page-wrapper">
-    <main className="auth-page">
-      <section className="auth-visual">
-        <div className="logo"><img src="/assets/brand/flipora-logo.png" alt="Flipora" className="brand-logo-img auth-logo" /></div>
-        <div className="auth-copy">
-          <div className="auth-top-badges">
-            <small className="auth-kicker">YOUR MEMORIES, BEAUTIFULLY TOLD</small>
-            <span className="auth-rating-badge">★ 4.9/5 by 10,000+ Families</span>
-          </div>
-          <div className="cf-hand-note auth-hand-note">More than Photos <span>♡</span> It&apos;s your Story <span>♡</span></div>
-          <h1>Create photo albums that feel handcrafted.</h1>
-          <p>Upload your memories once. Design every page yourself with collages, text and music, then share the finished album.</p>
+  return <div className="auth-page-wrapper fa-shell">
+    <div className="fa-bg-grid" aria-hidden="true" />
+    <div className="fa-bg-orb one" aria-hidden="true" />
+    <div className="fa-bg-orb two" aria-hidden="true" />
+
+    <main className="fa-container">
+      {/* Left Luxury Editorial Showcase */}
+      <section className="fa-showcase">
+        <div className="fa-brand-row">
+          <button type="button" className="fa-logo-pill" onClick={onBack}>
+            <img src="/assets/brand/flipora-logo.png" alt="Flipora" />
+          </button>
+          {onBack && (
+            <button type="button" className="fa-back-pill" onClick={onBack}>
+              <ArrowLeft size={14} /> Home
+            </button>
+          )}
         </div>
-        <div className="auth-hero-visual">
-          <div className="auth-hero-image-wrap">
-            <img src="/assets/landing/hero-album.jpg" alt="Flipora handcrafted photo album" className="auth-hero-img" />
-            <div className="auth-polaroid-peek">
-              <img src="/assets/landing/public-wedding.jpg" alt="Real memories preview" />
-              <span>Forever ♡</span>
-            </div>
-            <div className="auth-review-bubble">
-              <div className="auth-bubble-stars">★★★★★</div>
-              <p>&ldquo;Felt just like holding our real wedding album!&rdquo;</p>
-              <small>— Priya &amp; Rohan M.</small>
-            </div>
-          </div>
-          <div className="auth-trust-strip">
-            <span><Check size={16} /> Realistic Page Flip</span>
-            <span><Check size={16} /> Background Music</span>
-            <span><Check size={16} /> Instant Share Link</span>
+
+        <div className="fa-copy">
+          <span className="fa-eyebrow"><Share2 size={12} /> LIVE-LINK 3D ALBUMS</span>
+          <h1>One Link.<br />Every Page in <em>3D Motion.</em></h1>
+          <p>Upload your ready album sheets, add music and a client password, and share one smooth live link across phone, iPad, and desktop.</p>
+        </div>
+
+        <div className="fa-preview-card">
+          <img src="/assets/landing/occasion-wedding.jpg" alt="Flipora 3D wedding album preview" />
+          <div className="fa-preview-spine" aria-hidden="true" />
+          <div className="fa-preview-bar">
+            <span><Check size={13} /> 3D Corner Flip</span>
+            <span><Music size={13} /> Synced Music</span>
+            <span><Lock size={13} /> Password Gate</span>
           </div>
         </div>
       </section>
-      <section className="auth-form-side">
-        <div className="auth-card">
-          {onBack && <button type="button" className="auth-back-home" onClick={onBack}><ArrowLeft size={15} /> Back to Home</button>}
-          <div className="auth-mobile-preview">
-            <img src="/assets/landing/hero-album.jpg" alt="Flipora album preview" />
-            <span className="auth-mobile-note">Collect • Create • Cherish ♡</span>
+
+      {/* Right Glass Auth Card */}
+      <section className="fa-form-col">
+        <div className="fa-card">
+          <div className="fa-mobile-top">
+            <span className="fa-logo-pill sm">
+              <img src="/assets/brand/flipora-logo.png" alt="Flipora" />
+            </span>
+            {onBack && (
+              <button type="button" className="fa-back-pill" onClick={onBack}>
+                <ArrowLeft size={13} /> Home
+              </button>
+            )}
           </div>
-          {mode !== 'recovery' && <div className="auth-tabs">
-            <button className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); resetMessages() }}>Login</button>
-            <button className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); resetMessages() }}>Register</button>
-          </div>}
-          <h2>{title}</h2>
-          <p>{subtitle}</p>
-          <form onSubmit={submit}>
-            {mode === 'register' && <label>Full name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoFocus required /></label>}
-            {mode !== 'recovery' && <label>Email<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required /></label>}
-            {showPasswordField && <label>{mode === 'recovery' ? 'New Password' : 'Password'}
-              <div className="password-field">
-                <input type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 6 characters" required />
-                <button type="button" className="password-toggle" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'}>
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </label>}
-            {mode === 'login' && <label className="remember-login">
-              <input type="checkbox" checked={rememberLogin} onChange={(e) => {
-                const checked = e.target.checked; setRememberLogin(checked);
-                if (!checked) localStorage.removeItem(REMEMBER_LOGIN_KEY);
-              }} />
-              <span><b>{isBackendConfigured ? 'Remember email' : 'Save ID & Password'}</b><small>Only on this browser</small></span>
-            </label>}
-            {showConfirmField && <>
-              <label>Confirm password
-                <div className="password-field">
-                  <input type={showConfirm ? 'text' : 'password'} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat password" />
-                  <button type="button" className="password-toggle" onClick={() => setShowConfirm((v) => !v)} aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'} title={showConfirm ? 'Hide confirm password' : 'Show confirm password'}>
-                    {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+
+          {mode !== 'recovery' && (
+            <div className="fa-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); resetMessages(); }}>
+                Login
+              </button>
+              <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); resetMessages(); }}>
+                Register
+              </button>
+            </div>
+          )}
+
+          <div className="fa-card-head">
+            <h2>{title}</h2>
+            <p>{subtitle}</p>
+          </div>
+
+          <form onSubmit={submit} className="fa-form">
+            {mode === 'register' && (
+              <label className="fa-field">
+                <span>FULL NAME</span>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoFocus required />
+              </label>
+            )}
+            {mode !== 'recovery' && (
+              <label className="fa-field">
+                <span>EMAIL ADDRESS</span>
+                <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
+              </label>
+            )}
+            {showPasswordField && (
+              <label className="fa-field">
+                <span>{mode === 'recovery' ? 'NEW PASSWORD' : 'PASSWORD'}</span>
+                <div className="fa-pw-wrap">
+                  <input type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 6 characters" required />
+                  <button type="button" className="fa-pw-eye" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </label>
-              {mode === 'register' && <>
-                <div className="register-plan-header">
-                  <span className="register-plan-title">Choose your plan</span>
-                  <span className="register-plan-sub">Cancel or switch anytime</span>
+            )}
+            {showConfirmField && (
+              <label className="fa-field">
+                <span>CONFIRM PASSWORD</span>
+                <div className="fa-pw-wrap">
+                  <input type={showConfirm ? 'text' : 'password'} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat password" />
+                  <button type="button" className="fa-pw-eye" onClick={() => setShowConfirm((v) => !v)} aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}>
+                    {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
                 </div>
-                <div className="register-plans">
+              </label>
+            )}
+
+            {mode === 'login' && (
+              <div className="fa-meta-row">
+                <label className="fa-remember">
+                  <input type="checkbox" checked={rememberLogin} onChange={(e) => {
+                    const checked = e.target.checked; setRememberLogin(checked);
+                    if (!checked) localStorage.removeItem(REMEMBER_LOGIN_KEY);
+                  }} />
+                  <span>{isBackendConfigured ? 'Remember email' : 'Save login'}</span>
+                </label>
+                <button type="button" className="fa-forgot" onClick={() => { setMode('forgot'); resetMessages(); setPassword(''); setConfirm(''); }}>
+                  Forgot password?
+                </button>
+              </div>
+            )}
+
+            {mode === 'register' && (
+              <div className="fa-plans">
+                <span className="fa-field-label">SELECT PLAN</span>
+                <div className="fa-plan-list">
                   {PLANS.map((p) => {
-                    const isSel = plan === p.id;
+                    const isSel = plan === p.id || (plan === 'free' && p.id === 'single') || (plan === 'trial' && p.id === 'single') || (plan === 'pro' && p.id === 'monthly') || (plan === 'business' && p.id === 'yearly');
                     return (
                       <button
                         type="button"
                         key={p.id}
-                        className={`register-plan-card ${isSel ? 'selected' : ''} ${p.popular ? 'is-popular' : ''}`}
+                        className={`fa-plan-row ${isSel ? 'selected' : ''} ${p.popular ? 'is-popular' : ''}`}
                         onClick={() => setPlan(p.id)}
                       >
-                        {p.popular && <div className="plan-badge-pill popular">★ Popular</div>}
-                        {p.vip && <div className="plan-badge-pill vip"><Crown size={12} /> Best Value</div>}
-                        <div className="rpc-top">
-                          <div className="rpc-radio">
-                            <span className="rpc-radio-dot" />
-                          </div>
-                          <div className="rpc-main">
-                            <div className="rpc-name-row">
-                              <span className="rpc-name">{p.name}</span>
-                              <span className="rpc-duration">{p.duration}</span>
-                            </div>
-                            <div className="rpc-specs">
-                              <span>{p.albums} {p.albums > 1 ? 'Albums' : 'Album'}</span>
-                              <span className="rpc-bullet">•</span>
-                              <span>{p.photos} Photos</span>
-                            </div>
-                          </div>
-                          <div className="rpc-price-wrap">
-                            <span className="rpc-price">{planPrice(p)}</span>
-                            <span className="rpc-sub">{p.price === 0 ? 'Forever' : 'Total'}</span>
-                          </div>
+                        <i className="fa-plan-radio" />
+                        <div className="fa-plan-info">
+                          <b>
+                            {p.name}
+                            {p.popular && <em className="fa-plan-tag">POPULAR</em>}
+                          </b>
+                          <small>{p.tagline}</small>
+                        </div>
+                        <div className="fa-plan-price-col">
+                          <span className="fa-plan-price">{planPrice(p)}</span>
+                          {p.oldPrice && <s>{p.oldPrice}</s>}
                         </div>
                       </button>
                     );
                   })}
                 </div>
-              </>}
-            </>}
-            {error && <div className="form-error">{error}</div>}
-            {message && <div className="form-success">{message}</div>}
-            {mode === 'login' && <button type="button" className="forgot-link" onClick={() => { setMode('forgot'); resetMessages(); setPassword(''); setConfirm('') }}>Forgot password?</button>}
-            <button className="primary wide" disabled={busy}>{busy ? 'Please wait...' : buttonLabel}</button>
-            {(mode === 'forgot' || mode === 'recovery') && <button type="button" className="auth-inline-back" onClick={() => { setMode('login'); resetMessages() }}>Back to Login</button>}
+              </div>
+            )}
+
+            {error && <div className="fa-alert error">{error}</div>}
+            {message && <div className="fa-alert ok">{message}</div>}
+
+            <button type="submit" className="fa-submit" disabled={busy}>
+              {busy ? 'Please wait...' : buttonLabel}
+            </button>
+
+            {(mode === 'forgot' || mode === 'recovery') && (
+              <button type="button" className="fa-inline-back" onClick={() => { setMode('login'); resetMessages(); }}>
+                ← Back to Login
+              </button>
+            )}
           </form>
+
+          <p className="fa-secure-note">
+            <ShieldCheck size={13} /> Encrypted local login synced across your Wi-Fi devices.
+          </p>
         </div>
       </section>
     </main>
@@ -985,10 +1639,23 @@ function App() {
     try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch { return null; }
   });
   const [authReady, setAuthReady] = useState(false);
-  const [publicView, setPublicView] = useState(initialResetToken ? 'recovery' : 'home');
-  const [authPlan, setAuthPlan] = useState('trial');
+  const [publicView, setPublicView] = useState(() => {
+    if (initialResetToken) return 'recovery';
+    const hash = location.hash || '';
+    if (hash === '#/dashboard' || hash.startsWith('#/workspace')) return 'dashboard';
+    if (hash === '#/login') return 'login';
+    if (hash.startsWith('#/register')) return 'register';
+    return 'home';
+  });
+  const [authPlan, setAuthPlan] = useState('monthly');
   const [resetToken, setResetToken] = useState(initialResetToken);
   const [shareSlug, setShareSlug] = useState(() => location.hash.startsWith('#/share/') ? location.hash.replace('#/share/', '') : '');
+
+  useEffect(() => {
+    if (import.meta.env.DEV && !isBackendConfigured) {
+      syncUsersWithDevServer().catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     const h = () => {
@@ -1007,6 +1674,8 @@ function App() {
         const parts = hash.split('/');
         if (parts[2]) setAuthPlan(parts[2]);
         setPublicView('register');
+      } else if (hash === '#/dashboard' || hash.startsWith('#/workspace')) {
+        setPublicView('dashboard');
       } else if (!shared && (hash === '' || hash === '#/' || hash === '#/home')) {
         setPublicView('home');
       }
@@ -1048,7 +1717,8 @@ function App() {
   const onAuthenticated = (user) => {
     if (!isBackendConfigured) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
     setSession(user);
-    location.hash = '';
+    setPublicView('dashboard');
+    location.hash = '#/dashboard';
   };
   const logout = async () => {
     if (isBackendConfigured) await signOutBackend().catch(console.error);
@@ -1080,17 +1750,30 @@ function App() {
     setPublicView('login');
   };
 
-  if (session && !resetToken) return <Workspace
-    user={session}
-    onLogout={logout}
-    onPlanChange={changePlan}
-    onUserUpdate={(updated) => {
-      if (!updated) return;
-      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(updated));
-      setSession(updated);
-    }}
-  />;
-  if (publicView === 'home') return <LandingPage onLogin={() => openAuth('login')} onRegister={(planId) => openAuth('register', planId)} />;
+  if (publicView === 'home' || (!session && publicView !== 'login' && publicView !== 'register' && publicView !== 'recovery')) {
+    return <FliporaLanding
+      user={session}
+      onGoDashboard={() => { location.hash = '#/dashboard'; setPublicView('dashboard'); }}
+      onLogin={() => openAuth('login')}
+      onRegister={(planId) => openAuth('register', planId)}
+      onLogout={logout}
+    />;
+  }
+
+  if (session && publicView === 'dashboard' && !resetToken) {
+    return <Workspace
+      user={session}
+      onGoHome={() => { location.hash = ''; setPublicView('home'); }}
+      onLogout={logout}
+      onPlanChange={changePlan}
+      onUserUpdate={(updated) => {
+        if (!updated) return;
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(updated));
+        setSession(updated);
+      }}
+    />;
+  }
+
   return <AuthScreen
     key={`${publicView}-${authPlan}-${resetToken ? 'reset' : 'normal'}`}
     initialMode={publicView}
@@ -1102,7 +1785,7 @@ function App() {
   />;
 }
 
-function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
+function Workspace({ user, onLogout, onPlanChange, onUserUpdate, onGoHome }) {
   const [albums, setAlbums] = useState([]);
   const [activeId, setActiveId] = useState('');
   const [screen, setScreen] = useState('dashboard');
@@ -1121,12 +1804,17 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
   const [newCoverStyle, setNewCoverStyle] = useState('photo');
   const [newTemplate, setNewTemplate] = useState('wedding');
   const [newSize, setNewSize] = useState('12x36');
+  const [studioPreviewAlbum, setStudioPreviewAlbum] = useState(null);
+  const [editingAlbum, setEditingAlbum] = useState(null);
+  const [savedTracks, setSavedTracks] = useState([]);
+  const [createWithSample, setCreateWithSample] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
   const historyRef = useRef({ past: [], future: [], lastAt: 0 });
   const inputPhotosRef = useRef(null);
 
   const storageKey = `${USER_ALBUMS_PREFIX}${user.id}`;
+  const savedMusicKey = `saved_music_v1:${user.id}`;
   const activePlan = PLAN_MAP[user.plan] || PLAN_MAP.free;
 
   useEffect(() => {
@@ -1159,12 +1847,66 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
         }
       }
       if (!saved?.length) {
-        saved = [];
+        saved = [
+          {
+            id: makeId(),
+            title: 'Kids albums',
+            subtitle: 'A beautiful memory book',
+            eventType: 'Baby',
+            cover: '/assets/landing/kids-birthday-cover.jpg',
+            createdAt: Date.parse('2026-09-11T12:00:00Z') || Date.now(),
+            status: 'draft',
+            photos: Array.from({ length: 15 }, (_, i) => ({
+              id: makeId(),
+              src: i === 0 ? '/assets/landing/kids-birthday-cover.jpg' : '/assets/landing/story-birthday.jpg',
+              name: `Birthday Photo ${i + 1}`,
+              createdAt: Date.parse('2026-09-11T12:00:00Z') || Date.now()
+            })),
+            pages: [
+              {
+                id: makeId(),
+                layout: 'fullbleed',
+                slots: ['/assets/landing/kids-birthday-cover.jpg'],
+                textBoxes: []
+              }
+            ]
+          }
+        ];
       }
       if (cancelled) return;
       const normalized = saved.map(normalizeAlbum);
+      if (import.meta.env.DEV && !isBackendConfigured) {
+        normalized.forEach((a) => {
+          if (a.shareSlug) {
+            fetch('/__flipora_sync/kv', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ key: `${PUBLIC_PREFIX}${a.shareSlug}`, value: a })
+            }).catch(() => {});
+          }
+        });
+      }
       setAlbums(normalized);
       setActiveId(normalized[0]?.id || '');
+
+      // Load permanent saved music library & seed with any custom songs already stored in albums
+      const presetIds = new Set(getPresetAudioTracks().map((p) => p.id));
+      const storedLib = (await dbGet(savedMusicKey).catch(() => [])) || [];
+      const seen = new Set();
+      const mergedLib = [];
+      const addIfCustom = (t) => {
+        if (!t || !t.id || !t.src || presetIds.has(t.id) || seen.has(t.id)) return;
+        if (String(t.src).startsWith('blob:')) return;
+        seen.add(t.id);
+        mergedLib.push(t);
+      };
+      (Array.isArray(storedLib) ? storedLib : []).forEach(addIfCustom);
+      normalized.forEach((a) => (a.musicLibrary || []).forEach(addIfCustom));
+      setSavedTracks(mergedLib);
+      if (mergedLib.length && mergedLib.length !== (Array.isArray(storedLib) ? storedLib.length : 0)) {
+        dbSet(savedMusicKey, mergedLib).catch(() => {});
+      }
+
       setLoaded(true);
       if (backendFailed) window.setTimeout(() => setNotice(''), 4200);
     })().catch((err) => {
@@ -1172,19 +1914,64 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
       if (!cancelled) setLoaded(true);
     });
     return () => { cancelled = true; };
-  }, [storageKey, user.id]);
+  }, [storageKey, savedMusicKey, user.id]);
+
+  const saveCustomTrack = async (track) => {
+    if (!track || !track.id || !track.src) return;
+    const presetIds = new Set(getPresetAudioTracks().map((p) => p.id));
+    if (presetIds.has(track.id)) return;
+    const next = [track, ...savedTracks.filter((t) => t.id !== track.id)];
+    setSavedTracks(next);
+    await dbSet(savedMusicKey, next).catch(console.error);
+  };
+
+  const deleteCustomTrack = async (trackId) => {
+    if (!trackId) return;
+    const nextLib = savedTracks.filter((t) => t.id !== trackId);
+    setSavedTracks(nextLib);
+    await dbSet(savedMusicKey, nextLib).catch(console.error);
+
+    let changedAny = false;
+    const nextAlbums = albums.map((a) => {
+      const hadActive = a.musicId === trackId;
+      const hadInLib = (a.musicLibrary || []).some((m) => m.id === trackId);
+      if (!hadActive && !hadInLib) return a;
+      changedAny = true;
+      return {
+        ...a,
+        musicId: hadActive ? '' : a.musicId,
+        musicLibrary: (a.musicLibrary || []).filter((m) => m.id !== trackId)
+      };
+    });
+    if (changedAny) {
+      setAlbums(nextAlbums);
+      await dbSet(storageKey, nextAlbums).catch(console.error);
+      for (const a of nextAlbums) {
+        if (a.shareSlug && albums.find((old) => old.id === a.id && (old.musicId === trackId || (old.musicLibrary || []).some((m) => m.id === trackId)))) {
+          await dbSet(`${PUBLIC_PREFIX}${a.shareSlug}`, a).catch(console.error);
+          if (isBackendConfigured) await publishAlbumBackend(user.id, a).catch(console.error);
+        }
+      }
+    }
+    setToast('Saved song deleted.');
+  };
 
   useEffect(() => {
     if (!loaded) return undefined;
-    dbSet(storageKey, albums).catch(console.error);
-    if (!isBackendConfigured) return undefined;
+    const dbTimer = window.setTimeout(() => {
+      dbSet(storageKey, albums).catch(console.error);
+    }, 550);
+    if (!isBackendConfigured) return () => window.clearTimeout(dbTimer);
     const timer = window.setTimeout(() => {
       saveAlbumsBackend(user.id, albums).catch((err) => {
         console.error('Backend autosave failed:', err);
         setNotice('Cloud autosave failed. Local copy safe hai.');
       });
     }, 900);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(dbTimer);
+      window.clearTimeout(timer);
+    };
   }, [albums, loaded, storageKey, user.id]);
 
   const currentAlbum = useMemo(() => albums.find((a) => a.id === activeId) || albums[0] || null, [albums, activeId]);
@@ -1193,25 +1980,39 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
 
   const snapshotEditorState = () => currentAlbum ? {
     albumId: currentAlbum.id,
-    pages: structuredClone(currentAlbum.pages),
-    photos: structuredClone(currentAlbum.photos),
-    photoAdjustments: currentAlbum.photos.map((p) => ({ id: p.id, ...photoAdjust(p) })),
+    pages: (currentAlbum.pages || []).map((p) => ({
+      ...p,
+      slots: Array.isArray(p.slots) ? [...p.slots] : [],
+      stickers: Array.isArray(p.stickers) ? [...p.stickers] : [],
+      textBoxes: Array.isArray(p.textBoxes) ? p.textBoxes.map((tb) => ({ ...tb })) : [],
+      decorPanels: Array.isArray(p.decorPanels) ? p.decorPanels.map((pn) => ({ ...pn })) : [],
+      scrapbookFrames: p.scrapbookFrames ? Object.fromEntries(Object.entries(p.scrapbookFrames).map(([k, v]) => [k, { ...v }])) : {}
+    })),
+    // Store lightweight adjustments only (NEVER clone multi-MB base64 photos into undo history!)
+    photoAdjustments: (currentAlbum.photos || []).map((p) => ({ id: p.id, ...photoAdjust(p) })),
     cover: currentAlbum.cover,
     coverStyle: currentAlbum.coverStyle,
     eventType: currentAlbum.eventType
   } : null;
   const recordHistory = (force = false) => {
     const snap = snapshotEditorState(); if (!snap) return;
-    const now = Date.now(); if (!force && now - historyRef.current.lastAt < 350) return;
-    historyRef.current.past.push(snap); if (historyRef.current.past.length > 40) historyRef.current.past.shift();
+    const now = Date.now(); if (!force && now - historyRef.current.lastAt < 450) return;
+    historyRef.current.past.push(snap); if (historyRef.current.past.length > 25) historyRef.current.past.shift();
     historyRef.current.future = []; historyRef.current.lastAt = now;
   };
   const restoreSnapshot = (snap) => {
     if (!snap) return;
     setAlbums((prev) => prev.map((a) => a.id !== snap.albumId ? a : {
       ...a,
-      pages: structuredClone(snap.pages),
-      photos: snap.photos ? structuredClone(snap.photos) : a.photos.map((p) => { const ad = snap.photoAdjustments?.find((x) => x.id === p.id); return ad ? { ...p, ...ad } : p; }),
+      pages: (snap.pages || []).map((p) => ({
+        ...p,
+        slots: Array.isArray(p.slots) ? [...p.slots] : [],
+        stickers: Array.isArray(p.stickers) ? [...p.stickers] : [],
+        textBoxes: Array.isArray(p.textBoxes) ? p.textBoxes.map((tb) => ({ ...tb })) : [],
+        decorPanels: Array.isArray(p.decorPanels) ? p.decorPanels.map((pn) => ({ ...pn })) : [],
+        scrapbookFrames: p.scrapbookFrames ? Object.fromEntries(Object.entries(p.scrapbookFrames).map(([k, v]) => [k, { ...v }])) : {}
+      })),
+      photos: a.photos.map((p) => { const ad = snap.photoAdjustments?.find((x) => x.id === p.id); return ad ? { ...p, ...ad } : p; }),
       cover: snap.cover,
       coverStyle: snap.coverStyle,
       eventType: snap.eventType
@@ -1227,14 +2028,16 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
     setToast(isBackendConfigured ? 'Album saved to cloud.' : 'Album manually saved.');
   };
 
-  const saveProfileName = async (name) => {
-    const clean = String(name || '').trim();
+  const [settingsTab, setSettingsTab] = useState('profile');
+  const saveProfileName = async (name, avatarPatch) => {
+    const clean = String(name || user.name || '').trim();
     if (!clean) throw new Error('Name is required.');
-    let updated = { ...user, name: clean };
+    const nextAvatar = avatarPatch !== undefined ? avatarPatch : (user.avatar || '');
+    let updated = { ...user, name: clean, avatar: nextAvatar };
     if (isBackendConfigured) {
-      updated = await updateProfileBackend({ name: clean });
+      updated = { ...(await updateProfileBackend({ name: clean })), avatar: nextAvatar };
     } else {
-      const users = readUsers().map((u) => u.id === user.id ? { ...u, name: clean } : u);
+      const users = readUsers().map((u) => u.id === user.id ? { ...u, name: clean, avatar: nextAvatar, updatedAt: Date.now() } : u);
       writeUsers(users);
     }
     onUserUpdate?.(updated);
@@ -1242,7 +2045,7 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
     return updated;
   };
 
-  const startCreateFlow = (target = 'create') => {
+  const startCreateFlow = (target = 'create', preset = {}) => {
     if (activePlan.albums && albums.length >= activePlan.albums) {
       setPlanOpen(true);
       setToast(`Your ${activePlan.name} plan allows up to ${activePlan.albums} album(s). Please upgrade your plan.`);
@@ -1250,14 +2053,14 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
     }
     setNewTitle('');
     setNewSubtitle('');
-    setNewEventType('Birthday');
+    setNewEventType(preset.eventType || 'Wedding');
     setNewCoverStyle('photo');
-    setNewTemplate('birthday');
-    setNewSize('12x36');
+    setNewTemplate(preset.template || 'wedding');
+    setNewSize(preset.size || '12x36');
     setScreen(target);
   };
 
-  const createAlbum = (targetScreen = 'editor') => {
+  const createAlbum = (targetScreen = 'dashboard') => {
     if (activePlan.albums && albums.length >= activePlan.albums) {
       setPlanOpen(true);
       setToast(`Your ${activePlan.name} plan allows up to ${activePlan.albums} album(s). Please upgrade your plan.`);
@@ -1330,11 +2133,14 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
     const existing = new Set(currentAlbum.photos.map((p) => p.fileKey).filter(Boolean));
     const unique = []; let skipped = 0;
     for (const f of imgs) { const key = fileSignature(f); if (existing.has(key)) { skipped++; continue; } existing.add(key); unique.push(f); }
-    if (!unique.length) { setToast(skipped ? `${skipped} duplicate photo(s) skipped.` : 'No valid images selected.'); return; }
-    setUploading(true); setFailedUploads([]); setUploadProgress({ total: unique.length, done: 0, skipped });
+    const remainingPhotoSlots = activePlan.photos ? Math.max(0, activePlan.photos - currentAlbum.photos.length) : unique.length;
+    const accepted = unique.slice(0, remainingPhotoSlots);
+    const overLimit = Math.max(0, unique.length - accepted.length);
+    if (!accepted.length) { setPlanOpen(true); setToast(`Your ${activePlan.name} plan allows up to ${activePlan.photos} photos. Please upgrade your plan.`); return; }
+    setUploading(true); setFailedUploads([]); setUploadProgress({ total: accepted.length, done: 0, skipped: skipped + overLimit });
     const next = []; const failed = [];
-    for (let i = 0; i < unique.length; i++) {
-      const f = unique[i];
+    for (let i = 0; i < accepted.length; i++) {
+      const f = accepted[i];
       try {
         let src; let storagePath = '';
         if (isBackendConfigured) {
@@ -1346,11 +2152,11 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
         const dim = await imageDimensions(src);
         next.push({ id: makeId(), name: f.name, src, storagePath, createdAt: Date.now(), fileKey: fileSignature(f), originalSize: f.size, originalType: f.type, width: dim.width, height: dim.height, zoom: 1, focusX: 50, focusY: 50, rotation: 0 });
       } catch (err) { console.error('Upload failed:', err); failed.push(f); }
-      setUploadProgress({ total: unique.length, done: i + 1, skipped });
+      setUploadProgress({ total: accepted.length, done: i + 1, skipped: skipped + overLimit });
     }
     if (next.length) updateAlbum((a) => ({ ...a, photos: [...a.photos, ...next], cover: a.cover || (a.coverStyle !== 'minimal' ? next[0]?.src : '') || a.cover }), true);
-    setFailedUploads(failed); setUploading(false); setScreen('editor');
-    const parts = [`${next.length} uploaded`]; if (skipped) parts.push(`${skipped} duplicates skipped`); if (failed.length) parts.push(`${failed.length} failed`);
+    setFailedUploads(failed); setUploading(false);
+    const parts = [`${next.length} uploaded`]; if (skipped) parts.push(`${skipped} duplicates skipped`); if (overLimit) parts.push(`${overLimit} over plan limit skipped`); if (failed.length) parts.push(`${failed.length} failed`);
     setToast(parts.join(' · '));
   };
   const retryFailedUploads = async () => { const files = [...failedUploads]; setFailedUploads([]); if (files.length) await uploadPhotos(files); };
@@ -1375,7 +2181,90 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
       setToast('Photo replaced.');
     } catch (err) { console.error(err); setToast('Photo replace failed.'); }
   };
-  const setCoverPhoto = (photoId) => { const photo = currentAlbum?.photos.find((p) => p.id === photoId); if (!photo) return; updateAlbum({ cover: photo.src, coverStyle: 'photo' }, true); setToast('Album cover updated.'); };
+  const setCoverPhoto = (photoId) => { const photo = currentAlbum?.photos.find((p) => p.id === photoId); if (!photo) return; updateAlbum({ cover: photo.src, coverStyle: 'photo' }, true); setToast('Front banner / cover updated.'); };
+  const setBackCoverPhoto = (photoId) => { const photo = currentAlbum?.photos.find((p) => p.id === photoId); if (!photo) return; updateAlbum({ backCover: photo.src }, true); setToast('Back page updated.'); };
+
+  const uploadCoverImage = async (file, kind = 'cover') => {
+    if (!currentAlbum || !file || !file.type?.startsWith('image/')) return;
+    try {
+      let src; let storagePath = '';
+      if (isBackendConfigured) {
+        const uploaded = await uploadAlbumMediaBackend({ userId: user.id, albumId: currentAlbum.id, file, kind: 'photos' });
+        src = uploaded.publicUrl; storagePath = uploaded.path;
+      } else {
+        const raw = await fileToDataUrl(file);
+        src = raw;
+        if (file.size > 700 * 1024) {
+          const img = await new Promise((res, rej) => { const el = new Image(); el.onload = () => res(el); el.onerror = rej; el.src = raw; });
+          const maxW = 1920;
+          const sc = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * sc));
+          c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          src = c.toDataURL('image/jpeg', 0.88);
+        }
+      }
+      if (kind === 'backCover') {
+        updateAlbum({ backCover: src }, true);
+        setToast('Back page uploaded.');
+      } else {
+        updateAlbum({ cover: src, coverStyle: 'photo' }, true);
+        setToast('Front banner / cover uploaded.');
+      }
+    } catch (err) {
+      console.error('Cover upload failed:', err);
+      setToast('Cover upload failed. Please try again.');
+    }
+  };
+
+  // Upload complete pre-designed album sheets (e.g. 12×36" wedding spreads) -> auto-creates 1 full-bleed page per sheet!
+  const uploadFullSheets = async (fileList) => {
+    if (!currentAlbum) return;
+    const files = Array.from(fileList || []).filter((f) => f.type?.startsWith('image/'));
+    if (!files.length) return;
+    const remainingPhotos = activePlan.photos ? Math.max(0, activePlan.photos - currentAlbum.photos.length) : files.length;
+    const accepted = files.slice(0, remainingPhotos);
+    if (!accepted.length) { setPlanOpen(true); setToast(`Your ${activePlan.name} plan allows up to ${activePlan.photos} photos.`); return; }
+
+    setUploading(true); setFailedUploads([]); setUploadProgress({ total: accepted.length, done: 0, skipped: files.length - accepted.length });
+    const uploadedPhotos = []; const failed = [];
+    for (let i = 0; i < accepted.length; i++) {
+      const f = accepted[i];
+      try {
+        let src; let storagePath = '';
+        if (isBackendConfigured) {
+          const uploaded = await uploadAlbumMediaBackend({ userId: user.id, albumId: currentAlbum.id, file: f, kind: 'photos' });
+          src = uploaded.publicUrl; storagePath = uploaded.path;
+        } else {
+          src = await fileToDataUrl(f);
+        }
+        const dim = await imageDimensions(src);
+        uploadedPhotos.push({ id: makeId(), name: f.name, src, storagePath, isSheet: true, createdAt: Date.now(), fileKey: fileSignature(f), originalSize: f.size, originalType: f.type, width: dim.width, height: dim.height, zoom: 1, focusX: 50, focusY: 50, rotation: 0 });
+      } catch (err) { console.error('Sheet upload failed:', err); failed.push(f); }
+      setUploadProgress({ total: accepted.length, done: i + 1, skipped: files.length - accepted.length });
+    }
+    if (uploadedPhotos.length) {
+      updateAlbum((a) => {
+        const onlyEmptyFirst = a.pages.length === 1 && !(a.pages[0].slots || []).some(Boolean);
+        const newPages = uploadedPhotos.map((p) => ({
+          ...blankPage(),
+          layout: 'fullbleed',
+          slots: [p.id],
+          musicId: a.musicScope === 'album' ? (a.musicId || '') : ''
+        }));
+        const nextPages = onlyEmptyFirst ? newPages : [...a.pages, ...newPages];
+        return {
+          ...a,
+          photos: [...a.photos, ...uploadedPhotos],
+          pages: nextPages,
+          cover: a.cover || uploadedPhotos[0]?.src || ''
+        };
+      }, true);
+    }
+    setFailedUploads(failed); setUploading(false);
+    setToast(`${uploadedPhotos.length} full sheet(s) uploaded & added as pages!`);
+  };
 
   const changePageLayout = (layoutId) => {
     if (!currentAlbum) return;
@@ -1539,37 +2428,165 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
   };
 
   return <div className="app-shell ux-shell">
-    <header className="app-header ux-app-header">
-      <button className="brand-btn" onClick={() => setScreen('dashboard')} aria-label="Flipora dashboard"><img src="/assets/brand/flipora-logo.png" alt="Flipora" className="brand-logo-img" /></button>
-      <nav>
-        <button className={screen === 'dashboard' ? 'active' : ''} onClick={() => setScreen('dashboard')}>My Albums</button>
-        <button className={['create', 'template', 'setup-upload'].includes(screen) ? 'active' : ''} type="button" onClick={() => startCreateFlow('template')}>Templates</button>
-        {currentAlbum && <button className={screen === 'editor' ? 'active' : ''} onClick={() => setScreen('editor')}>Editor</button>}
-        <button className={screen === 'pricing' ? 'active' : ''} type="button" onClick={() => setScreen('pricing')}>Pricing</button>
-      </nav>
-      <div className="header-actions">
-        <button className="plan-pill trial-pill" onClick={() => setScreen('pricing')}>
-          <Crown size={14} /><span>{activePlan.name}</span><b>{albums.length}/{activePlan.albums || 1} albums</b>
-        </button>
-        <button type="button" className="notif-btn" title="Notifications" aria-label="Notifications"><Bell size={17} /><span className="notif-dot" /></button>
-        <div className="profile-menu-wrap" ref={profileRef}>
-          <button className={`user-pill ${profileOpen ? 'active' : ''}`} onClick={() => setProfileOpen((o) => !o)} aria-label="User profile and menu" aria-expanded={profileOpen}>
-            <span>{(user.name || 'K')[0].toUpperCase()}</span><b>{user.name || 'User'}</b><ChevronDown size={14} />
-          </button>
-          {profileOpen && <div className="profile-dropdown">
-            <div className="profile-dropdown-user"><div className="user-avatar">{(user.name || 'U')[0].toUpperCase()}</div><div className="user-details"><strong>{user.name}</strong><small>{user.email || 'Member'}</small></div></div>
-            <div className="profile-dropdown-plan"><div className="dropdown-plan-meta"><span><Crown size={13} /> {activePlan.name} Plan</span><b>{albums.length}/{activePlan.albums || 1} albums · {activePlan.photos} photos max</b></div><button className="dropdown-upgrade-btn" onClick={() => { setProfileOpen(false); setScreen('pricing'); }}>{activePlan.id === 'yearly' ? 'Manage Plan' : 'Upgrade Plan'}</button></div>
-            <div className="profile-dropdown-divider" />
-            <button className="profile-dropdown-item" onClick={() => { setProfileOpen(false); setScreen('settings'); }}><User size={15} /><span>Profile & Settings</span></button>
-            <button className="profile-dropdown-item danger" onClick={() => { setProfileOpen(false); onLogout(); }}><LogOut size={15} /><span>Logout</span></button>
-          </div>}
+    {!['dashboard', 'ef-create'].includes(screen) && (
+      <header className="app-header ux-app-header">
+        <button className="brand-btn" onClick={onGoHome || (() => setScreen('dashboard'))} aria-label="Flipora Home" title="Flipora Home"><img src="/assets/brand/flipora-logo.png" alt="Flipora" className="brand-logo-img" /></button>
+        <nav>
+          {onGoHome && <button type="button" onClick={onGoHome} title="View Home Landing Page">Home Page</button>}
+          <button className={screen === 'dashboard' ? 'active' : ''} onClick={() => setScreen('dashboard')}>My Albums</button>
+          <button className={['create', 'template', 'setup-upload'].includes(screen) ? 'active' : ''} type="button" onClick={() => startCreateFlow('template')}>Templates</button>
+        </nav>
+        <div className="header-actions">
+          <div className="profile-menu-wrap" ref={profileRef}>
+            <button className={`user-pill ${profileOpen ? 'active' : ''}`} onClick={() => setProfileOpen((o) => !o)} aria-label="User profile and menu" aria-expanded={profileOpen}>
+              <span>{(user.name || 'K')[0].toUpperCase()}</span><b>{user.name || 'Krunal Solanki'}</b><ChevronDown size={14} />
+            </button>
+            {profileOpen && <div className="profile-dropdown">
+              <div className="profile-dropdown-user"><div className="user-avatar">{(user.name || 'K')[0].toUpperCase()}</div><div className="user-details"><strong>{user.name || 'Krunal Solanki'}</strong><small>{user.email || 'Member'}</small></div></div>
+              <div className="profile-dropdown-divider" />
+              <button className="profile-dropdown-item" onClick={() => { setProfileOpen(false); setScreen('settings'); }}><User size={15} /><span>Profile & Settings</span></button>
+              <button className="profile-dropdown-item danger" onClick={() => { setProfileOpen(false); onLogout(); }}><LogOut size={15} /><span>Logout</span></button>
+            </div>}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    )}
 
-    {screen === 'dashboard' && <Dashboard albums={albums} activePlan={activePlan} usedPages={usedPages} remainingPages={remainingPages}
-      onOpen={(id) => { setActiveId(id); setEditorPage(0); setScreen('editor') }} onPreview={(id) => { setActiveId(id); setScreen('preview') }}
-      onDelete={deleteAlbum} onCreate={() => startCreateFlow('create')} onUpgrade={() => setScreen('pricing')} onSettings={() => setScreen('settings')} onTemplates={() => startCreateFlow('template')} />}
+    {screen === 'dashboard' && (
+      <EventFoldDashboard
+        albums={albums}
+        activePlan={activePlan}
+        user={user}
+        presetTracks={getPresetAudioTracks()}
+        savedTracks={savedTracks}
+        onSaveCustomTrack={saveCustomTrack}
+        onDeleteCustomTrack={deleteCustomTrack}
+        onOpenStudioPreview={(id) => {
+          const found = albums.find((x) => x.id === id);
+          if (found) setStudioPreviewAlbum(found);
+        }}
+        onEditAlbum={(id) => {
+          const found = albums.find((x) => x.id === id);
+          if (found) {
+            setEditingAlbum(found);
+            setCreateWithSample(false);
+            setScreen('ef-create');
+          }
+        }}
+        onUpdateMusic={async (albumId, track) => {
+          const target = albums.find((a) => a.id === albumId);
+          if (!target) return;
+          if (track) await saveCustomTrack(track);
+          const rest = (target.musicLibrary || []).filter((m) => !track || m.id !== track.id);
+          const updatedAlbum = track
+            ? { ...target, musicId: track.id, musicScope: 'album', musicLibrary: [track, ...rest] }
+            : { ...target, musicId: '', musicLibrary: target.musicLibrary || [] };
+          const nextAlbums = albums.map((a) => (a.id === albumId ? updatedAlbum : a));
+          setAlbums(nextAlbums);
+          await dbSet(storageKey, nextAlbums).catch(console.error);
+          if (updatedAlbum.shareSlug) {
+            await dbSet(`${PUBLIC_PREFIX}${updatedAlbum.shareSlug}`, updatedAlbum).catch(console.error);
+            if (isBackendConfigured) await publishAlbumBackend(user.id, updatedAlbum).catch(console.error);
+          }
+          setToast(track ? `Music saved: ${track.name}` : 'Music turned off for this album (song kept in Saved Songs).');
+        }}
+        onEnsureShareLink={async (albumId) => {
+          const target = albums.find((a) => a.id === albumId);
+          if (!target) return '';
+          if (target.shareSlug) {
+            await dbSet(`${PUBLIC_PREFIX}${target.shareSlug}`, target).catch(console.error);
+            if (isBackendConfigured) await publishAlbumBackend(user.id, target).catch(console.error);
+            return target.shareSlug;
+          }
+          const slug = `${target.id.slice(-7)}-${Math.random().toString(36).slice(2, 6)}`;
+          const published = { ...target, shareSlug: slug, publishedAt: Date.now(), completedAt: Date.now(), status: 'completed' };
+          const nextAlbums = albums.map((a) => (a.id === albumId ? published : a));
+          setAlbums(nextAlbums);
+          await dbSet(storageKey, nextAlbums).catch(console.error);
+          await dbSet(`${PUBLIC_PREFIX}${slug}`, published).catch(console.error);
+          if (isBackendConfigured) await publishAlbumBackend(user.id, published).catch(console.error);
+          setToast('Live share link published & copied!');
+          return slug;
+        }}
+        onUpdateSecurity={async (albumId, password) => {
+          const target = albums.find((a) => a.id === albumId);
+          if (!target) return;
+          const updatedAlbum = { ...target, clientPassword: password };
+          const nextAlbums = albums.map((a) => (a.id === albumId ? updatedAlbum : a));
+          setAlbums(nextAlbums);
+          await dbSet(storageKey, nextAlbums).catch(console.error);
+          if (updatedAlbum.shareSlug) {
+            await dbSet(`${PUBLIC_PREFIX}${updatedAlbum.shareSlug}`, updatedAlbum).catch(console.error);
+            if (isBackendConfigured) await publishAlbumBackend(user.id, updatedAlbum).catch(console.error);
+          }
+          setToast(password ? 'Client password saved & synced to live link!' : 'Client password removed.');
+        }}
+        onDelete={deleteAlbum}
+        onStartCreate={() => { setEditingAlbum(null); setCreateWithSample(false); setScreen('ef-create'); }}
+        onTrySample={() => { setEditingAlbum(null); setCreateWithSample(true); setScreen('ef-create'); }}
+        onUpgrade={() => setScreen('pricing')}
+        onSettings={(tab = 'profile') => { setSettingsTab(tab === 'settings' ? 'storage' : 'profile'); setScreen('settings'); }}
+        onGoHome={onGoHome || (() => setScreen('dashboard'))}
+        onLogout={onLogout}
+      />
+    )}
+
+    {screen === 'ef-create' && (
+      <EventFoldCreator
+        key={editingAlbum ? `edit-${editingAlbum.id}` : (createWithSample ? 'sample' : 'fresh')}
+        presetTracks={getPresetAudioTracks()}
+        savedTracks={savedTracks}
+        onSaveCustomTrack={saveCustomTrack}
+        onDeleteCustomTrack={deleteCustomTrack}
+        initialUseSample={createWithSample}
+        editingAlbum={editingAlbum}
+        onCancel={() => { setEditingAlbum(null); setScreen('dashboard'); }}
+        onPublishAlbum={async (draft) => {
+          const norm = normalizeAlbum(draft);
+          if (editingAlbum) {
+            const slug = editingAlbum.shareSlug || norm.shareSlug || '';
+            const updated = {
+              ...norm,
+              id: editingAlbum.id,
+              shareSlug: slug,
+              publishedAt: editingAlbum.publishedAt || Date.now(),
+              completedAt: editingAlbum.completedAt || Date.now(),
+              status: editingAlbum.status || 'completed'
+            };
+            const nextAlbums = albums.map((a) => (a.id === editingAlbum.id ? updated : a));
+            setAlbums(nextAlbums);
+            setActiveId(updated.id);
+            await dbSet(storageKey, nextAlbums).catch(console.error);
+            if (slug) {
+              await dbSet(`${PUBLIC_PREFIX}${slug}`, updated).catch(console.error);
+              if (isBackendConfigured) await publishAlbumBackend(user.id, updated).catch(console.error);
+            }
+            setEditingAlbum(null);
+            setScreen('dashboard');
+            setToast('Album updated & synced to live link!');
+            return;
+          }
+          const slug = `${norm.id.slice(-7)}-${Math.random().toString(36).slice(2, 6)}`;
+          const published = { ...norm, shareSlug: slug, publishedAt: Date.now(), completedAt: Date.now(), status: 'completed' };
+          const nextAlbums = [published, ...albums];
+          setAlbums(nextAlbums);
+          setActiveId(published.id);
+          await dbSet(storageKey, nextAlbums).catch(console.error);
+          await dbSet(`${PUBLIC_PREFIX}${slug}`, published).catch(console.error);
+          if (isBackendConfigured) await publishAlbumBackend(user.id, published).catch(console.error);
+          setScreen('publish');
+          setToast('Album streamed to showcase! Share link & QR ready.');
+        }}
+      />
+    )}
+
+    {studioPreviewAlbum && (
+      <StudioLivePreviewModal
+        album={studioPreviewAlbum}
+        presetTracks={getPresetAudioTracks()}
+        onClose={() => setStudioPreviewAlbum(null)}
+      />
+    )}
 
     {screen === 'create' && <CreateAlbumSetup
       title={newTitle} setTitle={setNewTitle} subtitle={newSubtitle} setSubtitle={setNewSubtitle}
@@ -1584,21 +2601,15 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
 
     {screen === 'setup-upload' && currentAlbum && <PhotoUploadSetup
       album={currentAlbum} uploading={uploading} uploadProgress={uploadProgress} failedUploads={failedUploads}
-      inputPhotosRef={inputPhotosRef} onUploadPhotos={uploadPhotos} onRetryFailed={retryFailedUploads} onDeletePhoto={deletePhoto} onSetCover={setCoverPhoto}
-      onBack={() => setScreen('dashboard')} onContinue={() => setScreen('editor')} />}
+      inputPhotosRef={inputPhotosRef} onUploadPhotos={uploadPhotos} onUploadSheets={uploadFullSheets} onRetryFailed={retryFailedUploads}
+      onDeletePhoto={deletePhoto} onSetCover={setCoverPhoto} onSetBackCover={setBackCoverPhoto}
+      onUploadCover={(f) => uploadCoverImage(f, 'cover')} onUploadBackCover={(f) => uploadCoverImage(f, 'backCover')}
+      onClearCover={() => updateAlbum({ cover: '' }, true)} onClearBackCover={() => updateAlbum({ backCover: '' }, true)}
+      onBack={() => setScreen('dashboard')} onContinue={() => setScreen('preview')} />}
 
-    {screen === 'editor' && currentAlbum && <Editor album={currentAlbum} pageIndex={editorPage} plan={activePlan} usedPages={usedPages} remainingPages={remainingPages}
-      uploading={uploading} uploadProgress={uploadProgress} failedUploads={failedUploads} onRetryFailed={retryFailedUploads} photoSearch={photoSearch} setPhotoSearch={setPhotoSearch} inputPhotosRef={inputPhotosRef}
-      onUploadPhotos={uploadPhotos} onDeletePhoto={deletePhoto} onLayout={changePageLayout} onAssign={assignPhoto} onRemoveSlot={removeFromSlot}
-      onPageChange={setEditorPage} onNextPage={addNextPage} onAddPage={addBlankPage} onDeletePage={deletePage} onDuplicatePage={duplicatePage} onMovePage={movePage} onReorderPage={reorderPage}
-      onUpdatePage={(patch) => updatePage(editorPage, patch)} onUpdatePhoto={updatePhotoAdjust} onReplacePhoto={replacePhoto} onSetCover={setCoverPhoto}
-      onUploadMusic={uploadMusic} onDeleteMusic={deleteMusic} onSetActiveMusic={setActiveMusic} onSelectPresetMusic={selectPresetMusic} onRemoveActiveMusic={removeActiveMusic}
-      onUpdateAlbum={updateAlbum} onPreview={() => setScreen('preview')} onPublish={openPublishedShare} onSave={saveNow} onUndo={undo} onRedo={redo} canUndo={historyRef.current.past.length > 0} canRedo={historyRef.current.future.length > 0}
-      onBack={() => setScreen('dashboard')} />}
+    {screen === 'preview' && currentAlbum && <Preview album={currentAlbum} plan={activePlan} onBack={() => setScreen('dashboard')} onPublish={openPublishedShare} />}
 
-    {screen === 'preview' && currentAlbum && <Preview album={currentAlbum} plan={activePlan} onBack={() => setScreen('editor')} onPublish={openPublishedShare} />}
-
-    {screen === 'publish' && currentAlbum && <PublishSharePage album={currentAlbum} onBack={() => setScreen('editor')} onPreview={() => setScreen('preview')} onRepublish={publishAlbum} />}
+    {screen === 'publish' && currentAlbum && <PublishSharePage album={currentAlbum} onBack={() => setScreen('dashboard')} onPreview={() => setStudioPreviewAlbum(currentAlbum)} onRepublish={publishAlbum} />}
 
     {screen === 'pricing' && <PricingPage current={activePlan} albums={albums} usedPages={usedPages} onBack={() => setScreen('dashboard')} onSelect={async (id) => {
       const p = PLAN_MAP[id];
@@ -1606,53 +2617,597 @@ function Workspace({ user, onLogout, onPlanChange, onUserUpdate }) {
       await onPlanChange(id); setToast(`${p.name} plan selected.`);
     }} />}
 
-    {screen === 'settings' && <ProfileSettingsPage user={user} plan={activePlan} albums={albums} onBack={() => setScreen('dashboard')} onSaveName={saveProfileName} onPricing={() => setScreen('pricing')} onLogout={onLogout} />}
+    {screen === 'settings' && <ProfileSettingsPage user={user} plan={activePlan} albums={albums} initialTab={settingsTab} onBack={() => setScreen('dashboard')} onSaveName={saveProfileName} onPricing={() => setScreen('pricing')} onLogout={onLogout} />}
 
     {planOpen && <PlanModal current={activePlan} usedPages={usedPages} onClose={() => setPlanOpen(false)} onSelect={(id) => { const p = PLAN_MAP[id]; if (p.pages !== Infinity && usedPages > p.pages) { setToast('Please reduce the number of pages first.'); return; } onPlanChange(id); setPlanOpen(false); setToast(`${p.name} plan selected.`) }} />}
     {notice && <div className="toast">{notice}</div>}
   </div>;
 }
 
-function Dashboard({ albums, activePlan, onOpen, onPreview, onDelete, onCreate, onUpgrade, onSettings, onTemplates }) {
+function Dashboard({ albums, activePlan, user, usedPages = 0, remainingPages = 0, onOpen, onPreview, onDelete, onCreate, onQuickCreatePreset, onUpgrade, onSettings, onTemplates }) {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('newest');
-  const statusOf = (a) => a.purchaseStatus === 'purchased' ? 'purchased' : (a.completedAt || a.status === 'completed') ? 'completed' : 'draft';
-  const categories = ['all', 'Wedding', 'Birthday', 'Family', 'Travel', 'Baby'];
+  const [viewMode, setViewMode] = useState('grid');
+  const [menuOpenId, setMenuOpenId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    const handleClose = () => setMenuOpenId(null);
+    window.addEventListener('click', handleClose);
+    return () => window.removeEventListener('click', handleClose);
+  }, []);
+
+  const fallbackByEvent = (eventType = '') => {
+    const key = String(eventType).toLowerCase();
+    if (key.includes('wed')) return '/assets/landing/occasion-wedding.jpg';
+    if (key.includes('baby') || key.includes('kid')) return '/assets/landing/occasion-baby.jpg';
+    if (key.includes('travel') || key.includes('pre')) return '/assets/landing/occasion-travel.jpg';
+    if (key.includes('family')) return '/assets/landing/occasion-family.jpg';
+    if (key.includes('grad')) return '/assets/landing/occasion-graduation.jpg';
+    return '/assets/landing/occasion-birthday.jpg';
+  };
+
+  const countFor = (catId) => {
+    if (catId === 'all') return albums.length;
+    if (catId === 'published') return albums.filter((a) => Boolean(a.shareSlug)).length;
+    if (catId === 'draft') return albums.filter((a) => !a.shareSlug).length;
+    return albums.filter((a) => String(a.eventType || '').toLowerCase().includes(catId.toLowerCase())).length;
+  };
+
+  const categories = [
+    { id: 'all', label: 'All Projects', icon: <LayoutGrid size={15} /> },
+    { id: 'Wedding', label: 'Weddings', icon: <Heart size={15} /> },
+    { id: 'Travel', label: 'Travel & Pre-Wed', icon: <Camera size={15} /> },
+    { id: 'Birthday', label: 'Birthdays', icon: <Gift size={15} /> },
+    { id: 'Family', label: 'Family', icon: <User size={15} /> },
+    { id: 'Baby', label: 'Baby & Kids', icon: <Sparkles size={15} /> },
+    { id: 'published', label: 'Published Links', icon: <Share2 size={15} /> },
+    { id: 'draft', label: 'In Progress', icon: <Clock size={15} /> },
+  ];
+
+  const studioPresets = [
+    { id: '12x36', title: '12 × 36"', subtitle: 'Karizma Wedding Spread', ratioClass: 'ratio-wide', tag: 'Most Used', eventType: 'Wedding', template: 'wedding' },
+    { id: '16x9', title: '16 : 9 HD', subtitle: 'Cinematic Digital Book', ratioClass: 'ratio-hd', tag: 'Digital', eventType: 'Travel', template: 'travel' },
+    { id: '12x12', title: '12 × 12"', subtitle: 'Coffee Table Square', ratioClass: 'ratio-sq', tag: 'Luxury', eventType: 'Family', template: 'family' },
+    { id: '10x14', title: '10 × 14"', subtitle: 'Classic Storybook', ratioClass: 'ratio-land', tag: 'Portrait', eventType: 'Baby', template: 'baby' },
+    { id: '8x12', title: '8 × 12"', subtitle: 'Mini Parent Gift Copy', ratioClass: 'ratio-mini', tag: 'Gift', eventType: 'Birthday', template: 'birthday' },
+  ];
+
+  const totalPhotos = albums.reduce((sum, a) => sum + (a.photos?.length || 0), 0);
+  const publishedCount = albums.filter((a) => Boolean(a.shareSlug)).length;
+  const maxAlbums = activePlan?.albums || 1;
+  const maxPhotos = activePlan?.photos || 30;
+  const maxPages = activePlan?.pages === Infinity ? null : (activePlan?.pages || 10);
+
+  const albumPct = Math.min(100, Math.round((albums.length / Math.max(1, maxAlbums)) * 100));
+  const photoPct = Math.min(100, Math.round((totalPhotos / Math.max(1, maxPhotos)) * 100));
+  const pagePct = maxPages ? Math.min(100, Math.round((usedPages / Math.max(1, maxPages)) * 100)) : 28;
+
   const list = albums
-    .filter((a) => filter === 'all' || String(a.eventType || '').toLowerCase() === filter.toLowerCase())
-    .filter((a) => `${a.title} ${a.subtitle} ${a.eventType}`.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => sort === 'oldest' ? (a.createdAt || 0) - (b.createdAt || 0) : (b.createdAt || 0) - (a.createdAt || 0));
-  const usedPhotos = albums.reduce((n, a) => n + (a.photos?.length || 0), 0);
-  return <main className="ux-dashboard">
-    <aside className="ux-dash-sidebar">
-      <button className="ux-create-btn" onClick={onCreate}><Plus size={16} /> Create Album</button>
-      <nav className="ux-side-nav">
-        <button className="active"><BookOpen size={17} /> My Albums</button>
-        <button><Share2 size={17} /> Shared with Me</button>
-        <button><Heart size={17} /> Favorites</button>
-        <button><Trash2 size={17} /> Trash</button>
-        <button onClick={onTemplates}><LayoutGrid size={17} /> Templates</button>
-        <button onClick={onUpgrade}><Crown size={17} /> Pricing</button>
-        <button onClick={onSettings}><User size={17} /> Settings</button>
-      </nav>
-      <div className="ux-storage-card"><div><b>Storage</b><span>{usedPhotos} photos</span></div><div className="ux-storage-bar"><i style={{ width: `${Math.min(100, (usedPhotos / Math.max(1, activePlan.photos)) * 100)}%` }} /></div><small>{activePlan.photos} photos included</small><button onClick={onUpgrade}>Upgrade</button></div>
-    </aside>
-    <section className="ux-dash-main">
-      <div className="ux-page-title-row"><div><small>YOUR MEMORY LIBRARY</small><h1>My Albums</h1><p>Create, manage and relive your memories.</p></div><button className="primary ux-new-album" onClick={onCreate}><Plus size={16} /> New Album</button></div>
-      <div className="ux-dashboard-toolbar">
-        <div className="ux-filter-pills">{categories.map((c) => <button key={c} className={filter === c ? 'active' : ''} onClick={() => setFilter(c)}>{c === 'all' ? 'All' : c}</button>)}</div>
-        <div className="ux-search-sort"><label className="ux-search"><span>⌕</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search albums..." /></label><select value={sort} onChange={(e) => setSort(e.target.value)}><option value="newest">Newest</option><option value="oldest">Oldest</option></select></div>
-      </div>
-      {list.length === 0 ? <div className="ux-empty"><BookOpen size={44} /><h2>No albums found</h2><p>Start a new album or change the filter.</p><button className="primary" onClick={onCreate}>Create Album</button></div> : <div className="ux-album-grid">
-        {list.map((a) => <article className="ux-album-card" key={a.id}>
-          <button className="ux-cover-btn" onClick={() => onOpen(a.id)}>{a.cover ? <img src={a.cover} alt="" /> : <div className="ux-cover-empty"><Camera size={36} /><span>Add cover photo</span></div>}<span className={`ux-status ${statusOf(a)}`}>{statusOf(a)}</span><span className="ux-card-pages">{a.photos.length} photos · {a.pages.length} pages</span></button>
-          <div className="ux-album-info"><div><h3>{a.title}</h3><p>{a.subtitle || a.eventType || 'Beautiful memories'}</p><small>{a.eventType || 'General'} · {a.sizeName || 'Digital album'}</small></div><div className="ux-card-actions"><button onClick={() => onOpen(a.id)}>Edit</button><button onClick={() => onPreview(a.id)}><Eye size={14} /> Preview</button><button className="danger" onClick={() => onDelete(a.id)}><Trash2 size={14} /></button></div></div>
-        </article>)}
-        <button className="ux-add-card" onClick={onCreate}><Plus size={30} /><b>Create New Album</b><span>Start from scratch</span></button>
-      </div>}
-    </section>
-  </main>;
+    .filter((a) => {
+      if (filter === 'all') return true;
+      if (filter === 'published') return Boolean(a.shareSlug);
+      if (filter === 'draft') return !a.shareSlug;
+      return String(a.eventType || '').toLowerCase().includes(filter.toLowerCase());
+    })
+    .filter((a) => `${a.title || ''} ${a.subtitle || ''} ${a.eventType || ''} ${a.sizeStyle || ''} ${a.sizeName || ''}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => {
+      if (sort === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
+      if (sort === 'photos') return (b.photos?.length || 0) - (a.photos?.length || 0);
+      if (sort === 'pages') return (b.pages?.length || 0) - (a.pages?.length || 0);
+      if (sort === 'title') return (a.title || '').localeCompare(b.title || '');
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+  const formatDate = (ts) => {
+    if (!ts) return 'Draft';
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return 'Draft';
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
+  const formatSizeChip = (album) => {
+    const id = album.sizeStyle || '16x9';
+    if (id === '12x36') return '12×36"';
+    if (id === '12x30') return '12×30"';
+    if (id === '12x12') return '12×12"';
+    if (id === '10x14') return '10×14"';
+    if (id === '8x12') return '8×12"';
+    return '16:9 HD';
+  };
+
+  const handleCopyShare = async (e, album) => {
+    e.stopPropagation();
+    if (!album.shareSlug) return;
+    const url = `${window.location.origin}${window.location.pathname}#/share/${encodeURIComponent(album.shareSlug)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(album.id);
+      setTimeout(() => setCopiedId((prev) => (prev === album.id ? null : prev)), 2200);
+    } catch {
+      window.prompt('Copy share link:', url);
+    }
+  };
+
+  const activeCategoryLabel = categories.find((c) => c.id === filter)?.label || 'All Projects';
+
+  return (
+    <main className="ps-dashboard-shell">
+      {/* Left Photographer Studio Sidebar */}
+      <aside className={`ps-sidebar ${mobileFiltersOpen ? 'is-open' : ''}`} aria-label="Studio navigation">
+        <div className="ps-sidebar-top">
+          <div className="ps-studio-identity">
+            <div className="ps-studio-monogram">{(user?.name || 'S')[0].toUpperCase()}</div>
+            <div className="ps-studio-id-meta">
+              <span className="ps-studio-eyebrow">ALBUM STUDIO</span>
+              <strong title={user?.name || 'Studio Workspace'}>{user?.name || 'Creator Studio'}</strong>
+            </div>
+            <button className="ps-sidebar-close" onClick={() => setMobileFiltersOpen(false)} aria-label="Close sidebar">
+              <X size={16} />
+            </button>
+          </div>
+
+          <button className="ps-new-album-btn" onClick={onCreate}>
+            <Plus size={16} />
+            <span>New Client Album</span>
+          </button>
+        </div>
+
+        <div className="ps-sidebar-section">
+          <div className="ps-sidebar-heading">COLLECTIONS</div>
+          <nav className="ps-collection-nav">
+            {categories.map((c) => {
+              const count = countFor(c.id);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`ps-collection-item ${filter === c.id ? 'active' : ''}`}
+                  onClick={() => { setFilter(c.id); setMobileFiltersOpen(false); }}
+                >
+                  <span className="ps-col-icon">{c.icon}</span>
+                  <span className="ps-col-label">{c.label}</span>
+                  <span className="ps-col-count">{count}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="ps-sidebar-section">
+          <div className="ps-sidebar-heading">STUDIO TOOLS</div>
+          <div className="ps-tool-links">
+            <button type="button" onClick={onTemplates}>
+              <Layers size={15} />
+              <span>Template Gallery</span>
+              <ChevronRight size={13} className="ps-tool-arrow" />
+            </button>
+            <button type="button" onClick={onSettings}>
+              <User size={15} />
+              <span>Studio Profile</span>
+              <ChevronRight size={13} className="ps-tool-arrow" />
+            </button>
+          </div>
+        </div>
+
+        {/* Plan / Storage Usage Card */}
+        <div className="ps-quota-card">
+          <div className="ps-quota-head">
+            <span className="ps-plan-chip">
+              <Crown size={12} /> {activePlan?.name || 'Trial'}
+            </span>
+            <small>{activePlan?.duration || 'Active'}</small>
+          </div>
+
+          <div className="ps-meter">
+            <div className="ps-meter-label">
+              <span>Albums</span>
+              <b>{albums.length} / {maxAlbums}</b>
+            </div>
+            <div className="ps-meter-track"><i style={{ width: `${albumPct}%` }} /></div>
+          </div>
+
+          <div className="ps-meter">
+            <div className="ps-meter-label">
+              <span>Spreads / Pages</span>
+              <b>{usedPages} / {maxPages ?? '∞'}</b>
+            </div>
+            <div className="ps-meter-track"><i style={{ width: `${pagePct}%` }} /></div>
+          </div>
+
+          <div className="ps-meter">
+            <div className="ps-meter-label">
+              <span>Photos</span>
+              <b>{totalPhotos} / {maxPhotos}</b>
+            </div>
+            <div className="ps-meter-track"><i style={{ width: `${photoPct}%` }} /></div>
+          </div>
+
+          <button type="button" className="ps-upgrade-btn" onClick={onUpgrade}>
+            Manage / Upgrade Plan
+          </button>
+        </div>
+      </aside>
+
+      {mobileFiltersOpen && <div className="ps-sidebar-backdrop" onClick={() => setMobileFiltersOpen(false)} />}
+
+      {/* Main Photographer Canvas */}
+      <section className="ps-main-workspace">
+        {/* Top Studio Workspace Bar */}
+        <header className="ps-workspace-header">
+          <div className="ps-title-group">
+            <button className="ps-mobile-filter-btn" onClick={() => setMobileFiltersOpen(true)} aria-label="Open studio collections">
+              <Menu size={18} />
+            </button>
+            <div>
+              <div className="ps-breadcrumb">
+                <span>Studio</span>
+                <ChevronRight size={13} />
+                <b>{activeCategoryLabel}</b>
+              </div>
+              <h1 className="ps-workspace-title">Photographer Album Studio</h1>
+            </div>
+          </div>
+
+          <div className="ps-header-controls">
+            <div className="ps-search-wrap">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Search client, event, or size..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search albums"
+              />
+              {search && (
+                <button type="button" className="ps-search-clear" onClick={() => setSearch('')} aria-label="Clear search">
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+
+            <div className="ps-sort-wrap">
+              <SlidersHorizontal size={14} />
+              <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort albums">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="photos">Most Photos</option>
+                <option value="pages">Most Pages</option>
+                <option value="title">Title (A–Z)</option>
+              </select>
+              <ChevronDown size={13} />
+            </div>
+
+            <div className="ps-view-toggle" role="group" aria-label="View layout">
+              <button type="button" className={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')} title="Spread Grid View">
+                <LayoutGrid size={15} />
+              </button>
+              <button type="button" className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')} title="Proofing Sheet List">
+                <List size={15} />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Studio Telemetry KPI Strip */}
+        <div className="ps-kpi-grid">
+          <div className="ps-kpi-card">
+            <div className="ps-kpi-icon"><BookOpen size={17} /></div>
+            <div className="ps-kpi-data">
+              <span>Client Albums</span>
+              <strong>{albums.length}</strong>
+              <small>{Math.max(0, maxAlbums - albums.length)} slot(s) available</small>
+            </div>
+          </div>
+          <div className="ps-kpi-card">
+            <div className="ps-kpi-icon"><ImageIcon size={17} /></div>
+            <div className="ps-kpi-data">
+              <span>Total Photos</span>
+              <strong>{totalPhotos}</strong>
+              <small>Across all album trays</small>
+            </div>
+          </div>
+          <div className="ps-kpi-card">
+            <div className="ps-kpi-icon"><Layers size={17} /></div>
+            <div className="ps-kpi-data">
+              <span>Designed Pages</span>
+              <strong>{usedPages}</strong>
+              <small>{activePlan?.pages === Infinity ? 'Unlimited remaining' : `${remainingPages} remaining`}</small>
+            </div>
+          </div>
+          <div className="ps-kpi-card">
+            <div className="ps-kpi-icon is-live"><Share2 size={17} /></div>
+            <div className="ps-kpi-data">
+              <span>Published Links</span>
+              <strong>{publishedCount}</strong>
+              <small>{publishedCount > 0 ? 'Ready for client viewing' : 'No live links yet'}</small>
+            </div>
+          </div>
+        </div>
+
+        {/* Studio Album Formats / Quick-Start Presets */}
+        <section className="ps-presets-section">
+          <div className="ps-section-head">
+            <div>
+              <h2>Start by Album Size &amp; Spread Format</h2>
+              <p>Standard studio print &amp; HD digital dimensions — click any spread to start designing.</p>
+            </div>
+            <button type="button" className="ps-text-action" onClick={onTemplates}>
+              Browse Templates <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="ps-presets-grid">
+            {studioPresets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className="ps-preset-card"
+                onClick={() => (onQuickCreatePreset ? onQuickCreatePreset(preset.id, preset.eventType, preset.template) : onCreate())}
+              >
+                <div className="ps-preset-visual">
+                  <div className={`ps-spread-diagram ${preset.ratioClass}`}>
+                    <span className="ps-diagram-leaf" />
+                    <span className="ps-diagram-spine" />
+                    <span className="ps-diagram-leaf" />
+                  </div>
+                  <span className="ps-preset-tag">{preset.tag}</span>
+                </div>
+                <div className="ps-preset-info">
+                  <strong>{preset.title}</strong>
+                  <small>{preset.subtitle}</small>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Client Album Projects */}
+        <section className="ps-projects-section">
+          <div className="ps-section-head">
+            <div>
+              <h2>{activeCategoryLabel} <span className="ps-count-badge">{list.length}</span></h2>
+              <p>Click any cover to launch the page-by-page designer, or open its 3D flipbook preview.</p>
+            </div>
+            {filter !== 'all' && (
+              <button type="button" className="ps-text-action" onClick={() => setFilter('all')}>
+                Clear Filter
+              </button>
+            )}
+          </div>
+
+          {list.length === 0 ? (
+            <div className="ps-empty-studio">
+              <div className="ps-empty-spread-icon"><Camera size={28} /></div>
+              <h3>{search ? `No albums match "${search}"` : 'Your Studio Shelf is Ready'}</h3>
+              <p>
+                {search
+                  ? 'Try a different client name, event category, or reset your active filters.'
+                  : 'Create your first wedding, family, or travel album with 12+ pro layouts, music, and 3D flip viewing.'}
+              </p>
+              <div className="ps-empty-actions">
+                {search || filter !== 'all' ? (
+                  <button type="button" className="ps-btn-secondary" onClick={() => { setSearch(''); setFilter('all'); }}>
+                    Reset Filters
+                  </button>
+                ) : null}
+                <button type="button" className="ps-btn-primary" onClick={onCreate}>
+                  <Plus size={16} /> Create New Album
+                </button>
+              </div>
+            </div>
+          ) : viewMode === 'list' ? (
+            /* Proofing / Production Sheet Table View */
+            <div className="ps-sheet-table-wrap">
+              <table className="ps-sheet-table">
+                <thead>
+                  <tr>
+                    <th>Album / Client</th>
+                    <th>Format</th>
+                    <th>Content</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th className="is-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((a) => {
+                    const photoCount = a.photos?.length || 0;
+                    const pageCount = a.pages?.length || 0;
+                    const musicCount = a.musicLibrary?.length || 0;
+                    const isPublished = Boolean(a.shareSlug);
+                    const coverImg = a.cover || a.photos?.[0]?.src || fallbackByEvent(a.eventType);
+
+                    return (
+                      <tr key={a.id} onClick={() => onOpen(a.id)}>
+                        <td>
+                          <div className="ps-row-album">
+                            <div className="ps-row-thumb">
+                              <img src={coverImg} alt={a.title} />
+                              <span className="ps-thumb-spine" aria-hidden="true" />
+                            </div>
+                            <div className="ps-row-title-meta">
+                              <strong>{a.title || 'Untitled Album'}</strong>
+                              <small>{a.eventType || 'Custom'} · {a.subtitle || 'Memory Album'}</small>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span className="ps-mono-chip">{formatSizeChip(a)}</span></td>
+                        <td>
+                          <span className="ps-content-stats">
+                            {photoCount} photos · {pageCount} pg{musicCount > 0 ? ` · ${musicCount} ♪` : ''}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`ps-status-pill ${isPublished ? 'is-live' : 'is-draft'}`}>
+                            <i /> {isPublished ? 'Published' : 'Draft'}
+                          </span>
+                        </td>
+                        <td className="ps-muted-cell">{formatDate(a.createdAt)}</td>
+                        <td className="is-right" onClick={(e) => e.stopPropagation()}>
+                          <div className="ps-row-actions">
+                            <button type="button" className="ps-row-btn primary" onClick={() => onOpen(a.id)}>
+                              <Edit3 size={13} /> Design
+                            </button>
+                            <button type="button" className="ps-row-btn" onClick={() => onPreview(a.id)} title="3D Preview">
+                              <Eye size={13} />
+                            </button>
+                            {isPublished && (
+                              <button type="button" className="ps-row-btn" onClick={(e) => handleCopyShare(e, a)} title="Copy Share Link">
+                                {copiedId === a.id ? <Check size={13} /> : <Link2 size={13} />}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="ps-row-btn danger"
+                              title="Delete Album"
+                              onClick={() => {
+                                if (window.confirm(`Delete "${a.title}"?`)) onDelete(a.id);
+                              }}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            /* Photographer Spread Card Grid View */
+            <div className="ps-album-grid">
+              {/* New Project Studio Card */}
+              <button type="button" className="ps-create-tile" onClick={onCreate}>
+                <div className="ps-create-tile-frame">
+                  <div className="ps-create-icon-circle"><Plus size={22} /></div>
+                  <strong>New Client Album</strong>
+                  <span>12+ pro layouts, scrapbook canvas, music &amp; 3D flip preview.</span>
+                  <div className="ps-create-specs">
+                    <span>12×36"</span>
+                    <span>16:9 HD</span>
+                    <span>12×12"</span>
+                  </div>
+                </div>
+              </button>
+
+              {list.map((a) => {
+                const photoCount = a.photos?.length || 0;
+                const pageCount = a.pages?.length || 0;
+                const musicCount = a.musicLibrary?.length || 0;
+                const isPublished = Boolean(a.shareSlug);
+                const coverImg = a.cover || a.photos?.[0]?.src || fallbackByEvent(a.eventType);
+                const filmstrip = (a.photos || []).slice(0, 4);
+
+                return (
+                  <article key={a.id} className="ps-album-card">
+                    {/* Mounted Album Spread Cover */}
+                    <div className="ps-card-media" onClick={() => onOpen(a.id)}>
+                      <img src={coverImg} alt={a.title} className="ps-card-cover" />
+                      <div className="ps-card-spine-crease" aria-hidden="true" />
+                      <div className="ps-card-top-badges">
+                        <span className="ps-format-pill">{formatSizeChip(a)}</span>
+                        <span className={`ps-status-pill ${isPublished ? 'is-live' : 'is-draft'}`}>
+                          <i /> {isPublished ? 'Published' : 'Draft'}
+                        </span>
+                      </div>
+                      <div className="ps-card-hover-veil">
+                        <span className="ps-hover-chip"><Edit3 size={13} /> Open Designer</span>
+                        <button
+                          type="button"
+                          className="ps-hover-chip ghost"
+                          onClick={(e) => { e.stopPropagation(); onPreview(a.id); }}
+                        >
+                          <Eye size={13} /> 3D Preview
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Contact-Sheet Mini Filmstrip */}
+                    {filmstrip.length > 0 && (
+                      <div className="ps-filmstrip" onClick={() => onOpen(a.id)}>
+                        {filmstrip.map((p) => (
+                          <img key={p.id} src={p.src} alt="" loading="lazy" />
+                        ))}
+                        {photoCount > 4 && <span className="ps-filmstrip-more">+{photoCount - 4}</span>}
+                      </div>
+                    )}
+
+                    {/* Studio Card Details */}
+                    <div className="ps-card-body">
+                      <div className="ps-card-title-row">
+                        <div className="ps-card-title-stack">
+                          <span className="ps-event-kicker">{a.eventType || 'Custom Album'}</span>
+                          <h3 title={a.title}>{a.title || 'Untitled Album'}</h3>
+                        </div>
+                        <div className="album-card-menu-container" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="ps-menu-btn"
+                            onClick={() => setMenuOpenId(menuOpenId === a.id ? null : a.id)}
+                            aria-label="More options"
+                          >
+                            <MoreHorizontal size={17} />
+                          </button>
+                          {menuOpenId === a.id && (
+                            <div className="album-card-menu-dropdown">
+                              <button onClick={() => { setMenuOpenId(null); onOpen(a.id); }}>
+                                <Edit3 size={14} /> Open Designer
+                              </button>
+                              <button onClick={() => { setMenuOpenId(null); onPreview(a.id); }}>
+                                <Eye size={14} /> 3D Flip Preview
+                              </button>
+                              {isPublished && (
+                                <button onClick={(e) => { setMenuOpenId(null); handleCopyShare(e, a); }}>
+                                  <Copy size={14} /> Copy Share Link
+                                </button>
+                              )}
+                              <button className="menu-delete-item" onClick={() => {
+                                setMenuOpenId(null);
+                                if (window.confirm(`Delete "${a.title}"?`)) onDelete(a.id);
+                              }}>
+                                <Trash2 size={14} /> Delete Album
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className="ps-card-subtitle">{a.subtitle || 'Handcrafted album project'}</p>
+
+                      <div className="ps-card-specs-bar">
+                        <span><ImageIcon size={12} /> {photoCount}</span>
+                        <span><FileText size={12} /> {pageCount} pg</span>
+                        {musicCount > 0 && <span><Music size={12} /> {musicCount}</span>}
+                        <span className="ps-spec-date"><Calendar size={12} /> {formatDate(a.createdAt)}</span>
+                      </div>
+
+                      <div className="ps-card-actions">
+                        <button type="button" className="ps-btn-primary sm" onClick={() => onOpen(a.id)}>
+                          <Edit3 size={13} /> Design Spreads
+                        </button>
+                        <button type="button" className="ps-btn-secondary sm" onClick={() => onPreview(a.id)}>
+                          <Eye size={13} /> Preview
+                        </button>
+                        {isPublished && (
+                          <button type="button" className="ps-btn-icon sm" onClick={(e) => handleCopyShare(e, a)} title="Copy share link">
+                            {copiedId === a.id ? <Check size={14} /> : <Link2 size={14} />}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </section>
+    </main>
+  );
 }
 
 function SetupStepper({ active = 1 }) {
@@ -1668,1336 +3223,1761 @@ function CreateAlbumSetup({ title, setTitle, subtitle, setSubtitle, eventType, s
 
 const TEMPLATE_VISUALS = { wedding: '/assets/landing/template-classic.jpg', general: '/assets/landing/template-minimal.jpg', birthday: '/assets/landing/template-kids.jpg', baby: '/assets/landing/story-baby.jpg', travel: '/assets/landing/template-travel.jpg', family: '/assets/landing/story-family.jpg' };
 function TemplateSelectionPage({ selected, onSelect, onBack, onNext }) {
-  const extras = [{ id: 'classic', name: 'Classic', img: '/assets/landing/template-classic.jpg' }, { id: 'modern', name: 'Modern', img: '/assets/landing/template-modern.jpg' }, { id: 'scrapbook', name: 'Scrapbook', img: '/assets/landing/template-scrapbook.jpg' }, { id: 'magazine', name: 'Magazine', img: '/assets/landing/template-love.jpg' }];
-  const cards = [...ALBUM_TEMPLATES.map(t => ({ id: t.id, name: t.name, img: TEMPLATE_VISUALS[t.id] })), ...extras];
-  return <main className="ux-setup-page"><button className="ux-back-link" onClick={onBack}><ArrowLeft size={16} /> Back</button><div className="ux-setup-shell ux-template-shell"><SetupStepper active={2} /><section className="ux-setup-content"><div className="ux-setup-head"><small>STEP 2 OF 5</small><h1>Choose a Template</h1><p>Start with a beautiful design. You can customize every detail later.</p></div><div className="ux-template-filter"><button className="active">All</button><button>Wedding</button><button>Birthday</button><button>Baby</button><button>Family</button><button>Travel</button></div><div className="ux-template-grid">{cards.map((t) => <button key={t.id} className={selected === t.id ? 'active' : ''} onClick={() => onSelect(ALBUM_TEMPLATES.some(x => x.id === t.id) ? t.id : 'general')}><img src={t.img} alt="" /><div><b>{t.name}</b><span>{t.id === 'scrapbook' ? 'Creative & fun' : 'Beautiful layout'}</span></div>{selected === t.id && <i><Check size={14} /></i>}</button>)}</div><div className="ux-setup-actions"><button className="secondary" onClick={onBack}><ArrowLeft size={15} /> Back</button><button className="primary" onClick={onNext}>Next: Add Photos <ChevronRight size={16} /></button></div></section></div></main>;
+  const [filter, setFilter] = useState('All');
+  const extras = [
+    { id: 'classic', name: 'Classic', img: '/assets/landing/template-classic.jpg', category: 'General' },
+    { id: 'modern', name: 'Modern', img: '/assets/landing/template-modern.jpg', category: 'General' },
+    { id: 'scrapbook', name: 'Scrapbook', img: '/assets/landing/template-scrapbook.jpg', category: 'Family' },
+    { id: 'magazine', name: 'Magazine', img: '/assets/landing/template-love.jpg', category: 'Wedding' }
+  ];
+  const cards = [
+    ...ALBUM_TEMPLATES.map((t) => ({ id: t.id, name: t.name, img: TEMPLATE_VISUALS[t.id], category: t.eventType || 'General' })),
+    ...extras
+  ];
+  const visible = filter === 'All' ? cards : cards.filter((c) => String(c.category).toLowerCase() === filter.toLowerCase());
+  const choose = (t) => onSelect(ALBUM_TEMPLATES.some((x) => x.id === t.id) ? t.id : (t.category === 'Wedding' ? 'wedding' : t.category === 'Family' ? 'family' : 'general'));
+  return <main className="ux-setup-page">
+    <button className="ux-back-link" onClick={onBack}><ArrowLeft size={16} /> Back</button>
+    <div className="ux-setup-shell ux-template-shell"><SetupStepper active={2} /><section className="ux-setup-content">
+      <div className="ux-setup-head"><small>STEP 2 OF 5</small><h1>Choose a Template</h1><p>Start with a beautiful design. You can customize every detail later.</p></div>
+      <div className="ux-template-filter">{['All','Wedding','Birthday','Baby','Family','Travel'].map((x) => <button key={x} className={filter === x ? 'active' : ''} onClick={() => setFilter(x)}>{x}</button>)}</div>
+      <div className="ux-template-grid">{visible.map((t) => <button key={t.id} className={selected === t.id ? 'active' : ''} onClick={() => choose(t)}><img src={t.img} alt="" /><div><b>{t.name}</b><span>{t.id === 'scrapbook' ? 'Creative & fun' : `${t.category} layout`}</span></div>{selected === t.id && <i><Check size={14} /></i>}</button>)}</div>
+      {!visible.length && <div className="ux-no-photos">No templates in this category yet.</div>}
+      <div className="ux-setup-actions"><button className="secondary" onClick={onBack}><ArrowLeft size={15} /> Back</button><button className="primary" onClick={onNext}>Next: Add Photos <ChevronRight size={16} /></button></div>
+    </section></div>
+  </main>;
 }
 
-function PhotoUploadSetup({ album, uploading, uploadProgress, failedUploads, inputPhotosRef, onUploadPhotos, onRetryFailed, onDeletePhoto, onSetCover, onBack, onContinue }) {
-  return <main className="ux-setup-page"><button className="ux-back-link" onClick={onBack}><ArrowLeft size={16} /> Back to Albums</button><div className="ux-setup-shell ux-upload-shell"><SetupStepper active={3} /><section className="ux-setup-content"><div className="ux-setup-head"><small>STEP 3 OF 5</small><h1>Add Your Photos</h1><p>Upload your memories now. You can always add or remove photos in the editor.</p></div><label className="ux-upload-zone"><Upload size={30} /><b>{uploading ? 'Uploading photos...' : 'Drag & drop photos here'}</b><span>or click to choose JPG, PNG, WebP</span><button type="button">Select from Device</button><input ref={inputPhotosRef} type="file" accept="image/*" multiple onChange={(e) => onUploadPhotos(e.target.files)} /></label>{uploading && <div className="ux-upload-progress"><div><i style={{ width: `${Math.round((uploadProgress.done / Math.max(1, uploadProgress.total)) * 100)}%` }} /></div><span>{uploadProgress.done}/{uploadProgress.total} uploaded</span></div>}{failedUploads.length > 0 && <button className="secondary" onClick={onRetryFailed}>Retry {failedUploads.length} failed upload(s)</button>}<div className="ux-upload-gallery">{album.photos.map((p, i) => <article key={p.id}><img src={p.src} alt="" /><button className={`ux-cover-mark ${album.cover === p.src ? 'active' : ''}`} onClick={() => onSetCover(p.id)}>{album.cover === p.src ? 'Cover ✓' : 'Set Cover'}</button><button className="ux-photo-remove" onClick={() => onDeletePhoto(p.id)}><X size={13} /></button><span>{p.name}</span></article>)}{!album.photos.length && <div className="ux-no-photos">No photos uploaded yet.</div>}</div><div className="ux-setup-actions"><button className="secondary" onClick={onBack}>Save & Exit</button><button className="primary" onClick={onContinue}>Continue to Editor <ChevronRight size={16} /></button></div></section></div></main>;
+function PhotoUploadSetup({
+  album, uploading, uploadProgress, failedUploads, inputPhotosRef,
+  onUploadPhotos, onUploadSheets, onRetryFailed, onDeletePhoto,
+  onSetCover, onSetBackCover, onUploadCover, onUploadBackCover,
+  onClearCover, onClearBackCover, onBack, onContinue
+}) {
+  const sheetCount = (album.photos || []).filter((p) => p.isSheet).length;
+  return (
+    <main className="ux-setup-page">
+      <button className="ux-back-link" onClick={onBack}><ArrowLeft size={16} /> Back to Albums</button>
+      <div className="ux-setup-shell ux-upload-shell">
+        <SetupStepper active={3} />
+        <section className="ux-setup-content">
+          <div className="ux-setup-head">
+            <small>STEP 3 OF 5</small>
+            <h1>Upload Sheets, Photos &amp; Covers</h1>
+            <p>Upload individual photos for collage layouts, or upload complete pre-designed 12×36&quot; full sheets directly — plus set your Front Banner &amp; Back Page.</p>
+          </div>
+
+          {/* Dual Upload Zones: Photos vs Full Album Sheets */}
+          <div className="ef-up-dual">
+            <label className="ux-upload-zone ef-up-zone">
+              <Upload size={28} />
+              <b>{uploading ? 'Uploading...' : 'Upload Individual Photos'}</b>
+              <span>For collage &amp; Canva custom spreads</span>
+              <span className="ux-upload-choose">Choose Photos</span>
+              <input ref={inputPhotosRef} type="file" accept="image/*" multiple onChange={(e) => { onUploadPhotos(e.target.files); e.target.value = ''; }} />
+            </label>
+
+            <label className="ux-upload-zone ef-up-zone is-sheet">
+              <BookOpen size={28} />
+              <b>{uploading ? 'Uploading sheets...' : 'Upload Full Album Sheets'}</b>
+              <span>12×36&quot; / 16:9 spreads — auto-creates pages!</span>
+              <span className="ux-upload-choose">Choose Full Sheets</span>
+              <input type="file" accept="image/*" multiple onChange={(e) => { onUploadSheets?.(e.target.files); e.target.value = ''; }} />
+            </label>
+          </div>
+
+          {uploading && (
+            <div className="ux-upload-progress">
+              <div><i style={{ width: `${Math.round((uploadProgress.done / Math.max(1, uploadProgress.total)) * 100)}%` }} /></div>
+              <span>{uploadProgress.done}/{uploadProgress.total} uploaded</span>
+            </div>
+          )}
+          {failedUploads.length > 0 && <button className="secondary" onClick={onRetryFailed}>Retry {failedUploads.length} failed upload(s)</button>}
+
+          {/* Front Banner / Cover & Back Page Selectors */}
+          <div className="ef-covers-grid">
+            <div className="ef-cover-slot">
+              <div className="ef-cover-slot-head">
+                <div>
+                  <span className="ef-cs-badge">FRONT BANNER / COVER</span>
+                  <small>Shown on Dashboard &amp; opening cover</small>
+                </div>
+                {album.cover && <button type="button" className="ef-cs-clear" onClick={onClearCover}>Clear</button>}
+              </div>
+              <div className="ef-cover-preview">
+                {album.cover ? (
+                  <img src={album.cover} alt="Front cover preview" />
+                ) : (
+                  <div className="ef-cover-empty"><ImagePlus size={22} /><span>No Front Banner set</span></div>
+                )}
+              </div>
+              <label className="ef-cover-upload-btn">
+                <Upload size={14} /> {album.cover ? 'Change Front Banner' : 'Upload Front Banner'}
+                <input hidden type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadCover?.(f); e.target.value = ''; }} />
+              </label>
+            </div>
+
+            <div className="ef-cover-slot">
+              <div className="ef-cover-slot-head">
+                <div>
+                  <span className="ef-cs-badge is-back">BACK PAGE / COVER</span>
+                  <small>Closing page inside the 3D flipbook</small>
+                </div>
+                {album.backCover && <button type="button" className="ef-cs-clear" onClick={onClearBackCover}>Clear</button>}
+              </div>
+              <div className="ef-cover-preview">
+                {album.backCover ? (
+                  <img src={album.backCover} alt="Back page preview" />
+                ) : (
+                  <div className="ef-cover-empty"><ImagePlus size={22} /><span>No Back Page set</span></div>
+                )}
+              </div>
+              <label className="ef-cover-upload-btn">
+                <Upload size={14} /> {album.backCover ? 'Change Back Page' : 'Upload Back Page'}
+                <input hidden type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadBackCover?.(f); e.target.value = ''; }} />
+              </label>
+            </div>
+          </div>
+
+          <div className="ef-gallery-summary">
+            <b>Uploaded Media ({album.photos.length})</b>
+            <span>{sheetCount > 0 ? `${sheetCount} full sheet page(s) ready · ` : ''}{album.pages.length} page(s) in album</span>
+          </div>
+
+          <div className="ux-upload-gallery ef-upload-gallery">
+            {album.photos.map((p) => (
+              <article key={p.id}>
+                <img src={p.src} alt="" />
+                {p.isSheet && <em className="ef-sheet-tag">SHEET</em>}
+                <div className="ef-cover-pickers">
+                  <button type="button" className={`ux-cover-mark ${album.cover === p.src ? 'active' : ''}`} onClick={() => onSetCover(p.id)}>
+                    {album.cover === p.src ? 'Banner ✓' : 'Set Banner'}
+                  </button>
+                  <button type="button" className={`ux-cover-mark back ${album.backCover === p.src ? 'active' : ''}`} onClick={() => onSetBackCover?.(p.id)}>
+                    {album.backCover === p.src ? 'Back ✓' : 'Set Back'}
+                  </button>
+                </div>
+                <button className="ux-photo-remove" onClick={() => onDeletePhoto(p.id)} aria-label="Remove"><X size={13} /></button>
+                <span>{p.name}</span>
+              </article>
+            ))}
+            {!album.photos.length && <div className="ux-no-photos">No photos or sheets uploaded yet.</div>}
+          </div>
+
+          <div className="ux-setup-actions">
+            <button className="secondary" onClick={onBack}>Save &amp; Exit</button>
+            <button className="primary" onClick={onContinue}>Continue to Editor <ChevronRight size={16} /></button>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }
+
+
+function ChoosePlanContent({ current, onSelect, onClose, isModal = false }) {
+  const getIconForPlan = (id) => {
+    switch (id) {
+      case "trial":
+        return <Gift size={22} className="fcp-icon-svg" />;
+      case "single":
+        return <ImageIcon size={22} className="fcp-icon-svg" />;
+      case "quarterly":
+        return <Layers size={22} className="fcp-icon-svg" />;
+      case "yearly":
+        return <Crown size={22} className="fcp-icon-svg" />;
+      default:
+        return <Gift size={22} className="fcp-icon-svg" />;
+    }
+  };
+
+  return (
+    <div className={`fcp-wrapper ${isModal ? "fcp-in-modal" : "fcp-standalone"}`}>
+      {/* Top Header Area */}
+      <div className="fcp-header-area">
+        {/* Left Hand-drawn Accent */}
+        <div className="fcp-hand-note">
+          <span>Turn your<br />memories into<br />beautiful albums ♡</span>
+          <svg className="fcp-arrow-svg" viewBox="0 0 54 36" fill="none">
+            <path d="M4 6 C16 32 32 22 46 28" stroke="#a49386" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M38 28 L46 28 L44 20" stroke="#a49386" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+
+        {/* Center Title */}
+        <div className="fcp-title-group">
+          <div className="fcp-brand-tag">
+            <span className="fcp-tag-line" />
+            <span className="fcp-tag-name">Flipora</span>
+            <span className="fcp-tag-line" />
+          </div>
+          <h1 className="fcp-main-heading">Choose Your Plan</h1>
+          <p className="fcp-sub-heading">Preserve your precious moments beautifully</p>
+        </div>
+
+        {/* Right Polaroid Stack */}
+        <div className="fcp-polaroid-stack">
+          <div className="fcp-doodle-rays">
+            <span>\</span><span>|</span><span>/</span>
+          </div>
+          <div className="fcp-polaroid-card p-back">
+            <img src="/assets/landing/kids-birthday-cover.jpg" alt="Memories" />
+          </div>
+          <div className="fcp-polaroid-card p-front">
+            <img src="/assets/landing/hero-photobook-scene.jpg" alt="Photobook" />
+          </div>
+        </div>
+
+        {/* Modal Close Button */}
+        {onClose && (
+          <button className="fcp-modal-close" onClick={onClose} aria-label="Close modal">
+            <X size={18} />
+          </button>
+        )}
+      </div>
+
+      {/* 4 Cards Grid */}
+      <div className="fcp-grid">
+        {PLANS.map((p) => {
+          const isCurrent = current?.id === p.id;
+          const isQuarterly = p.id === "quarterly";
+          const isYearly = p.id === "yearly";
+
+          return (
+            <article
+              key={p.id}
+              className={`fcp-card fcp-card-${p.id} ${isCurrent ? "is-current" : ""} ${isQuarterly ? "is-popular" : ""} ${isYearly ? "is-vip" : ""}`}
+            >
+              {p.popular && (
+                <div className="fcp-badge-pill badge-popular">
+                  ★ Most Popular
+                </div>
+              )}
+              {p.vip && (
+                <div className="fcp-badge-pill badge-vip">
+                  ★ Best Value
+                </div>
+              )}
+
+              {/* Card Header */}
+              <div className="fcp-card-header">
+                <div className={`fcp-icon-box fcp-icon-${p.id}`}>
+                  {getIconForPlan(p.id)}
+                </div>
+                <h3 className="fcp-plan-title">{p.name}</h3>
+                <p className="fcp-plan-tagline">{p.tagline || p.badge}</p>
+              </div>
+
+              {/* Duration Pill */}
+              <div className={`fcp-duration-pill fcp-pill-${p.id}`}>
+                <Clock size={13} />
+                <span>Duration: <b>{p.duration}</b></span>
+              </div>
+
+              {/* Price & Short Desc */}
+              <div className="fcp-price-section">
+                <div className="fcp-price-amount">{planPrice(p)}</div>
+                <div className="fcp-price-desc">{p.description}</div>
+              </div>
+
+              <div className="fcp-divider" />
+
+              {/* Features List */}
+              <ul className={`fcp-features-list fcp-features-${p.id}`}>
+                {p.features.map((feat, idx) => (
+                  <li key={idx}>
+                    <span className="fcp-check-icon">
+                      <Check size={12} strokeWidth={3} />
+                    </span>
+                    <span className="fcp-feat-text">{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Action Button */}
+              <div className="fcp-action-wrap">
+                {isCurrent ? (
+                  <button className="fcp-btn-current" disabled>
+                    Current Plan
+                  </button>
+                ) : (
+                  <button className="fcp-btn-select" onClick={() => onSelect(p.id)}>
+                    Select Plan <ArrowRight size={15} />
+                  </button>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Bottom Footer Note with Corner Botanical Leaves */}
+      <div className="fcp-footer-row">
+        <svg className="fcp-leaf-left" viewBox="0 0 100 45" fill="none">
+          <path d="M5 40 C25 35 45 25 75 10 M75 10 C60 12 40 22 25 30 M45 25 C52 18 62 16 70 17 M25 30 C30 22 38 20 46 22 M15 35 C20 28 26 27 32 30" stroke="#d5c8be" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+        <p className="fcp-disclaimer-text">
+          Selecting a plan will immediately update your album and photo limits.
+        </p>
+        <svg className="fcp-leaf-right" viewBox="0 0 100 45" fill="none">
+          <path d="M95 40 C75 35 55 25 25 10 M25 10 C40 12 60 22 75 30 M55 25 C48 18 38 16 30 17 M75 30 C70 22 62 20 54 22 M85 35 C80 28 74 27 68 30" stroke="#d5c8be" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 
 function PricingPage({ current, albums, usedPages, onBack, onSelect }) {
-  const [billing, setBilling] = useState('yearly');
-  return <main className="ux-pricing-page"><button className="ux-back-link" onClick={onBack}><ArrowLeft size={16} /> Back to Albums</button><header><small>PLANS THAT GROW WITH YOU</small><h1>Simple & Transparent Plans</h1><p>Choose the plan that fits your memories.</p><div className="ux-billing-toggle"><button className={billing === 'monthly' ? 'active' : ''} onClick={() => setBilling('monthly')}>Monthly</button><button className={billing === 'yearly' ? 'active' : ''} onClick={() => setBilling('yearly')}>Yearly <span>Save more</span></button></div></header><section className="ux-pricing-grid">{PLANS.map((p) => { const cur = current?.id === p.id; return <article key={p.id} className={`${p.popular ? 'popular' : ''} ${cur ? 'current' : ''}`}>{p.popular && <b className="ux-plan-ribbon">Most Popular</b>}<h3>{p.name}</h3><small>{p.description}</small><div className="ux-price">{planPrice(p)}<span>{p.price === 0 ? '' : ' / plan'}</span></div><ul>{p.features.map((f) => <li key={f}><Check size={15} />{f}</li>)}</ul><button disabled={cur} onClick={() => onSelect(p.id)}>{cur ? 'Current Plan' : 'Choose Plan'}</button></article> })}</section><div className="ux-plan-footnote">You currently have <b>{albums.length}</b> album(s) and <b>{usedPages}</b> page(s). Plan changes keep your existing work safe.</div></main>;
+  return (
+    <main className="ux-pricing-page-wrapper">
+      <div className="ux-pricing-top-bar">
+        <button className="ux-back-link" onClick={onBack}>
+          <ArrowLeft size={16} /> Back to Albums
+        </button>
+      </div>
+      <div className="flipora-plan-page-container">
+        <ChoosePlanContent
+          current={current}
+          usedPages={usedPages}
+          onSelect={onSelect}
+          onClose={null}
+          isModal={false}
+        />
+      </div>
+    </main>
+  );
 }
 
-function ProfileSettingsPage({ user, plan, albums, onBack, onSaveName, onPricing, onLogout }) {
-  const [name, setName] = useState(user.name || ''); const [saving, setSaving] = useState(false); const [tab, setTab] = useState('profile');
-  const save = async () => { setSaving(true); try { await onSaveName(name) } finally { setSaving(false) } };
-  return <main className="ux-settings-page"><button className="ux-back-link" onClick={onBack}><ArrowLeft size={16} /> Back to Albums</button><div className="ux-settings-shell"><aside><h3>Account Settings</h3>{[['profile', 'Profile'], ['subscription', 'Subscription'], ['storage', 'Storage'], ['notifications', 'Notifications'], ['privacy', 'Privacy']].map(([id, l]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{l}</button>)}<button className="danger" onClick={onLogout}>Logout</button></aside><section>{tab === 'profile' && <><div className="ux-settings-head"><div className="ux-settings-avatar">{(user.name || 'K')[0].toUpperCase()}</div><div><h1>Profile Settings</h1><p>Update your personal information.</p></div></div><div className="ux-settings-form"><label>Full Name<input value={name} onChange={(e) => setName(e.target.value)} /></label><label>Email Address<input value={user.email || ''} readOnly /></label><label>Language<select defaultValue="English"><option>English</option><option>Hindi</option><option>Gujarati</option></select></label><button className="primary" disabled={saving} onClick={save}>{saving ? 'Saving...' : 'Save Changes'}</button></div></>}{tab === 'subscription' && <div className="ux-settings-panel"><h1>Your Subscription</h1><div className="ux-current-plan"><Crown size={26} /><div><b>{plan.name} Plan</b><span>{plan.description}</span></div><button onClick={onPricing}>Manage Plan</button></div></div>}{tab === 'storage' && <div className="ux-settings-panel"><h1>Storage</h1><p>{albums.reduce((n, a) => n + (a.photos?.length || 0), 0)} photos across {albums.length} album(s).</p></div>}{tab === 'notifications' && <div className="ux-settings-panel"><h1>Notifications</h1><label className="ux-check-row"><input type="checkbox" defaultChecked /> Email me when someone views a shared album</label><label className="ux-check-row"><input type="checkbox" defaultChecked /> Product and template updates</label></div>}{tab === 'privacy' && <div className="ux-settings-panel"><h1>Privacy</h1><p>Public albums are accessible only with their share link. Keep private albums unpublished.</p></div>}</section></div></main>;
+
+function ProfileSettingsPage({ user, plan, albums, initialTab = 'profile', onBack, onSaveName, onPricing, onLogout }) {
+  const [name, setName] = useState(user.name || '');
+  const [avatar, setAvatar] = useState(user.avatar || '');
+  const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState(initialTab);
+  const [language, setLanguage] = useState(() => localStorage.getItem('flipora_language') || 'English');
+  const avatarInputRef = useRef(null);
+
+  useEffect(() => { setTab(initialTab); }, [initialTab]);
+
+  const totalPhotos = albums.reduce((n, a) => n + (a.photos?.length || 0), 0);
+  const liveCount = albums.filter((a) => Boolean(a.shareSlug)).length;
+  const maxPhotos = plan?.photos || 100;
+  const usagePct = Math.min(100, Math.round((totalPhotos / Math.max(1, maxPhotos)) * 100));
+
+  const pickAvatar = (file) => {
+    if (!file || !file.type?.startsWith('image/')) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const sz = 240;
+        const c = document.createElement('canvas');
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext('2d');
+        const minSide = Math.min(img.naturalWidth, img.naturalHeight);
+        const sx = (img.naturalWidth - minSide) / 2;
+        const sy = (img.naturalHeight - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+        setAvatar(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await onSaveName(name, avatar);
+      localStorage.setItem('flipora_language', language);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <main className="fst-page">
+      <div className="fst-wrap">
+        <div className="fst-topbar">
+          <button type="button" className="fst-back-pill" onClick={onBack}>
+            <ArrowLeft size={15} /> Back to My Collections
+          </button>
+          <span className="fst-kicker">ACCOUNT &amp; WORKSPACE</span>
+        </div>
+
+        <div className="fst-shell">
+          <aside className="fst-side">
+            <div className="fst-user-card">
+              <div className="fst-mini-avatar">
+                {avatar ? <img src={avatar} alt={user.name || 'Profile'} /> : (user.name || 'C')[0].toUpperCase()}
+              </div>
+              <div>
+                <b>{user.name || 'Creator'}</b>
+                <small>{user.email || ''}</small>
+              </div>
+            </div>
+
+            <nav className="fst-nav">
+              <button type="button" className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}>
+                <User size={15} /> <span>Profile</span>
+              </button>
+              <button type="button" className={tab === 'storage' ? 'active' : ''} onClick={() => setTab('storage')}>
+                <Crown size={15} /> <span>Settings &amp; Storage</span>
+              </button>
+              <button type="button" className={tab === 'privacy' ? 'active' : ''} onClick={() => setTab('privacy')}>
+                <ShieldCheck size={15} /> <span>Privacy &amp; Security</span>
+              </button>
+            </nav>
+
+            <button type="button" className="fst-signout" onClick={onLogout}>
+              <LogOut size={15} /> <span>Sign Out</span>
+            </button>
+          </aside>
+
+          <section className="fst-panel">
+            {tab === 'profile' && (
+              <>
+                <div className="fst-head">
+                  <h1>Profile</h1>
+                  <p>Manage your display photo, name, and language preferences.</p>
+                </div>
+
+                <div className="fst-avatar-row">
+                  <div className="fst-avatar-lg">
+                    {avatar ? <img src={avatar} alt={user.name || 'Profile'} /> : (user.name || 'C')[0].toUpperCase()}
+                  </div>
+                  <div className="fst-avatar-copy">
+                    <b>Profile Photo</b>
+                    <small>Shown in your dashboard header dropdown. Square JPG/PNG works best.</small>
+                    <div className="fst-avatar-btns">
+                      <input
+                        ref={avatarInputRef}
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) pickAvatar(f); e.target.value = ''; }}
+                      />
+                      <button type="button" className="fst-btn-outline" onClick={() => avatarInputRef.current?.click()}>
+                        <ImagePlus size={14} /> {avatar ? 'Change Photo' : 'Upload Photo'}
+                      </button>
+                      {avatar && (
+                        <button type="button" className="fst-btn-ghost danger" onClick={() => setAvatar('')}>
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="fst-form">
+                  <div className="fst-form-grid">
+                    <label className="fst-field">
+                      <span>FULL NAME</span>
+                      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+                    </label>
+                    <label className="fst-field">
+                      <span>LANGUAGE</span>
+                      <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                        <option>English</option>
+                        <option>Hindi</option>
+                        <option>Gujarati</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label className="fst-field">
+                    <span>EMAIL ADDRESS</span>
+                    <input value={user.email || ''} readOnly className="is-readonly" />
+                  </label>
+                  <div className="fst-form-foot">
+                    <button type="button" className="fst-btn-gold" disabled={saving || !name.trim()} onClick={save}>
+                      <Check size={15} /> {saving ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {tab === 'storage' && (
+              <>
+                <div className="fst-head">
+                  <h1>Settings &amp; Storage</h1>
+                  <p>Track your albums, uploaded sheets, live links, and active plan.</p>
+                </div>
+
+                <div className="fst-stats-grid">
+                  <div className="fst-stat-card">
+                    <span className="fst-stat-ico"><BookOpen size={17} /></span>
+                    <strong>{albums.length}</strong>
+                    <small>Total Albums</small>
+                  </div>
+                  <div className="fst-stat-card">
+                    <span className="fst-stat-ico teal"><ImagePlus size={17} /></span>
+                    <strong>{totalPhotos}</strong>
+                    <small>Photos / Sheets</small>
+                  </div>
+                  <div className="fst-stat-card">
+                    <span className="fst-stat-ico"><Link2 size={17} /></span>
+                    <strong>{liveCount}</strong>
+                    <small>Active Live Links</small>
+                  </div>
+                </div>
+
+                <div className="fst-plan-banner">
+                  <div>
+                    <small>CURRENT PLAN</small>
+                    <h2>{plan?.name || 'One Link Pass'} <em>{plan?.priceLabel || '₹99'}</em></h2>
+                    <p>{plan?.tagline || '1 Live-Link 3D Album · Music & QR'}</p>
+                  </div>
+                  <button type="button" className="fst-btn-gold" onClick={onPricing}>
+                    View Plans <ArrowRight size={15} />
+                  </button>
+                </div>
+
+                <div className="fst-meter-card">
+                  <div className="fst-meter-top">
+                    <b>Library Usage</b>
+                    <span>{totalPhotos} / {maxPhotos} items ({usagePct}%)</span>
+                  </div>
+                  <div className="fst-meter-track">
+                    <i style={{ width: `${usagePct}%` }} />
+                  </div>
+                  <small>Uploaded albums, covers, passwords, and custom music sync across your local Wi-Fi devices automatically.</small>
+                </div>
+              </>
+            )}
+
+            {tab === 'privacy' && (
+              <>
+                <div className="fst-head">
+                  <h1>Privacy &amp; Security</h1>
+                  <p>How your albums, client passwords, and live links stay protected.</p>
+                </div>
+
+                <div className="fst-privacy-list">
+                  <div className="fst-privacy-item">
+                    <span><Lock size={17} /></span>
+                    <div>
+                      <b>Client Password Gate</b>
+                      <small>Set or change a password anytime from the Link / Lock button on any Dashboard album card.</small>
+                    </div>
+                  </div>
+                  <div className="fst-privacy-item">
+                    <span><EyeOff size={17} /></span>
+                    <div>
+                      <b>Private Until Shared</b>
+                      <small>Draft albums stay inside your account and are never visible until you generate a Live Link.</small>
+                    </div>
+                  </div>
+                  <div className="fst-privacy-item">
+                    <span><ShieldCheck size={17} /></span>
+                    <div>
+                      <b>Encrypted Account Login</b>
+                      <small>Passwords are hashed with SHA-256 identically across localhost and Wi-Fi IP links.</small>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 function PublishSharePage({ album, onBack, onPreview, onRepublish }) {
-  const [copied, setCopied] = useState(false); const [allowDownload, setAllowDownload] = useState(false); const [comments, setComments] = useState(false);
+  const [copied, setCopied] = useState(false);
   const link = album.shareSlug ? `${location.origin}${location.pathname}#/share/${album.shareSlug}` : '';
-  const copy = async () => { if (!link) { await onRepublish(); return; } try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { } };
-  return <main className="ux-publish-page"><button className="ux-back-link" onClick={onBack}><ArrowLeft size={16} /> Back to Editor</button><section className="ux-publish-card"><div className="ux-success-icon"><Check size={30} /></div><small>PUBLISHED SUCCESSFULLY</small><h1>Your Album is Ready!</h1><p>Share it with your loved ones and let them relive the memories.</p><div className="ux-share-link"><input readOnly value={link || 'Publish once to generate your share link'} /><button onClick={copy}><Copy size={15} />{copied ? 'Copied!' : 'Copy Link'}</button></div><div className="ux-social-row"><button>🟢<span>WhatsApp</span></button><button>🔵<span>Facebook</span></button><button>✉️<span>Email</span></button><button>▦<span>QR Code</span></button></div><div className="ux-link-settings"><h3>Link Settings</h3><label><span><b>Allow Download</b><small>Visitors may save a copy</small></span><input type="checkbox" checked={allowDownload} onChange={(e) => setAllowDownload(e.target.checked)} /></label><label><span><b>Show Comments</b><small>Let viewers leave a message</small></span><input type="checkbox" checked={comments} onChange={(e) => setComments(e.target.checked)} /></label></div><div className="ux-publish-actions"><button className="secondary" onClick={onBack}>Edit Album</button><button className="primary" onClick={onPreview}><Eye size={16} /> View Album</button></div></section><aside className="ux-publish-art"><img src={album.cover || album.photos?.[0]?.src || '/assets/landing/story-birthday.jpg'} alt="" /><div>Share Memories<br />Spread Happiness ♡</div></aside></main>;
+  const ensureLink = async () => { if (link) return link; await onRepublish(); return ''; };
+  const copy = async () => { if (!link) { await onRepublish(); return; } try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { window.prompt('Copy this link', link); } };
+  const shareText = `${album.title} — view our Flipora album`;
+  const whatsapp = async () => { const url = link || await ensureLink(); if (url) window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${url}`)}`, '_blank', 'noopener,noreferrer'); };
+  const facebook = async () => { const url = link || await ensureLink(); if (url) window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer'); };
+  const email = async () => { const url = link || await ensureLink(); if (!url) return; const body = encodeURIComponent(shareText + '\n\n' + url); location.href = `mailto:?subject=${encodeURIComponent(album.title)}&body=${body}`; };
+  const systemShare = async () => { const url = link || await ensureLink(); if (!url) return; if (navigator.share) { try { await navigator.share({ title: album.title, text: shareText, url }); } catch { } } else { await copy(); } };
+  const qrUrl = link ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(link)}` : '';
+  const coverSrc = album.cover || album.photos?.[0]?.src || '/assets/landing/occasion-wedding.jpg';
+  const itemCount = album.pages?.length || 0;
+
+  return (
+    <main className="fpb-page">
+      <div className="fpb-wrap">
+        <div className="fpb-topbar">
+          <button type="button" className="fst-back-pill" onClick={onBack}>
+            <ArrowLeft size={15} /> Back to My Collections
+          </button>
+          <span className="fst-kicker">READY TO SHARE</span>
+        </div>
+
+        <div className="fpb-grid">
+          {/* Left Main Share Card */}
+          <section className="fpb-card">
+            <div className="fpb-hero">
+              <div className="fpb-check-orb"><Check size={24} /></div>
+              <div>
+                <small className="fpb-eyebrow">PUBLISHED SUCCESSFULLY</small>
+                <h1>Your Album is Ready!</h1>
+                <p>Share one smooth live link, send on WhatsApp, or print the QR code right onto your album cover.</p>
+              </div>
+            </div>
+
+            <div className="fpb-status-row">
+              <span className="ok"><i /> Live Link Active</span>
+              {album.clientPassword ? (
+                <span className="gold"><Lock size={11} /> Password Protected</span>
+              ) : (
+                <span>Public Access</span>
+              )}
+              {album.musicId && (
+                <span className="teal"><Music size={11} /> Music Included</span>
+              )}
+            </div>
+
+            <div className="fpb-link-box">
+              <input readOnly value={link || 'Publish once to generate your share link'} aria-label="Live album share link" />
+              <button type="button" className="fst-btn-gold" onClick={copy}>
+                {copied ? <><Check size={14} /> Copied!</> : <><Copy size={14} /> Copy Link</>}
+              </button>
+            </div>
+
+            <div className="fpb-social-grid">
+              <button type="button" onClick={whatsapp}>
+                <i className="wa">WA</i>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" onClick={facebook}>
+                <i className="fb">f</i>
+                <span>Facebook</span>
+              </button>
+              <button type="button" onClick={email}>
+                <i className="em">@</i>
+                <span>Email</span>
+              </button>
+              <button type="button" onClick={systemShare}>
+                <i className="sh"><Share2 size={14} /></i>
+                <span>More</span>
+              </button>
+            </div>
+
+            {qrUrl && (
+              <div className="fpb-qr-card">
+                <div className="fpb-qr-img">
+                  <img src={qrUrl} alt="Album QR Code" />
+                </div>
+                <div className="fpb-qr-copy">
+                  <b>Print-Ready QR Code</b>
+                  <span>Scan from any phone camera to open this 3D album instantly.</span>
+                  <a
+                    href={qrUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download={`${(album.title || 'flipora-album').replace(/\s+/g, '-').toLowerCase()}-qr.png`}
+                  >
+                    <Download size={13} /> Open / Download QR
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div className="fpb-note">
+              <Share2 size={16} />
+              <div>
+                <b>{album.clientPassword ? 'Password lock is active on this link.' : 'Anyone with this link can view the album.'}</b>
+                <span>No Flipora login required. Fits smoothly on phones, iPads, and desktops.</span>
+              </div>
+            </div>
+
+            <div className="fpb-actions">
+              <button type="button" className="fst-btn-outline lg" onClick={onBack}>My Collections</button>
+              <button type="button" className="fst-btn-gold lg" onClick={onPreview}>
+                <Eye size={15} /> View 3D Album
+              </button>
+            </div>
+          </section>
+
+          {/* Right Luxury Album Cover Showcase */}
+          <aside className="fpb-showcase" onClick={onPreview} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onPreview()}>
+            <div className="fpb-cover-frame">
+              <img src={coverSrc} alt={album.title || 'Album cover'} />
+              <div className="fpb-cover-overlay">
+                <span className="fpb-cover-size">{album.sizeName || album.sizeStyle || '12 × 36 inch'}</span>
+                <h3>{album.title || 'Untitled Album'}</h3>
+                <small>{itemCount} item{itemCount === 1 ? '' : 's'} · {album.musicId ? 'With Music' : 'Ready to Share'}</small>
+                <span className="fpb-cover-cta"><Eye size={13} /> Open 3D Preview</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 function Editor({ album, pageIndex, plan, usedPages, remainingPages, uploading, uploadProgress, failedUploads, onRetryFailed, photoSearch, setPhotoSearch, inputPhotosRef, onUploadPhotos, onDeletePhoto, onLayout, onAssign, onRemoveSlot, onPageChange, onNextPage, onAddPage, onDeletePage, onDuplicatePage, onMovePage, onReorderPage, onUpdatePage, onUpdatePhoto, onReplacePhoto, onSetCover, onUploadMusic, onDeleteMusic, onSetActiveMusic, onSelectPresetMusic, onRemoveActiveMusic, onUpdateAlbum, onPreview, onPublish, onSave, onUndo, onRedo, canUndo, canRedo, onBack }) {
   const page = album.pages[pageIndex] || album.pages[0];
-  const [selectedPhoto, setSelectedPhoto] = useState('');
+  const [sourcePhotoId, setSourcePhotoId] = useState('');
+  const [canvasPhotoId, setCanvasPhotoId] = useState('');
   const [canvasZoom, setCanvasZoom] = useState(100);
   const [activeTextId, setActiveTextId] = useState(null);
-
-  // Background Music Audio State
+  const [leftTab, setLeftTab] = useState('layouts');
+  const [rightTab, setRightTab] = useState('page');
+  const [layoutCategory, setLayoutCategory] = useState('all');
+  const [photoView, setPhotoView] = useState('all');
+  const [photoSort, setPhotoSort] = useState('newest');
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [bgMode, setBgMode] = useState(page.pageBgImage ? 'image' : page.pageTexture && page.pageTexture !== 'none' ? 'texture' : 'color');
+  const [showSafeArea, setShowSafeArea] = useState(false);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(album.title);
   const [editorPlaying, setEditorPlaying] = useState(false);
   const [editorAudioVolume, setEditorAudioVolume] = useState(0.85);
   const [editorAudioTrackId, setEditorAudioTrackId] = useState(null);
   const editorAudioRef = useRef(null);
+
+  const photosById = useMemo(() => Object.fromEntries((album.photos || []).map((p) => [p.id, p])), [album.photos]);
+  const usedIds = useMemo(() => new Set((album.pages || []).flatMap((p) => (p.slots || []).filter(Boolean))), [album.pages]);
+  const selectedCanvasPhoto = canvasPhotoId ? photosById[canvasPhotoId] : null;
+  const selectedCanvasSlot = canvasPhotoId ? (page.slots || []).findIndex((id) => id === canvasPhotoId) : -1;
+  const selectedSize = ALBUM_SIZE_MAP[album.sizeStyle] || ALBUM_SIZES[0];
+  const resolution = String(selectedSize.resolution || '').match(/(\d+)\s*×\s*(\d+)/);
+  const pageWidth = resolution?.[1] || '—';
+  const pageHeight = resolution?.[2] || '—';
+
+  useEffect(() => {
+    setSourcePhotoId('');
+    setCanvasPhotoId('');
+    setActiveTextId(null);
+    setBgMode(page.pageBgImage ? 'image' : page.pageTexture && page.pageTexture !== 'none' ? 'texture' : 'color');
+  }, [page.id]);
+
+  useEffect(() => setTitleDraft(album.title), [album.title]);
 
   const currentActiveTrack = useMemo(() => {
     const trackId = page.musicId || album.musicId || album.musicLibrary?.[0]?.id;
     return (album.musicLibrary || []).find((m) => m.id === trackId) || null;
   }, [page.musicId, album.musicId, album.musicLibrary]);
 
+  const pageHasOwnTrack = Boolean(page.musicId && page.musicId !== album.musicId);
+
   const toggleEditorMusic = (trackToPlay = currentActiveTrack) => {
     if (!trackToPlay?.src || !editorAudioRef.current) return;
     if (editorPlaying && editorAudioTrackId === trackToPlay.id) {
       editorAudioRef.current.pause();
       setEditorPlaying(false);
-    } else {
-      editorAudioRef.current.src = trackToPlay.src;
-      editorAudioRef.current.volume = editorAudioVolume;
-      editorAudioRef.current.play().then(() => {
-        setEditorPlaying(true);
-        setEditorAudioTrackId(trackToPlay.id);
-      }).catch((err) => console.log('Audio playback error:', err));
+      return;
     }
+    editorAudioRef.current.src = trackToPlay.src;
+    editorAudioRef.current.volume = editorAudioVolume;
+    editorAudioRef.current.play().then(() => {
+      setEditorPlaying(true);
+      setEditorAudioTrackId(trackToPlay.id);
+    }).catch(() => setEditorPlaying(false));
   };
-
-  // Left Sidebar Category Tabs & Filter
-  const [leftTab, setLeftTab] = useState('layouts'); // 'layouts' | 'backgrounds' | 'stickers' | 'text' | 'elements' | 'music'
-  const [layoutCategory, setLayoutCategory] = useState('all'); // 'all' | 'classic' | 'modern' | 'collage' | 'magazine'
-
-  // Right Inspector Tabs & Settings
-  const [rightTab, setRightTab] = useState('page'); // 'page' | 'photo' | 'text' | 'element'
-  const [showPageNumber, setShowPageNumber] = useState(page.showPageNumber !== false);
-  const [pageNumberPos, setPageNumberPos] = useState(page.pageNumberPos || 'bottom-right');
-  const [bgColorType, setBgColorType] = useState('color'); // 'color' | 'image' | 'texture'
-
-  // Bottom Photo Library States
-  const [bottomTab, setBottomTab] = useState('library'); // 'library' | 'uploads' | 'favorites'
-  const [bottomSort, setBottomSort] = useState('newest');
-  const [selectedPhotosList, setSelectedPhotosList] = useState([]);
-  const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [titleDraft, setTitleDraft] = useState(album.title);
-
-  const photosById = useMemo(() => Object.fromEntries(album.photos.map((p) => [p.id, p])), [album.photos]);
-  const usedIds = useMemo(() => new Set(album.pages.flatMap((p) => p.slots.filter(Boolean))), [album.pages]);
-  const filtered = useMemo(() => {
-    let list = album.photos.filter((p) => p.name.toLowerCase().includes(photoSearch.toLowerCase()));
-    if (bottomTab === 'favorites') {
-      list = list.filter((p) => p.favorite);
-    }
-    if (bottomSort === 'name') {
-      list = [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-    } else {
-      list = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    }
-    return list;
-  }, [album.photos, photoSearch, bottomTab, bottomSort]);
 
   const textBoxes = useMemo(() => {
-    if (Array.isArray(page.textBoxes) && page.textBoxes.length > 0) return page.textBoxes;
-    if (page.text && page.text.trim()) {
-      return [{
-        id: 'legacy-text',
-        text: page.text,
-        x: clamp(Number(page.textX) || 50, 4, 96),
-        y: clamp(Number(page.textY) || 84, 4, 96),
-        font: page.font || 'Playfair Display',
-        fontSize: Number(page.fontSize) || 26,
-        textAlign: page.textAlign || 'center',
-        color: page.textColor || '#2b211a',
-        style: page.textStyle || 'clean'
-      }];
-    }
-    return [];
+    if (Array.isArray(page.textBoxes) && page.textBoxes.length) return page.textBoxes;
+    if (!page.text?.trim()) return [];
+    return [{
+      id: 'legacy-text', text: page.text, x: clamp(Number(page.textX) || 50, 4, 96), y: clamp(Number(page.textY) || 84, 4, 96),
+      font: page.font || 'Playfair Display', fontSize: Number(page.fontSize) || 26, textAlign: page.textAlign || 'center',
+      color: page.textColor || '#2b211a', style: page.textStyle || 'clean'
+    }];
   }, [page.textBoxes, page.text, page.textX, page.textY, page.font, page.fontSize, page.textAlign, page.textColor, page.textStyle]);
 
-  const activeTextBox = textBoxes.find((t) => t.id === activeTextId) || textBoxes[0] || null;
-
-  const addTextBox = (preset = null) => {
-    const newBox = {
-      id: makeId(),
-      text: preset?.text || 'My Little Sunshine ♡',
-      font: preset?.font || 'Dancing Script',
-      fontSize: preset?.fontSize || 32,
-      textAlign: 'center',
-      color: preset?.color || (preset?.style === 'gold' ? '#bfa054' : '#2b211a'),
-      style: preset?.style || 'clean',
-      x: 50,
-      y: Math.min(86, 35 + textBoxes.length * 14)
-    };
-    const next = [...textBoxes, newBox];
-    onUpdatePage({ textBoxes: next, text: next[0]?.text || '' });
-    setActiveTextId(newBox.id);
-  };
-
+  const activeTextBox = textBoxes.find((t) => t.id === activeTextId) || null;
   const updateTextBox = (id, patch) => {
     const next = textBoxes.map((tb) => tb.id === id ? { ...tb, ...patch } : tb);
     onUpdatePage({ textBoxes: next, text: next[0]?.text || '' });
   };
-
+  const addTextBox = (preset = null) => {
+    const box = {
+      id: makeId(), text: preset?.text || 'Your story starts here…', font: preset?.font || 'Dancing Script',
+      fontSize: preset?.fontSize || 32, textAlign: 'center', color: preset?.color || '#2b211a', style: preset?.style || 'clean',
+      x: 50, y: Math.min(84, 34 + textBoxes.length * 13), width: 60, padding: 12
+    };
+    const next = [...textBoxes, box];
+    onUpdatePage({ textBoxes: next, text: next[0]?.text || '' });
+    setActiveTextId(box.id);
+    setRightTab('text');
+  };
   const deleteTextBox = (id) => {
     const next = textBoxes.filter((tb) => tb.id !== id);
     onUpdatePage({ textBoxes: next, text: next[0]?.text || '' });
-    if (activeTextId === id) setActiveTextId(next[0]?.id || null);
-  };
-
-  const dragStart = (e, id) => { e.dataTransfer.setData('text/photo-id', id); e.dataTransfer.effectAllowed = 'move'; };
-  const placePhoto = (id, idx) => { if (!id) return; onAssign(id, idx); setSelectedPhoto(''); };
-  const drop = (e, idx) => { e.preventDefault(); const id = e.dataTransfer.getData('text/photo-id'); if (id) placePhoto(id, idx); };
-
-  const handleTitleSubmit = () => {
-    setIsEditingTitle(false);
-    if (titleDraft.trim() && onUpdateAlbum) {
-      onUpdateAlbum((a) => ({ ...a, title: titleDraft.trim() }));
-    }
+    setActiveTextId(null);
   };
 
   const filteredLayouts = useMemo(() => {
     if (layoutCategory === 'all') return LAYOUTS;
-    if (layoutCategory === 'classic') return LAYOUTS.filter((l) => l.id === 'fullbleed' || l.id === 'classic_spread' || l.id === 'single' || l.id === 'split');
-    if (layoutCategory === 'modern') return LAYOUTS.filter((l) => l.id === 'modern_minimal' || l.id === 'trio' || l.id === 'photo_text');
-    if (layoutCategory === 'collage') return LAYOUTS.filter((l) => l.id === 'collage_grid' || l.id === 'grid4' || l.id === 'collage5' || l.id === 'mixed_layout');
-    if (layoutCategory === 'magazine') return LAYOUTS.filter((l) => l.id === 'magazine_style' || l.id === 'storytelling' || l.id === 'artistic' || l.id === 'overlapping_frames');
-    return LAYOUTS;
+    const groups = {
+      classic: ['fullbleed', 'classic_spread', 'single', 'split'],
+      modern: ['modern_minimal', 'trio', 'photo_text'],
+      collage: ['collage_grid', 'grid4', 'collage5', 'mixed_layout'],
+      magazine: ['magazine_style', 'storytelling', 'artistic', 'overlapping_frames']
+    };
+    return LAYOUTS.filter((l) => (groups[layoutCategory] || []).includes(l.id));
   }, [layoutCategory]);
 
-  const togglePhotoSelection = (id) => {
-    setSelectedPhotosList((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+  const filteredPhotos = useMemo(() => {
+    let list = (album.photos || []).filter((p) => (p.name || '').toLowerCase().includes(photoSearch.toLowerCase()));
+    if (photoView === 'unused') list = list.filter((p) => !usedIds.has(p.id));
+    if (photoView === 'favorites') list = list.filter((p) => p.favorite);
+    if (photoSort === 'name') list = [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    else list = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return list;
+  }, [album.photos, photoSearch, photoView, photoSort, usedIds]);
+
+  const handleTitleSubmit = () => {
+    setIsEditingTitle(false);
+    const next = titleDraft.trim();
+    if (next && next !== album.title) onUpdateAlbum((a) => ({ ...a, title: next }));
   };
 
-  const addSelectedToPage = () => {
-    if (selectedPhotosList.length === 0) return;
-    const emptySlots = page.slots.map((s, idx) => s ? null : idx).filter((idx) => idx !== null);
-    selectedPhotosList.slice(0, emptySlots.length).forEach((photoId, i) => {
-      onAssign(photoId, emptySlots[i]);
+  const dragStart = (e, id) => {
+    e.dataTransfer.setData('text/photo-id', id);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+  const placePhoto = (id, idx) => {
+    if (!id) return;
+    onAssign(id, idx);
+    setSourcePhotoId('');
+    setCanvasPhotoId(id);
+    setRightTab('photo');
+  };
+  const drop = (e, idx) => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/photo-id');
+    if (id) placePhoto(id, idx);
+  };
+  const addPhotoToFirstEmpty = (id) => {
+    const idx = (page.slots || []).findIndex((slot) => !slot);
+    if (idx >= 0) placePhoto(id, idx);
+    else setSourcePhotoId(id);
+  };
+
+  const removePhotoFromPage = () => {
+    if (selectedCanvasSlot < 0) return;
+    onRemoveSlot(selectedCanvasSlot);
+    setCanvasPhotoId('');
+  };
+
+  const resetSelectedPhoto = () => {
+    if (!selectedCanvasPhoto) return;
+    onUpdatePhoto(selectedCanvasPhoto.id, { zoom: 1, panX: 0, panY: 0, focusX: 50, focusY: 50, rotation: 0 });
+  };
+
+  // --- Canva-Style Custom Frame & Overlay Panel Builder ---
+  const [activePanelId, setActivePanelId] = useState(null);
+  const [selectedFrameIdx, setSelectedFrameIdx] = useState(null);
+
+  const ensureScrapbookFrames = (p) => {
+    const map = { ...(p.scrapbookFrames || {}) };
+    (p.slots || []).forEach((_, i) => {
+      if (!map[i]) map[i] = { ...defaultScrapbookFrame(p, i), shape: 'rect', zIndex: i + 2 };
     });
-    setSelectedPhotosList([]);
+    return map;
   };
 
-  const deleteSinglePhoto = (e, photoId, photoName) => {
-    e.stopPropagation();
-    if (window.confirm(`Delete "${photoName || 'photo'}" from album?`)) {
-      onDeletePhoto(photoId);
-      setSelectedPhotosList((prev) => prev.filter((id) => id !== photoId));
-      if (selectedPhoto === photoId) setSelectedPhoto('');
+  const addCustomFrame = (shape = 'rect', dims = null) => {
+    const currentSlots = Array.isArray(page.slots) ? page.slots : [];
+    const nextIdx = currentSlots.length;
+    const frames = ensureScrapbookFrames(page);
+    const w = shape === 'circle' || shape === 'heart' ? 22 : shape === 'arch' ? 22 : shape === 'wide' ? 42 : shape === 'portrait' ? 20 : shape === 'pill' ? 30 : 26;
+    const h = shape === 'circle' || shape === 'heart' ? 38 : shape === 'arch' ? 42 : shape === 'wide' ? 26 : shape === 'portrait' ? 38 : shape === 'pill' ? 24 : 30;
+    const defaults = dims || {
+      x: Math.round(((100 - w) / 2) * 10) / 10,
+      y: Math.round(((100 - h) / 2) * 10) / 10,
+      w,
+      h
+    };
+    const actualShape = shape === 'wide' || shape === 'portrait' ? 'rect' : shape;
+    frames[nextIdx] = { ...defaults, shape: actualShape, zIndex: nextIdx + 10 };
+    onUpdatePage({
+      storyMode: true,
+      slots: [...currentSlots, null],
+      scrapbookFrames: frames
+    });
+    setSelectedFrameIdx(nextIdx);
+    setCanvasPhotoId('');
+    setActivePanelId(null);
+  };
+
+  const duplicateCustomFrame = (idx) => {
+    const currentSlots = Array.isArray(page.slots) ? page.slots : [];
+    if (idx < 0 || idx >= currentSlots.length) return;
+    const frames = ensureScrapbookFrames(page);
+    const src = frames[idx] || defaultScrapbookFrame(page, idx);
+    const nextIdx = currentSlots.length;
+    frames[nextIdx] = {
+      ...src,
+      x: clamp((Number(src.x) || 10) + 4, 0, 100 - (Number(src.w) || 26)),
+      y: clamp((Number(src.y) || 10) + 4, 0, 100 - (Number(src.h) || 28)),
+      zIndex: (Number(src.zIndex) || 5) + 1
+    };
+    onUpdatePage({
+      storyMode: true,
+      slots: [...currentSlots, null],
+      scrapbookFrames: frames
+    });
+    setSelectedFrameIdx(nextIdx);
+  };
+
+  const deleteCustomFrame = (idx) => {
+    const currentSlots = Array.isArray(page.slots) ? page.slots : [];
+    if (idx < 0 || idx >= currentSlots.length) return;
+    const frames = ensureScrapbookFrames(page);
+    const nextSlots = [];
+    const nextFrames = {};
+    currentSlots.forEach((slotId, i) => {
+      if (i === idx) return;
+      nextFrames[nextSlots.length] = frames[i] || defaultScrapbookFrame(page, i);
+      nextSlots.push(slotId);
+    });
+    onUpdatePage({ storyMode: true, slots: nextSlots, scrapbookFrames: nextFrames });
+    setSelectedFrameIdx(null);
+    setCanvasPhotoId('');
+  };
+
+  const clearAllFrames = () => {
+    onUpdatePage({ storyMode: true, slots: [], scrapbookFrames: {} });
+    setSelectedFrameIdx(null);
+    setCanvasPhotoId('');
+  };
+
+  const updateFrameMeta = (idx, patch) => {
+    const frames = ensureScrapbookFrames(page);
+    frames[idx] = { ...(frames[idx] || defaultScrapbookFrame(page, idx)), ...patch };
+    onUpdatePage({ storyMode: true, scrapbookFrames: frames });
+  };
+
+  const addDecorPanel = (preset = 'strip-light') => {
+    const existing = Array.isArray(page.decorPanels) ? page.decorPanels : [];
+    const configs = {
+      'strip-light': { type: 'solid', label: 'Light Strip', x: 72, y: 0, w: 23, h: 100, color: '#dbd9d7', opacity: 96, zIndex: 4 },
+      'strip-cream': { type: 'solid', label: 'Cream Card', x: 5, y: 12, w: 28, h: 76, color: '#f6efe6', opacity: 94, zIndex: 4 },
+      'vignette-left': { type: 'gradient-left', label: 'Dark Vignette', x: 0, y: 0, w: 58, h: 100, color: '#0d0b0a', opacity: 78, zIndex: 3 },
+      'glass-bar': { type: 'solid', label: 'Glass Strip', x: 10, y: 74, w: 80, h: 18, color: '#ffffff', opacity: 72, zIndex: 5 }
+    };
+    const cfg = configs[preset] || configs['strip-light'];
+    const panel = { id: makeId(), ...cfg };
+    onUpdatePage({ storyMode: true, decorPanels: [...existing, panel] });
+    setActivePanelId(panel.id);
+    setCanvasPhotoId('');
+    setSelectedFrameIdx(null);
+  };
+
+  const updateDecorPanel = (id, patch) => {
+    const next = (page.decorPanels || []).map((pn) => (pn.id === id ? { ...pn, ...patch } : pn));
+    onUpdatePage({ decorPanels: next });
+  };
+
+  const deleteDecorPanel = (id) => {
+    onUpdatePage({ decorPanels: (page.decorPanels || []).filter((pn) => pn.id !== id) });
+    if (activePanelId === id) setActivePanelId(null);
+  };
+
+  // 1-Click Canva Spread Templates Gallery (auto-fills album photos!)
+  const applyCanvaTemplate = (templateId) => {
+    const available = (album.photos || []).map((p) => p.id);
+    const pick = (i) => available[i] || null;
+    let patch = null;
+
+    if (templateId === 'wedding-strip') {
+      const newTextBoxes = [
+        { id: makeId(), text: 'Happy Wedding', x: 24, y: 51, width: 42, font: 'Great Vibes', fontSize: 54, textAlign: 'center', color: '#ffffff', style: 'clean' },
+        { id: makeId(), text: 'OLIVIA & DANIEL', x: 24, y: 62, width: 36, font: 'DM Sans', fontSize: 15, textAlign: 'center', color: '#f3eee8', style: 'clean' },
+        { id: makeId(), text: '10.10.2025', x: 24, y: 68, width: 26, font: 'DM Sans', fontSize: 13, textAlign: 'center', color: '#e6dfd8', style: 'clean' },
+        { id: makeId(), text: 'HAPPY WEDDING', x: 84, y: 7, width: 22, font: 'Playfair Display', fontSize: 12, textAlign: 'center', color: '#2b2420', style: 'clean' },
+        { id: makeId(), text: 'Forever begins today.', x: 84, y: 93, width: 22, font: 'Playfair Display', fontSize: 11, textAlign: 'center', color: '#2b2420', style: 'clean' }
+      ];
+      patch = {
+        storyMode: true,
+        layout: 'collage_grid',
+        pageBgColor: '#1b1816',
+        pageBgImage: '',
+        slots: [pick(0), pick(1), pick(2), pick(3)],
+        scrapbookFrames: {
+          0: { x: 0, y: 0, w: 100, h: 100, shape: 'rect', zIndex: 1, locked: true },
+          1: { x: 74, y: 12, w: 20, h: 24, shape: 'rect', zIndex: 8 },
+          2: { x: 74, y: 38.5, w: 20, h: 24, shape: 'rect', zIndex: 8 },
+          3: { x: 74, y: 65, w: 20, h: 24, shape: 'rect', zIndex: 8 }
+        },
+        decorPanels: [
+          { id: makeId(), type: 'gradient-left', label: 'Dark Vignette', x: 0, y: 0, w: 58, h: 100, color: '#0b0908', opacity: 82, zIndex: 3, locked: true },
+          { id: makeId(), type: 'solid', label: 'Wedding Strip', x: 72, y: 0, w: 24, h: 100, color: '#dad8d6', opacity: 96, zIndex: 6, locked: false }
+        ],
+        textBoxes: newTextBoxes,
+        text: newTextBoxes[0].text
+      };
+    } else if (templateId === 'editorial-split') {
+      const newTextBoxes = [
+        { id: makeId(), text: 'SPECIAL EDITION', x: 20, y: 24, width: 28, font: 'DM Sans', fontSize: 12, textAlign: 'left', color: '#9f6b47', style: 'clean' },
+        { id: makeId(), text: 'Our Love\nStory', x: 20, y: 45, width: 30, font: 'Playfair Display', fontSize: 42, textAlign: 'left', color: '#1f1712', style: 'clean' },
+        { id: makeId(), text: 'Every frame captures a promise we will treasure forever.', x: 20, y: 66, width: 28, font: 'DM Sans', fontSize: 14, textAlign: 'left', color: '#5f4e42', style: 'clean' },
+        { id: makeId(), text: 'CHAPTER 01 · 2026', x: 20, y: 84, width: 28, font: 'DM Sans', fontSize: 11, textAlign: 'left', color: '#8a7665', style: 'clean' }
+      ];
+      patch = {
+        storyMode: true,
+        layout: 'split',
+        pageBgColor: '#f6efe6',
+        pageBgImage: '',
+        slots: [pick(0), pick(1)],
+        scrapbookFrames: {
+          0: { x: 40, y: 0, w: 60, h: 100, shape: 'rect', zIndex: 4 },
+          1: { x: 6, y: 74, w: 18, h: 20, shape: 'rounded', zIndex: 9 }
+        },
+        decorPanels: [
+          { id: makeId(), type: 'solid', label: 'Editorial Column', x: 0, y: 0, w: 40, h: 100, color: '#f6efe6', opacity: 100, zIndex: 2, locked: true }
+        ],
+        textBoxes: newTextBoxes,
+        text: newTextBoxes[1].text
+      };
+    } else if (templateId === 'arch-trio') {
+      const newTextBoxes = [
+        { id: makeId(), text: 'Timeless Moments', x: 50, y: 11, width: 52, font: 'Great Vibes', fontSize: 42, textAlign: 'center', color: '#3f2e22', style: 'clean' },
+        { id: makeId(), text: 'FOREVER & ALWAYS', x: 50, y: 92, width: 40, font: 'DM Sans', fontSize: 12, textAlign: 'center', color: '#876d59', style: 'clean' }
+      ];
+      patch = {
+        storyMode: true,
+        layout: 'trio',
+        pageBgColor: '#fbf5ee',
+        pageBgImage: '',
+        slots: [pick(0), pick(1), pick(2)],
+        scrapbookFrames: {
+          0: { x: 8, y: 24, w: 25, h: 58, shape: 'arch', zIndex: 5 },
+          1: { x: 37.5, y: 19, w: 25, h: 66, shape: 'arch', zIndex: 6 },
+          2: { x: 67, y: 24, w: 25, h: 58, shape: 'arch', zIndex: 5 }
+        },
+        decorPanels: [],
+        textBoxes: newTextBoxes,
+        text: newTextBoxes[0].text
+      };
+    } else if (templateId === 'polaroid-trio') {
+      const newTextBoxes = [
+        { id: makeId(), text: 'Golden Hour Memories', x: 50, y: 11, width: 56, font: 'Great Vibes', fontSize: 40, textAlign: 'center', color: '#f8efe5', style: 'clean' },
+        { id: makeId(), text: 'CAPTURED WITH LOVE', x: 50, y: 92, width: 42, font: 'DM Sans', fontSize: 11, textAlign: 'center', color: '#cab8a8', style: 'clean' }
+      ];
+      patch = {
+        storyMode: true,
+        layout: 'trio',
+        pageBgColor: '#211c19',
+        pageBgImage: '',
+        slots: [pick(0), pick(1), pick(2)],
+        scrapbookFrames: {
+          0: { x: 7, y: 22, w: 27, h: 56, shape: 'rounded', zIndex: 5 },
+          1: { x: 36.5, y: 26, w: 27, h: 56, shape: 'rounded', zIndex: 6 },
+          2: { x: 66, y: 21, w: 27, h: 56, shape: 'rounded', zIndex: 5 }
+        },
+        decorPanels: [],
+        textBoxes: newTextBoxes,
+        text: newTextBoxes[0].text
+      };
+    } else if (templateId === 'circle-story') {
+      const newTextBoxes = [
+        { id: makeId(), text: 'Moments\nThat Matter', x: 24, y: 46, width: 32, font: 'Playfair Display', fontSize: 34, textAlign: 'left', color: '#241a13', style: 'clean' },
+        { id: makeId(), text: 'Simple, warm, and unforgettable.', x: 24, y: 66, width: 30, font: 'DM Sans', fontSize: 13, textAlign: 'left', color: '#786354', style: 'clean' }
+      ];
+      patch = {
+        storyMode: true,
+        layout: 'trio',
+        pageBgColor: '#f7f2eb',
+        pageBgImage: '',
+        slots: [pick(0), pick(1), pick(2)],
+        scrapbookFrames: {
+          0: { x: 42, y: 12, w: 34, h: 60, shape: 'circle', zIndex: 5 },
+          1: { x: 71, y: 50, w: 19, h: 34, shape: 'circle', zIndex: 8 },
+          2: { x: 68, y: 10, w: 14, h: 25, shape: 'circle', zIndex: 7 }
+        },
+        decorPanels: [],
+        textBoxes: newTextBoxes,
+        text: newTextBoxes[0].text
+      };
+    } else if (templateId === 'gallery-duo') {
+      const newTextBoxes = [
+        { id: makeId(), text: 'THE COLLECTION · 2026', x: 50, y: 89, width: 46, font: 'Playfair Display', fontSize: 14, textAlign: 'center', color: '#3b3028', style: 'clean' }
+      ];
+      patch = {
+        storyMode: true,
+        layout: 'split',
+        pageBgColor: '#ffffff',
+        pageBgImage: '',
+        slots: [pick(0), pick(1)],
+        scrapbookFrames: {
+          0: { x: 8, y: 13, w: 40, h: 68, shape: 'rect', zIndex: 4 },
+          1: { x: 52, y: 13, w: 40, h: 68, shape: 'rect', zIndex: 4 }
+        },
+        decorPanels: [],
+        textBoxes: newTextBoxes,
+        text: newTextBoxes[0].text
+      };
+    }
+
+    if (patch) {
+      onUpdatePage(patch);
+      setCanvasPhotoId('');
+      setActivePanelId(null);
+      setSelectedFrameIdx(null);
     }
   };
 
-  const deleteSelectedPhotos = () => {
-    if (selectedPhotosList.length === 0) return;
-    if (window.confirm(`Delete ${selectedPhotosList.length} selected photo(s) from album?`)) {
-      onDeletePhoto(selectedPhotosList);
-      if (selectedPhotosList.includes(selectedPhoto)) setSelectedPhoto('');
-      setSelectedPhotosList([]);
+  const applyCanvaWeddingStrip = () => applyCanvaTemplate('wedding-strip');
+
+  // Canva-style Keyboard Shortcuts (Undo/Redo, Escape, Arrow Nudge)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) onRedo?.();
+        else onUndo?.();
+        return;
+      }
+      if (e.key === 'Escape') {
+        setCanvasPhotoId('');
+        setSelectedFrameIdx(null);
+        setActivePanelId(null);
+        setActiveTextId(null);
+        return;
+      }
+      if (page.storyMode && selectedFrameIdx !== null && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        const meta = page.scrapbookFrames?.[selectedFrameIdx] || defaultScrapbookFrame(page, selectedFrameIdx);
+        if (meta?.locked) return;
+        e.preventDefault();
+        const step = e.shiftKey ? 5 : 1;
+        const dx = e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0;
+        const dy = e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0;
+        updateFrameMeta(selectedFrameIdx, {
+          x: clamp((Number(meta.x) || 0) + dx, 0, 100 - (Number(meta.w) || 20)),
+          y: clamp((Number(meta.y) || 0) + dy, 0, 100 - (Number(meta.h) || 20))
+        });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [page, selectedFrameIdx, onUndo, onRedo]);
+
+  const setBackgroundColor = (color) => {
+    setBgMode('color');
+    onUpdatePage({ pageBgColor: color, pageBgImage: '', pageTexture: 'none' });
+  };
+  const setBackgroundImage = (src) => {
+    setBgMode('image');
+    onUpdatePage({ pageBgImage: src, pageTexture: 'none' });
+  };
+  const uploadBackgroundImage = async (file) => {
+    if (!file || !file.type?.startsWith('image/')) return;
+    try {
+      const rawUrl = await fileToDataUrl(file);
+      let finalUrl = rawUrl;
+      if (file.size > 700 * 1024) {
+        const img = await new Promise((res, rej) => {
+          const el = new Image();
+          el.onload = () => res(el);
+          el.onerror = rej;
+          el.src = rawUrl;
+        });
+        const maxW = 1920;
+        const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        finalUrl = c.toDataURL('image/jpeg', 0.86);
+      }
+      setBgMode('image');
+      onUpdatePage({ pageBgImage: finalUrl, pageTexture: 'none' });
+    } catch (err) {
+      console.error('Background upload failed:', err);
     }
   };
-
-  const toggleSelectAll = () => {
-    if (selectedPhotosList.length === filtered.length && filtered.length > 0) {
-      setSelectedPhotosList([]);
-    } else {
-      setSelectedPhotosList(filtered.map((p) => p.id));
-    }
+  const setTexture = (texture) => {
+    setBgMode('texture');
+    onUpdatePage({ pageTexture: texture, pageBgImage: '' });
   };
 
-  return <main className="ed-pro-page">
+  const textureOptions = [
+    ['paper', 'Soft Paper'], ['linen', 'Linen'], ['dots', 'Dots'], ['grid', 'Grid'], ['warm', 'Warm Grain']
+  ];
+
+  return <main className="ed2-page">
     <audio ref={editorAudioRef} loop />
-    {/* 1. SECONDARY TOP ACTION BAR */}
-    <div className="ed-subbar">
-      <div className="ed-subbar-left">
-        <button type="button" className="ed-back-btn" onClick={onBack}>
-          <ArrowLeft size={16} />
-          <span>Back</span>
-        </button>
-        <div className="ed-album-meta">
-          <div className="ed-title-row">
-            {isEditingTitle ? (
-              <input
-                className="ed-title-input"
-                autoFocus
-                value={titleDraft}
-                onChange={(e) => setTitleDraft(e.target.value)}
-                onBlur={handleTitleSubmit}
-                onKeyDown={(e) => e.key === 'Enter' && handleTitleSubmit()}
-              />
-            ) : (
-              <h2 onClick={() => setIsEditingTitle(true)} title="Click to rename">
-                {album.title}
-                <Edit3 size={15} className="ed-title-edit-icon" />
-              </h2>
-            )}
-          </div>
-          <div className="ed-meta-sub">
-            <span>{album.sizeName || '12 × 36 inch'} ({album.sizeDimensions || '1800 × 1200 px'})</span>
-            <span className="ed-bullet">•</span>
-            <span>{album.pages.length} pages</span>
-            <span className="ed-bullet">•</span>
-            <span>Saved 2 minutes ago</span>
-          </div>
+
+    <header className="ed2-topbar">
+      <div className="ed2-top-left">
+        <button className="ed2-icon-btn" onClick={onBack} title="Back to albums"><ArrowLeft size={18} /></button>
+        <div className="ed2-album-title">
+          {isEditingTitle ? <input autoFocus value={titleDraft} onChange={(e) => setTitleDraft(e.target.value)} onBlur={handleTitleSubmit} onKeyDown={(e) => e.key === 'Enter' && handleTitleSubmit()} /> :
+            <button className="ed2-title-button" onClick={() => setIsEditingTitle(true)}>{album.title}<Edit3 size={13} /></button>}
+          <span>{album.sizeName || selectedSize.name} · {album.pages.length} pages · {album.photos.length} photos</span>
         </div>
       </div>
-
-      <div className="ed-subbar-right">
-        {/* Background Music Quick Player Pill */}
-        <div className={`ed-subbar-music-pill ${currentActiveTrack ? 'has-track' : ''} ${editorPlaying ? 'is-playing' : ''}`}>
-          <button
-            type="button"
-            className="ed-music-play-toggle"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (currentActiveTrack) toggleEditorMusic(currentActiveTrack);
-              else setLeftTab('music');
-            }}
-            title={currentActiveTrack ? (editorPlaying ? 'Pause background song' : 'Listen background song') : 'Choose background song'}
-          >
-            {editorPlaying ? <Pause size={14} /> : <Play size={14} />}
-          </button>
-          <button
-            type="button"
-            className="ed-music-name-btn"
-            onClick={() => setLeftTab('music')}
-            title="Configure background song"
-          >
-            <Music size={13} />
-            <span className="ed-music-title-text">{currentActiveTrack ? currentActiveTrack.name : 'Add Song'}</span>
-          </button>
-        </div>
-
-        <span className="ed-autosave-pill"><Check size={14} /> Auto-saved</span>
-        <div className="ed-history-group">
-          <button type="button" className="ed-action-btn" disabled={!canUndo} onClick={onUndo} title="Undo">
-            <Undo2 size={16} />
-            <span>Undo</span>
-          </button>
-          <button type="button" className="ed-action-btn" disabled={!canRedo} onClick={onRedo} title="Redo">
-            <Redo2 size={16} />
-            <span>Redo</span>
-          </button>
-        </div>
-        <button type="button" className="ed-preview-btn" onClick={onPreview}>
-          <Eye size={16} />
-          <span>Preview</span>
-        </button>
-        <button type="button" className="ed-publish-btn" onClick={onPublish}>
-          <Share2 size={16} />
-          <span>Publish &amp; Share</span>
-        </button>
+      <div className="ed2-top-actions">
+        <span className="ed2-save-state"><Check size={13} /> Auto-save on</span>
+        <button className="ed2-icon-btn" disabled={!canUndo} onClick={onUndo} title="Undo"><Undo2 size={17} /></button>
+        <button className="ed2-icon-btn" disabled={!canRedo} onClick={onRedo} title="Redo"><Redo2 size={17} /></button>
+        <button className="ed2-secondary-btn" onClick={onSave}><Save size={15} /> Save</button>
+        <button className="ed2-secondary-btn" onClick={onPreview}><Eye size={15} /> Preview</button>
+        <button className="ed2-primary-btn" onClick={onPublish}><Share2 size={15} /> Publish</button>
       </div>
-    </div>
+    </header>
 
-    {/* 2. MAIN 3-COLUMN WORKSPACE */}
-    <div className="ed-main-stage">
-      {/* LEFT SIDEBAR: TOOL TABS & ASSET PICKER */}
-      <aside className="ed-left-sidebar">
-        {/* Top category tabs: Layouts, Backgrounds, Stickers, Text, Elements, Music */}
-        <div className="ed-tool-tabs">
-          <button type="button" className={leftTab === 'layouts' ? 'active' : ''} onClick={() => setLeftTab('layouts')}>Layouts</button>
-          <button type="button" className={leftTab === 'backgrounds' ? 'active' : ''} onClick={() => setLeftTab('backgrounds')}>Backgrounds</button>
-          <button type="button" className={leftTab === 'stickers' ? 'active' : ''} onClick={() => setLeftTab('stickers')}>Stickers</button>
-          <button type="button" className={leftTab === 'text' ? 'active' : ''} onClick={() => setLeftTab('text')}>Text</button>
-          <button type="button" className={leftTab === 'elements' ? 'active' : ''} onClick={() => setLeftTab('elements')}>Elements</button>
-          <button type="button" className={leftTab === 'music' ? 'active' : ''} onClick={() => setLeftTab('music')}>Music</button>
-        </div>
+    <div className="ed2-workspace">
+      <aside className="ed2-left">
+        <nav className="ed2-tool-rail">
+          {[
+            ['layouts', <LayoutGrid size={18} />, 'Layouts'],
+            ['frames', <Layers size={18} />, 'Frames'],
+            ['uploads', <Upload size={18} />, 'Uploads'],
+            ['design', <Palette size={18} />, 'Design'],
+            ['text', <Type size={18} />, 'Text'],
+            ['music', <Music size={18} />, 'Music']
+          ].map(([id, icon, label]) => <button key={id} className={leftTab === id ? 'active' : ''} onClick={() => setLeftTab(id)}>{icon}<span>{label}</span></button>)}
+        </nav>
 
-        {/* LAYOUTS TAB CONTENT */}
-        {leftTab === 'layouts' && (
-          <div className="ed-layouts-panel">
-            {/* Filter pills: All, Classic, Modern, Collage, Magazine */}
-            <div className="ed-filter-pills">
-              {['all', 'classic', 'modern', 'collage', 'magazine'].map((cat) => (
-                <button
-                  type="button"
-                  key={cat}
-                  className={`ed-pill ${layoutCategory === cat ? 'active' : ''}`}
-                  onClick={() => setLayoutCategory(cat)}
-                >
-                  {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                </button>
-              ))}
-            </div>
+        <section className="ed2-left-panel">
+          {leftTab === 'layouts' && <>
+            <div className="ed2-panel-heading"><div><small>PAGE</small><h3>Layouts</h3></div><span>{LAYOUT_MAP[page.layout]?.slots || 1} slots</span></div>
+            <div className="ed2-chip-row">{['all', 'classic', 'modern', 'collage', 'magazine'].map((cat) => <button key={cat} className={layoutCategory === cat ? 'active' : ''} onClick={() => setLayoutCategory(cat)}>{cat}</button>)}</div>
+            <div className="ed2-layout-grid">{filteredLayouts.map((l) => <button key={l.id} className={page.layout === l.id ? 'active' : ''} onClick={() => onLayout(l.id)}><LayoutIcon id={l.id} /><b>{l.name.replace(/^\d+\.\s*/, '')}</b><small>{l.slots} photo{l.slots > 1 ? 's' : ''}</small>{page.layout === l.id && <i><Check size={11} /></i>}</button>)}</div>
+          </>}
 
-            {/* Layout Thumbnails Grid */}
-            <div className="ed-layout-thumbs-grid">
-              {filteredLayouts.map((l) => {
-                const isSelected = page.layout === l.id;
-                return (
-                  <button
-                    type="button"
-                    key={l.id}
-                    className={`ed-layout-thumb-card ${isSelected ? 'selected' : ''}`}
-                    onClick={() => onLayout(l.id)}
-                    title={l.hint}
-                  >
-                    <div className="ed-thumb-visual">
-                      <LayoutIcon id={l.id} />
-                      {isSelected && <div className="ed-thumb-check"><Check size={12} /></div>}
+          {leftTab === 'frames' && <>
+            <div className="ed2-panel-heading"><div><small>CANVA MODE</small><h3>Custom Frames</h3></div><span>{(page.slots || []).length} frames</span></div>
+
+            {/* 1-Click Canva Spread Templates Gallery */}
+            <div className="ed2-section">
+              <label>Canva Spread Templates</label>
+              <div className="cnv-tpl-grid">
+                {[
+                  { id: 'wedding-strip', name: 'Wedding Strip', sub: 'Hero + 3 strip', cls: 'tpl-strip' },
+                  { id: 'editorial-split', name: 'Editorial Split', sub: 'Magazine duo', cls: 'tpl-split' },
+                  { id: 'arch-trio', name: 'Arch Trio', sub: '3 curved arches', cls: 'tpl-arch' },
+                  { id: 'polaroid-trio', name: 'Dark Polaroid', sub: 'Moody 3-card', cls: 'tpl-pol' },
+                  { id: 'circle-story', name: 'Circle Story', sub: '3 circle masks', cls: 'tpl-circle' },
+                  { id: 'gallery-duo', name: 'Gallery Duo', sub: 'Clean diptych', cls: 'tpl-duo' }
+                ].map((tpl) => (
+                  <button key={tpl.id} type="button" className="cnv-tpl-card" onClick={() => applyCanvaTemplate(tpl.id)}>
+                    <div className={`cnv-tpl-thumb ${tpl.cls}`} aria-hidden="true">
+                      <i /><i /><i />
                     </div>
-                    <span className="ed-thumb-label">{l.name.replace(/^\d+\.\s*/, '')}</span>
+                    <b>{tpl.name}</b>
+                    <small>{tpl.sub}</small>
                   </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* BACKGROUNDS TAB CONTENT */}
-        {leftTab === 'backgrounds' && (
-          <div className="ed-panel-inner">
-            <div className="ed-section-title">Canvas Background Theme</div>
-            <div className="ed-theme-grid">
-              {SCRAPBOOK_THEMES.map((t) => (
-                <button
-                  type="button"
-                  key={t.id}
-                  className={`ed-theme-card ${page.scrapbookTheme === t.id ? 'active' : ''}`}
-                  onClick={() => onUpdatePage({ storyMode: true, scrapbookTheme: t.id })}
-                >
-                  <span className="ed-theme-icon">{t.icon}</span>
-                  <b>{t.name}</b>
-                </button>
-              ))}
-            </div>
-            <div className="ed-color-palette-block">
-              <span className="ed-sub-heading">Solid Warm Hues</span>
-              <div className="ed-color-bubbles">
-                {['#fffdf9', '#fbf5ee', '#f8ebd9', '#ebdcd0', '#e5efe9', '#e8edf8', '#2e2017'].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className="ed-color-bubble"
-                    style={{ backgroundColor: c }}
-                    onClick={() => onUpdatePage({ pageBgColor: c })}
-                  />
                 ))}
               </div>
             </div>
-          </div>
-        )}
 
-        {/* STICKERS TAB CONTENT */}
-        {leftTab === 'stickers' && (
-          <div className="ed-panel-inner">
-            <div className="ed-section-title">Romantic & Family Stickers</div>
-            <div className="ed-sticker-catalog">
-              {SCRAPBOOK_STICKERS.map((st) => {
-                const active = (page.stickers || []).includes(st);
-                return (
-                  <button
-                    type="button"
-                    key={st}
-                    className={`ed-sticker-chip ${active ? 'active' : ''}`}
-                    onClick={() => onUpdatePage({ storyMode: true, stickers: active ? (page.stickers || []).filter((x) => x !== st) : [...(page.stickers || []), st] })}
-                  >
-                    {st}
+            <div className="ed2-section">
+              <label>Add Custom Photo Frame</label>
+              <div className="cnv-shape-grid">
+                {[
+                  ['rect', 'Rect', 'r-rect'],
+                  ['rounded', 'Rounded', 'r-round'],
+                  ['circle', 'Circle', 'r-circle'],
+                  ['arch', 'Arch', 'r-arch'],
+                  ['pill', 'Pill', 'r-pill'],
+                  ['heart', 'Heart', 'r-heart']
+                ].map(([shape, label, cls]) => (
+                  <button key={shape} type="button" className="cnv-shape-btn" onClick={() => addCustomFrame(shape)}>
+                    <i className={`cnv-shape-ico ${cls}`} />
+                    <span>{label}</span>
                   </button>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
-        )}
 
-        {/* TEXT TAB CONTENT */}
-        {leftTab === 'text' && (
-          <div className="ed-panel-inner">
-            <button type="button" className="ed-add-text-btn" onClick={() => addTextBox()}>
-              <Plus size={16} /> Add Heading Text
-            </button>
-            <div className="ed-section-title" style={{ marginTop: '14px' }}>Romantic Quotes</div>
-            <div className="ed-quote-list">
-              {WEDDING_QUOTE_PRESETS.map((q, i) => (
-                <button type="button" key={i} className="ed-quote-item" onClick={() => addTextBox(q)}>
-                  <span style={{ fontFamily: q.font }}>{q.title}</span>
-                  <Plus size={13} />
-                </button>
-              ))}
+            <div className="ed2-section">
+              <label>Add Strip / Overlay Panel</label>
+              <div className="cnv-panel-grid">
+                <button type="button" onClick={() => addDecorPanel('strip-light')}><span className="cnv-dot light" /> Light Strip</button>
+                <button type="button" onClick={() => addDecorPanel('strip-cream')}><span className="cnv-dot cream" /> Cream Card</button>
+                <button type="button" onClick={() => addDecorPanel('vignette-left')}><span className="cnv-dot dark" /> Vignette Fade</button>
+                <button type="button" onClick={() => addDecorPanel('glass-bar')}><span className="cnv-dot glass" /> Glass Bar</button>
+              </div>
             </div>
-          </div>
-        )}
 
-        {/* ELEMENTS TAB CONTENT */}
-        {leftTab === 'elements' && (
-          <div className="ed-panel-inner">
-            <div className="ed-section-title">Frame Embellishments</div>
-            <div className="ed-element-options">
-              {FRAME_STYLES.map((f) => (
-                <button
-                  type="button"
-                  key={f.id}
-                  className={`ed-frame-opt ${page.frameStyle === f.id ? 'active' : ''}`}
-                  onClick={() => onUpdatePage({ storyMode: true, frameStyle: f.id })}
-                >
-                  <b>{f.name}</b>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* MUSIC TAB CONTENT */}
-        {leftTab === 'music' && (
-          <div className="ed-music-panel">
-            {/* Active Track Hero Card */}
-            {currentActiveTrack ? (
-              <div className={`ed-music-hero ${editorPlaying ? 'is-playing' : ''}`}>
-                {/* Vinyl + Info */}
-                <div className="ed-music-hero-top">
-                  <div className={`ed-vinyl ${editorPlaying ? 'spinning' : ''}`}>
-                    <div className="ed-vinyl-inner">
-                      <Music size={16} />
+            {(page.decorPanels || []).length > 0 && (
+              <div className="ed2-section">
+                <label>Overlay Panels ({page.decorPanels.length})</label>
+                <div className="cnv-layer-list">
+                  {page.decorPanels.map((pn) => (
+                    <div key={pn.id} className={`cnv-layer-item ${activePanelId === pn.id ? 'active' : ''}`} onClick={() => { setActivePanelId(pn.id); setCanvasPhotoId(''); }}>
+                      <span className="cnv-layer-swatch" style={{ background: pn.color }} />
+                      <b>{pn.label || 'Panel'}</b>
+                      <input type="color" value={pn.color || '#dad8d6'} onChange={(e) => updateDecorPanel(pn.id, { color: e.target.value })} onClick={(e) => e.stopPropagation()} title="Panel color" />
+                      <button type="button" className="danger" onClick={(e) => { e.stopPropagation(); deleteDecorPanel(pn.id); }} title="Delete panel"><Trash2 size={12} /></button>
                     </div>
-                  </div>
-                  <div className="ed-music-hero-info">
-                    <span className="ed-music-now-label">NOW PLAYING</span>
-                    <b className="ed-music-hero-title">{currentActiveTrack.name}</b>
-                    <span className="ed-music-scope-chip">
-                      {album.musicScope === 'page' ? `📄 Page ${pageIndex + 1} only` : '💿 Whole album'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="ed-music-hero-remove"
-                    onClick={() => { editorAudioRef.current?.pause(); setEditorPlaying(false); onRemoveActiveMusic?.(); }}
-                    title="Remove background music"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-
-                {/* Waveform bars (decorative, animate when playing) */}
-                <div className="ed-music-waveform" aria-hidden="true">
-                  {Array.from({ length: 24 }).map((_, i) => (
-                    <span key={i} style={{ '--i': i }} />
                   ))}
                 </div>
-
-                {/* Play/Pause + Volume Row */}
-                <div className="ed-music-controls-row">
-                  <button
-                    type="button"
-                    className={`ed-music-big-play ${editorPlaying ? 'playing' : ''}`}
-                    onClick={() => toggleEditorMusic(currentActiveTrack)}
-                  >
-                    {editorPlaying ? <Pause size={18} /> : <Play size={18} />}
-                  </button>
-                  <div className="ed-music-vol-row">
-                    <Volume2 size={13} />
-                    <input
-                      type="range" min="0" max="1" step="0.05"
-                      value={editorAudioVolume}
-                      onChange={(e) => {
-                        const v = Number(e.target.value);
-                        setEditorAudioVolume(v);
-                        if (editorAudioRef.current) editorAudioRef.current.volume = v;
-                      }}
-                    />
-                    <span>{Math.round(editorAudioVolume * 100)}%</span>
-                  </div>
-                </div>
-
-                {/* Scope Pills */}
-                <div className="ed-music-scope-row">
-                  <span>Play on:</span>
-                  <div className="ed-music-scope-pills">
-                    <button
-                      type="button"
-                      className={album.musicScope !== 'page' ? 'active' : ''}
-                      onClick={() => onSetActiveMusic?.(currentActiveTrack.id, 'album')}
-                    >
-                      Whole Album
-                    </button>
-                    <button
-                      type="button"
-                      className={album.musicScope === 'page' ? 'active' : ''}
-                      onClick={() => onSetActiveMusic?.(currentActiveTrack.id, 'page')}
-                    >
-                      This Page
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="ed-music-empty-hero">
-                <div className="ed-music-empty-icon">
-                  <Music size={28} />
-                </div>
-                <b>No Music Selected</b>
-                <p>Upload a song or pick an ambient melody below to add background music to your album.</p>
               </div>
             )}
 
-            {/* Upload Zone */}
-            <label className="ed-music-upload-zone">
-              <div className="ed-music-upload-icon"><Upload size={18} /></div>
-              <div className="ed-music-upload-text">
-                <b>Upload Your Song</b>
-                <span>MP3, WAV, OGG supported</span>
-              </div>
-              <input type="file" accept="audio/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadMusic(f); e.target.value = ''; }} />
-            </label>
-
-            {/* Uploaded Library */}
-            {album.musicLibrary && album.musicLibrary.length > 0 && (
-              <div className="ed-music-section">
-                <div className="ed-music-section-label">
-                  <Music size={13} /> Your Uploads
+            {activePanelId && (page.decorPanels || []).find((pn) => pn.id === activePanelId) && (() => {
+              const ap = page.decorPanels.find((pn) => pn.id === activePanelId);
+              return (
+                <div className="ed2-section cnv-panel-controls">
+                  <label className="ed2-range-field"><span>Panel opacity <b>{ap.opacity ?? 95}%</b></span><input type="range" min="10" max="100" value={ap.opacity ?? 95} onChange={(e) => updateDecorPanel(ap.id, { opacity: Number(e.target.value) })} /></label>
+                  <label className="ed2-range-field"><span>Layer order <b>{ap.zIndex ?? 4}</b></span><input type="range" min="1" max="20" value={ap.zIndex ?? 4} onChange={(e) => updateDecorPanel(ap.id, { zIndex: Number(e.target.value) })} /></label>
                 </div>
-                <div className="ed-music-track-list">
-                  {album.musicLibrary.map((m) => {
-                    const isActive = (album.musicScope === 'page' ? page.musicId : album.musicId) === m.id;
-                    const isPlaying = editorPlaying && editorAudioTrackId === m.id;
+              );
+            })()}
+
+            <div className="ed2-section">
+              <div className="cnv-list-header">
+                <label>Photo Frames ({(page.slots || []).length})</label>
+                {(page.slots || []).length > 0 && (
+                  <button type="button" className="cnv-clear-all-btn" onClick={clearAllFrames}>Clear all</button>
+                )}
+              </div>
+              {(page.slots || []).length === 0 ? (
+                <div className="cnv-empty-frames-box">
+                  <ImagePlus size={18} />
+                  <span>No frames yet — tap any shape above to add one in the center.</span>
+                </div>
+              ) : (
+                <div className="cnv-frame-cards">
+                  {(page.slots || []).map((sid, idx) => {
+                    const p = sid ? photosById[sid] : null;
+                    const meta = page.scrapbookFrames?.[idx];
+                    const shapeLabel = (FRAME_SHAPE_MAP[meta?.shape] || FRAME_SHAPES[0]).label;
+                    const isActive = selectedFrameIdx === idx || Boolean(sid && sid === canvasPhotoId);
                     return (
-                      <div key={m.id} className={`ed-music-track-row ${isActive ? 'active' : ''}`}>
-                        <button type="button" className="ed-music-track-play" onClick={() => toggleEditorMusic(m)}>
-                          {isPlaying ? <Pause size={13} /> : <Play size={13} />}
-                        </button>
-                        <div className="ed-music-track-meta">
-                          <b>{m.name}</b>
-                          {isActive && <span className="ed-music-active-badge">Active</span>}
+                      <div
+                        key={idx}
+                        className={`cnv-frame-card ${isActive ? 'active' : ''}`}
+                        onClick={() => {
+                          setSelectedFrameIdx(idx);
+                          setActivePanelId(null);
+                          if (p) { setCanvasPhotoId(p.id); setRightTab('photo'); }
+                          else { setCanvasPhotoId(''); }
+                        }}
+                      >
+                        <div className="cnv-fc-top">
+                          {p ? <img src={p.src} alt="" className="cnv-fc-thumb" /> : <span className="cnv-fc-num">{idx + 1}</span>}
+                          <div className="cnv-fc-meta">
+                            <b title={p ? p.name : `Frame ${idx + 1}`}>{p ? (p.name || `Frame ${idx + 1}`) : `Frame ${idx + 1}`}</b>
+                            <small>
+                              <span className="cnv-fc-pill">{shapeLabel}</span>
+                              <span className="cnv-fc-zbadge">z:{Number(meta?.zIndex) || idx + 2}</span>
+                              <span className={`cnv-fc-status ${p ? 'filled' : ''}`}>{p ? 'Photo' : 'Empty'}</span>
+                            </small>
+                          </div>
                         </div>
-                        <div className="ed-music-track-btns">
-                          {!isActive && (
-                            <button type="button" className="ed-music-use-btn" onClick={() => onSetActiveMusic?.(m.id, 'album')}>Use</button>
-                          )}
-                          <button type="button" className="ed-music-del-btn" onClick={() => onDeleteMusic?.(m.id)} title="Delete">
-                            <Trash2 size={12} />
+                        <div className="cnv-fc-actions" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => updateFrameMeta(idx, { zIndex: Math.max(1, (Number(meta?.zIndex) || idx + 2) - 1) })}
+                            title="Send backward (decrease z-index)"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateFrameMeta(idx, { zIndex: (Number(meta?.zIndex) || idx + 2) + 2 })}
+                            title="Bring forward (increase z-index)"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => duplicateCustomFrame(idx)}
+                            title="Duplicate frame"
+                          >
+                            <Copy size={11} />
+                          </button>
+                          <button
+                            type="button"
+                            className="danger"
+                            onClick={() => deleteCustomFrame(idx)}
+                            title="Delete frame"
+                          >
+                            <Trash2 size={11} />
                           </button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-              </div>
-            )}
-
-            {/* Preset Melodies */}
-            <div className="ed-music-section">
-              <div className="ed-music-section-label">
-                <Music size={13} /> Ambient Melodies
-                <span className="ed-music-section-sub">Royalty-free</span>
-              </div>
-              <div className="ed-music-preset-grid">
-                {getPresetAudioTracks().map((preset) => {
-                  const isActive = currentActiveTrack?.name === preset.name;
-                  const isPlaying = editorPlaying && editorAudioTrackId === preset.id;
-                  return (
-                    <div key={preset.id} className={`ed-music-preset-card ${isActive ? 'active' : ''}`}>
-                      <button type="button" className="ed-music-preset-play" onClick={() => toggleEditorMusic(preset)}>
-                        {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-                      </button>
-                      <div className="ed-music-preset-info">
-                        <b>{preset.name}</b>
-                        <span>{preset.tag}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className={`ed-music-preset-use ${isActive ? 'active' : ''}`}
-                        onClick={() => onSelectPresetMusic?.(preset)}
-                      >
-                        {isActive ? '✓' : 'Use'}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+              )}
             </div>
-          </div>
-        )}
+          </>}
+
+          {leftTab === 'uploads' && <>
+            <div className="ed2-panel-heading"><div><small>CANVA UPLOADS</small><h3>Your Photos</h3></div><span>{(album.photos || []).length}</span></div>
+            <label className="cnv-upload-btn">
+              <Upload size={15} /> Upload Photos
+              <input hidden multiple type="file" accept="image/*" onChange={(e) => { onUploadPhotos(e.target.files); e.target.value = ''; }} />
+            </label>
+            <p className="cnv-upload-hint">Drag any photo directly onto a frame, or click to select &amp; tap a frame.</p>
+            <div className="cnv-uploads-grid">
+              {(album.photos || []).map((p) => {
+                const isSrc = sourcePhotoId === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`cnv-upload-tile ${isSrc ? 'active' : ''}`}
+                    draggable
+                    onDragStart={(e) => dragStart(e, p.id)}
+                    onClick={() => setSourcePhotoId(isSrc ? '' : p.id)}
+                    title={p.name || 'Drag to frame'}
+                  >
+                    <img src={p.src} alt={p.name || ''} loading="lazy" />
+                    {usedIds.has(p.id) && <span className="cnv-used-dot">In use</span>}
+                  </button>
+                );
+              })}
+              {!(album.photos || []).length && (
+                <div className="cnv-empty-frames-box" style={{ gridColumn: '1 / -1' }}>
+                  <ImagePlus size={18} />
+                  <span>Upload your photos to drag them into frames.</span>
+                </div>
+              )}
+            </div>
+          </>}
+
+          {leftTab === 'design' && <>
+            <div className="ed2-panel-heading"><div><small>PAGE</small><h3>Design</h3></div><button className={`ed2-mini-toggle ${page.storyMode ? 'active' : ''}`} onClick={() => onUpdatePage({ storyMode: !page.storyMode })}>{page.storyMode ? 'Scrapbook On' : 'Scrapbook Off'}</button></div>
+            <div className="ed2-section">
+              <label>Background</label>
+              <div className="ed2-segmented"><button className={bgMode === 'color' ? 'active' : ''} onClick={() => setBgMode('color')}>Color</button><button className={bgMode === 'image' ? 'active' : ''} onClick={() => setBgMode('image')}>Photo</button><button className={bgMode === 'texture' ? 'active' : ''} onClick={() => setBgMode('texture')}>Texture</button></div>
+              {bgMode === 'color' && <div className="ed2-color-grid">{['#fffdf9', '#ffffff', '#fbf0e7', '#fae4d2', '#e9efe8', '#e9eef7', '#f6e8ee', '#2b2521'].map((c) => <button key={c} className={(page.pageBgColor || '#fffdf9') === c && !page.pageBgImage ? 'active' : ''} style={{ background: c }} onClick={() => setBackgroundColor(c)} />)}<label className="ed2-color-picker"><input type="color" value={page.pageBgColor || '#fffdf9'} onChange={(e) => setBackgroundColor(e.target.value)} /><span>+</span></label></div>}
+              {bgMode === 'image' && (
+                <div className="cnv-bg-photo-panel">
+                  <label className="cnv-upload-btn">
+                    <Upload size={14} /> Upload BG Image
+                    <input hidden type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBackgroundImage(f); e.target.value = ''; }} />
+                  </label>
+                  {page.pageBgImage && (
+                    <div className="cnv-bg-adjust-box">
+                      <label className="ed2-range-field"><span>Blur <b>{page.pageBgBlur || 0}px</b></span><input type="range" min="0" max="20" step="1" value={page.pageBgBlur || 0} onChange={(e) => onUpdatePage({ pageBgBlur: Number(e.target.value) })} /></label>
+                      <label className="ed2-range-field"><span>Dark overlay <b>{page.pageBgDim ?? 20}%</b></span><input type="range" min="0" max="80" step="2" value={page.pageBgDim ?? 20} onChange={(e) => onUpdatePage({ pageBgDim: Number(e.target.value) })} /></label>
+                      <button type="button" className="cnv-remove-bg-btn" onClick={() => onUpdatePage({ pageBgImage: '', pageBgBlur: 0, pageBgDim: 0 })}><Trash2 size={12} /> Remove BG Image</button>
+                    </div>
+                  )}
+                  <div className="ed2-bg-photo-grid"><button className={!page.pageBgImage ? 'active ed2-no-bg' : 'ed2-no-bg'} onClick={() => onUpdatePage({ pageBgImage: '' })}>None</button>{album.photos.slice(0, 18).map((p) => <button key={p.id} className={page.pageBgImage === p.src ? 'active' : ''} onClick={() => setBackgroundImage(p.src)}><img src={p.src} alt="" /></button>)}</div>
+                </div>
+              )}
+              {bgMode === 'texture' && <div className="ed2-texture-grid">{textureOptions.map(([id, label]) => <button key={id} className={(page.pageTexture || 'none') === id ? 'active' : ''} onClick={() => setTexture(id)}><i className={`texture-${id}`} /><span>{label}</span></button>)}</div>}
+            </div>
+            <div className="ed2-section"><label>Photo Frames</label><div className="ed2-frame-grid">{FRAME_STYLES.map((f) => <button key={f.id} className={page.frameStyle === f.id ? 'active' : ''} onClick={() => onUpdatePage({ storyMode: true, frameStyle: f.id })}>{f.name}</button>)}</div></div>
+            <div className="ed2-section"><label>Stickers</label><div className="ed2-stickers">{SCRAPBOOK_STICKERS.map((st) => { const active = (page.stickers || []).includes(st); return <button key={st} className={active ? 'active' : ''} onClick={() => onUpdatePage({ storyMode: true, stickers: active ? (page.stickers || []).filter((x) => x !== st) : [...(page.stickers || []), st] })}>{st}</button> })}</div></div>
+          </>}
+
+          {leftTab === 'text' && <>
+            <div className="ed2-panel-heading"><div><small>CONTENT</small><h3>Text</h3></div><span>{textBoxes.length} boxes</span></div>
+            <button className="ed2-wide-primary" onClick={() => addTextBox()}><Plus size={15} /> Add Text Box</button>
+            <div className="ed2-section"><label>Quick Quotes</label><div className="ed2-quote-list">{WEDDING_QUOTE_PRESETS.map((q, i) => <button key={i} onClick={() => addTextBox(q)}><span style={{ fontFamily: q.font }}>{q.title}</span><Plus size={13} /></button>)}</div></div>
+          </>}
+
+          {leftTab === 'music' && <>
+            <div className="ed2-panel-heading"><div><small>AUDIO</small><h3>Background Music</h3></div></div>
+            {currentActiveTrack ? <div className="ed2-now-playing"><button onClick={() => toggleEditorMusic(currentActiveTrack)}>{editorPlaying && editorAudioTrackId === currentActiveTrack.id ? <Pause size={18} /> : <Play size={18} />}</button><div><small>{pageHasOwnTrack ? `PAGE ${pageIndex + 1}` : 'WHOLE ALBUM'}</small><b>{currentActiveTrack.name}</b></div><button className="ed2-remove-track" onClick={() => { editorAudioRef.current?.pause(); setEditorPlaying(false); onRemoveActiveMusic?.(); }}><X size={14} /></button></div> : <div className="ed2-empty-card"><Music size={24} /><b>No music selected</b><span>Upload a song or use a built-in melody.</span></div>}
+            {currentActiveTrack && <div className="ed2-music-controls"><Volume2 size={14} /><input type="range" min="0" max="1" step="0.05" value={editorAudioVolume} onChange={(e) => { const v = Number(e.target.value); setEditorAudioVolume(v); if (editorAudioRef.current) editorAudioRef.current.volume = v; }} /><span>{Math.round(editorAudioVolume * 100)}%</span></div>}
+            <label className="ed2-upload-audio"><Upload size={16} /><div><b>Upload song</b><span>MP3, WAV, OGG</span></div><input type="file" accept="audio/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadMusic(f); e.target.value = ''; }} /></label>
+            {(album.musicLibrary || []).length > 0 && <div className="ed2-section"><label>Your Music</label><div className="ed2-track-list">{album.musicLibrary.map((m) => <div key={m.id} className={currentActiveTrack?.id === m.id ? 'active' : ''}><button className="play" onClick={() => toggleEditorMusic(m)}>{editorPlaying && editorAudioTrackId === m.id ? <Pause size={13} /> : <Play size={13} />}</button><b>{m.name}</b><button onClick={() => onSetActiveMusic?.(m.id, 'album')}>Album</button><button onClick={() => onSetActiveMusic?.(m.id, 'page')}>Page</button><button className="danger" onClick={() => onDeleteMusic?.(m.id)}><Trash2 size={12} /></button></div>)}</div></div>}
+            <div className="ed2-section"><label>Built-in Melodies</label><div className="ed2-preset-list">{getPresetAudioTracks().map((p) => <button key={p.id} onClick={() => onSelectPresetMusic?.(p)}><Music size={14} /><span><b>{p.name}</b><small>{p.tag}</small></span><Plus size={13} /></button>)}</div></div>
+          </>}
+        </section>
       </aside>
 
-      {/* CENTER CANVAS WORKSPACE */}
-      <section className="ed-center-stage">
-        {/* Floating Top Control Strip */}
-        <div className="ed-canvas-ctrl-bar">
-          <div className="ed-page-stepper">
-            <button
-              type="button"
-              className="ed-step-arrow"
-              disabled={pageIndex === 0}
-              onClick={() => onPageChange(pageIndex - 1)}
-              title="Previous Page"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <span className="ed-step-label">Page {pageIndex + 1} of {album.pages.length}</span>
-            <button
-              type="button"
-              className="ed-step-arrow"
-              disabled={pageIndex >= album.pages.length - 1}
-              onClick={() => onPageChange(pageIndex + 1)}
-              title="Next Page"
-            >
-              <ChevronRight size={16} />
-            </button>
-            <button type="button" className="ed-add-page-pill" onClick={onAddPage}>
-              <Plus size={14} /> Add Page
-            </button>
-          </div>
-
-          <div className="ed-canvas-tools">
-            <button type="button" className="ed-icon-tool" onClick={onDuplicatePage} title="Duplicate page">
-              <Copy size={16} />
-            </button>
-            <button type="button" className="ed-icon-tool" onClick={onDeletePage} title="Delete page">
-              <Trash2 size={16} />
-            </button>
-            <div className="ed-zoom-group">
-              <button type="button" onClick={() => setCanvasZoom((z) => clamp(z - 10, 50, 150))}>-</button>
-              <span>{canvasZoom}%</span>
-              <button type="button" onClick={() => setCanvasZoom((z) => clamp(z + 10, 50, 150))}>+</button>
-            </div>
-            <button type="button" className="ed-icon-tool" onClick={() => setCanvasZoom(100)} title="Reset view">
-              <Maximize2 size={16} />
-            </button>
-          </div>
+      <section className="ed2-center">
+        <div className="ed2-canvas-toolbar">
+          <div className="ed2-page-nav"><button disabled={pageIndex === 0} onClick={() => onPageChange(pageIndex - 1)}><ChevronLeft size={16} /></button><span>Page <b>{pageIndex + 1}</b> / {album.pages.length}</span><button disabled={pageIndex >= album.pages.length - 1} onClick={() => onPageChange(pageIndex + 1)}><ChevronRight size={16} /></button><button className="add" onClick={onAddPage}><Plus size={14} /> Add page</button></div>
+          <div className="ed2-canvas-actions"><button onClick={() => onMovePage(-1)} disabled={pageIndex === 0} title="Move page left"><ChevronLeft size={14} /> Move</button><button onClick={() => onMovePage(1)} disabled={pageIndex === album.pages.length - 1} title="Move page right">Move <ChevronRight size={14} /></button><button onClick={onDuplicatePage} title="Duplicate page"><Copy size={15} /></button><button className="danger" onClick={onDeletePage} title="Delete page"><Trash2 size={15} /></button><div className="ed2-zoom"><button onClick={() => setCanvasZoom((z) => clamp(z - 10, 50, 150))}>−</button><span>{canvasZoom}%</span><button onClick={() => setCanvasZoom((z) => clamp(z + 10, 50, 150))}>+</button><button onClick={() => setCanvasZoom(100)} title="Fit"><Maximize2 size={14} /></button></div></div>
         </div>
 
-        {/* Canvas Display Viewport */}
-        <div className="ed-canvas-viewport">
-          <div
-            className="ed-canvas-zoom-container"
-            style={{ transform: `scale(${canvasZoom / 100})`, transformOrigin: 'center center' }}
-          >
+        {/* Canva-Style Top Contextual Action Bar */}
+        <div className="cnv-top-context-bar" role="toolbar" aria-label="Selection tools">
+          {selectedCanvasPhoto ? (() => {
+            const adj = photoAdjust(selectedCanvasPhoto);
+            const sIdx = selectedCanvasSlot >= 0 ? selectedCanvasSlot : selectedFrameIdx;
+            const meta = sIdx !== null && sIdx >= 0 ? (page.scrapbookFrames?.[sIdx] || defaultScrapbookFrame(page, sIdx)) : null;
+            const isLocked = Boolean(meta?.locked);
+            const curZ = Number(meta?.zIndex) || (sIdx !== null ? sIdx + 2 : 5);
+            return (
+              <>
+                <span className="cnv-ctx-label">PHOTO</span>
+                <button type="button" className={adj.fitMode === 'contain' ? 'active' : ''} onClick={() => onUpdatePhoto(selectedCanvasPhoto.id, { fitMode: adj.fitMode === 'contain' ? 'cover' : 'contain', panX: 0, panY: 0, zoom: 1 })} title="Toggle full uncropped photo vs fill frame">
+                  {adj.fitMode === 'contain' ? 'Fit: Full Photo' : 'Fill Frame'}
+                </button>
+                <button type="button" onClick={() => {
+                  const cur = PHOTO_FILTER_PRESETS.findIndex((f) => f.id === adj.filterPreset);
+                  const nxt = PHOTO_FILTER_PRESETS[(cur + 1) % PHOTO_FILTER_PRESETS.length];
+                  onUpdatePhoto(selectedCanvasPhoto.id, { ...nxt.values, filterPreset: nxt.id });
+                }}>Filter: {PHOTO_FILTER_PRESETS.find((f) => f.id === adj.filterPreset)?.label || 'Custom'}</button>
+                <button type="button" className={adj.flipX ? 'active' : ''} onClick={() => onUpdatePhoto(selectedCanvasPhoto.id, { flipX: !adj.flipX })} title="Flip Horizontal"><FlipHorizontal2 size={13} /> Flip</button>
+                {page.storyMode && sIdx !== null && sIdx >= 0 && (
+                  <>
+                    <span className="cnv-ctx-sep" />
+                    <button type="button" onClick={() => {
+                      const cur = FRAME_SHAPES.findIndex((s) => s.id === (meta?.shape || 'rect'));
+                      const nxt = FRAME_SHAPES[(cur + 1) % FRAME_SHAPES.length];
+                      updateFrameMeta(sIdx, { shape: nxt.id });
+                    }}>Shape: {(FRAME_SHAPE_MAP[meta?.shape] || FRAME_SHAPES[0]).label}</button>
+                    <button type="button" onClick={() => updateFrameMeta(sIdx, { x: Math.round(((100 - (Number(meta?.w) || 26)) / 2) * 10) / 10 })} title="Align Horizontal Center">Center H</button>
+                    <button type="button" onClick={() => updateFrameMeta(sIdx, { y: Math.round(((100 - (Number(meta?.h) || 28)) / 2) * 10) / 10 })} title="Align Vertical Middle">Middle V</button>
+                    <span className="cnv-ctx-sep" />
+                    <button type="button" onClick={() => updateFrameMeta(sIdx, { zIndex: Math.max(1, curZ - 1) })} title="Send Backward">↓ Back</button>
+                    <button type="button" onClick={() => updateFrameMeta(sIdx, { zIndex: curZ + 2 })} title="Bring Forward">↑ Front</button>
+                    <button type="button" className={isLocked ? 'active' : ''} onClick={() => updateFrameMeta(sIdx, { locked: !isLocked })} title={isLocked ? 'Unlock frame' : 'Lock frame'}>
+                      {isLocked ? <Lock size={13} /> : <Unlock size={13} />} {isLocked ? 'Locked' : 'Lock'}
+                    </button>
+                    <button type="button" onClick={() => duplicateCustomFrame(sIdx)} title="Duplicate Frame"><Copy size={13} /></button>
+                  </>
+                )}
+                <button type="button" className="danger" onClick={removePhotoFromPage} title="Remove Photo"><Trash2 size={13} /></button>
+              </>
+            );
+          })() : activeTextBox ? (
+            <>
+              <span className="cnv-ctx-label">TEXT</span>
+              <select className="cnv-ctx-select" value={activeTextBox.font || 'Playfair Display'} onChange={(e) => updateTextBox(activeTextBox.id, { font: e.target.value })}>
+                {FONTS.map((f) => <option key={f.value} value={f.value}>{f.value}</option>)}
+              </select>
+              <button type="button" onClick={() => updateTextBox(activeTextBox.id, { fontSize: clamp((activeTextBox.fontSize || 26) - 2, 10, 96) })}>−</button>
+              <span className="cnv-ctx-val">{activeTextBox.fontSize || 26}</span>
+              <button type="button" onClick={() => updateTextBox(activeTextBox.id, { fontSize: clamp((activeTextBox.fontSize || 26) + 2, 10, 96) })}>+</button>
+              <input type="color" className="cnv-ctx-color" value={activeTextBox.color || '#2b211a'} onChange={(e) => updateTextBox(activeTextBox.id, { color: e.target.value })} title="Text color" />
+              <span className="cnv-ctx-sep" />
+              <button type="button" onClick={() => updateTextBox(activeTextBox.id, { x: 50 })} title="Center Horizontally">Center H</button>
+              <button type="button" onClick={() => updateTextBox(activeTextBox.id, { textAlign: activeTextBox.textAlign === 'left' ? 'center' : activeTextBox.textAlign === 'center' ? 'right' : 'left' })}>Align: {activeTextBox.textAlign || 'center'}</button>
+              <button type="button" className="danger" onClick={() => deleteTextBox(activeTextBox.id)} title="Delete text"><Trash2 size={13} /></button>
+            </>
+          ) : activePanelId && (page.decorPanels || []).find((pn) => pn.id === activePanelId) ? (() => {
+            const ap = page.decorPanels.find((pn) => pn.id === activePanelId);
+            return (
+              <>
+                <span className="cnv-ctx-label">PANEL</span>
+                <input type="color" className="cnv-ctx-color" value={ap.color || '#dad8d6'} onChange={(e) => updateDecorPanel(ap.id, { color: e.target.value })} title="Panel color" />
+                <label className="cnv-ctx-range">Opacity <input type="range" min="10" max="100" value={ap.opacity ?? 95} onChange={(e) => updateDecorPanel(ap.id, { opacity: Number(e.target.value) })} /> <b>{ap.opacity ?? 95}%</b></label>
+                <span className="cnv-ctx-sep" />
+                <button type="button" onClick={() => updateDecorPanel(ap.id, { zIndex: Math.max(1, (Number(ap.zIndex) || 4) - 1) })}>↓ Back</button>
+                <button type="button" onClick={() => updateDecorPanel(ap.id, { zIndex: (Number(ap.zIndex) || 4) + 2 })}>↑ Front</button>
+                <button type="button" className={ap.locked ? 'active' : ''} onClick={() => updateDecorPanel(ap.id, { locked: !ap.locked })}>
+                  {ap.locked ? <Lock size={13} /> : <Unlock size={13} />} {ap.locked ? 'Locked' : 'Lock'}
+                </button>
+                <button type="button" className="danger" onClick={() => deleteDecorPanel(ap.id)}><Trash2 size={13} /></button>
+              </>
+            );
+          })() : selectedFrameIdx !== null && page.storyMode ? (() => {
+            const meta = page.scrapbookFrames?.[selectedFrameIdx] || defaultScrapbookFrame(page, selectedFrameIdx);
+            const curZ = Number(meta?.zIndex) || selectedFrameIdx + 2;
+            return (
+              <>
+                <span className="cnv-ctx-label">FRAME {selectedFrameIdx + 1}</span>
+                <button type="button" onClick={() => {
+                  const cur = FRAME_SHAPES.findIndex((s) => s.id === (meta?.shape || 'rect'));
+                  updateFrameMeta(selectedFrameIdx, { shape: FRAME_SHAPES[(cur + 1) % FRAME_SHAPES.length].id });
+                }}>Shape: {(FRAME_SHAPE_MAP[meta?.shape] || FRAME_SHAPES[0]).label}</button>
+                <button type="button" onClick={() => updateFrameMeta(selectedFrameIdx, { x: Math.round(((100 - (Number(meta?.w) || 26)) / 2) * 10) / 10 })}>Center H</button>
+                <button type="button" onClick={() => updateFrameMeta(selectedFrameIdx, { y: Math.round(((100 - (Number(meta?.h) || 28)) / 2) * 10) / 10 })}>Middle V</button>
+                <span className="cnv-ctx-sep" />
+                <button type="button" onClick={() => updateFrameMeta(selectedFrameIdx, { zIndex: Math.max(1, curZ - 1) })}>↓ Back</button>
+                <button type="button" onClick={() => updateFrameMeta(selectedFrameIdx, { zIndex: curZ + 2 })}>↑ Front</button>
+                <button type="button" className={meta?.locked ? 'active' : ''} onClick={() => updateFrameMeta(selectedFrameIdx, { locked: !meta?.locked })}>
+                  {meta?.locked ? <Lock size={13} /> : <Unlock size={13} />} {meta?.locked ? 'Locked' : 'Lock'}
+                </button>
+                <button type="button" onClick={() => duplicateCustomFrame(selectedFrameIdx)}><Copy size={13} /></button>
+                <button type="button" className="danger" onClick={() => deleteCustomFrame(selectedFrameIdx)}><Trash2 size={13} /></button>
+              </>
+            );
+          })() : (
+            <>
+              <span className="cnv-ctx-label">QUICK ADD</span>
+              <button type="button" onClick={() => addCustomFrame('rect')}><Plus size={12} /> Frame</button>
+              <button type="button" onClick={() => addCustomFrame('circle')}><Plus size={12} /> Circle</button>
+              <button type="button" onClick={() => addTextBox()}><Plus size={12} /> Text</button>
+              <button type="button" onClick={() => { setLeftTab('design'); setBgMode('image'); }}><ImagePlus size={12} /> BG Image</button>
+              <button type="button" onClick={() => setLeftTab('frames')}><Layers size={12} /> Templates</button>
+              <button type="button" onClick={() => setLeftTab('uploads')}><Upload size={12} /> Uploads</button>
+            </>
+          )}
+        </div>
+
+        <div className="ed2-canvas-area">
+          <div className="ed2-canvas-scale" style={{ transform: `scale(${canvasZoom / 100})` }}>
             <PageCanvas
               page={page}
+              pageNumber={pageIndex + 1}
               photosById={photosById}
               albumAspectRatio={album.aspectRatio}
               editor
+              showSafeArea={showSafeArea}
               onDragStart={dragStart}
               onDrop={drop}
               onRemove={onRemoveSlot}
               onUpdatePhoto={onUpdatePhoto}
               onReplacePhoto={onReplacePhoto}
               onUpdatePage={onUpdatePage}
-              selectedPhoto={selectedPhoto}
-              onTapSlot={(idx) => placePhoto(selectedPhoto, idx)}
+              selectedPhoto={sourcePhotoId}
+              selectedCanvasPhotoId={canvasPhotoId}
+              onSelectPhoto={(id) => { setCanvasPhotoId(id); setSourcePhotoId(''); setRightTab('photo'); }}
+              onTapSlot={(idx) => placePhoto(sourcePhotoId, idx)}
               activeTextId={activeTextId}
-              onSelectText={(id) => { setActiveTextId(id); setRightTab('text'); }}
+              onSelectText={(id) => { setActiveTextId(id); setCanvasPhotoId(''); setActivePanelId(null); setSelectedFrameIdx(null); setRightTab('text'); }}
               onUpdateTextBox={updateTextBox}
               onDeleteTextBox={deleteTextBox}
+              activePanelId={activePanelId}
+              onSelectPanel={(id) => { setActivePanelId(id); setCanvasPhotoId(''); setSelectedFrameIdx(null); }}
+              onUpdatePanel={updateDecorPanel}
+              selectedFrameIdx={selectedFrameIdx}
+              onSelectFrameIdx={(idx) => { setSelectedFrameIdx(idx); setActivePanelId(null); }}
+              onDeleteFrame={deleteCustomFrame}
+              onDuplicateFrame={duplicateCustomFrame}
+              onUpdateFrameMeta={updateFrameMeta}
             />
           </div>
         </div>
+        <div className="ed2-canvas-hint">{sourcePhotoId ? <><ImagePlus size={14} /> Photo selected — tap an empty slot or drag it onto the page.</> : canvasPhotoId ? <><Sliders size={14} /> Photoshop transform active — drag corners to resize, top knob to rotate, or use the bar below the frame.</> : <><Move size={14} /> Click any photo to open Photoshop-style transform frame, resize handles &amp; filters.</>}</div>
       </section>
 
-      {/* RIGHT INSPECTOR PANEL */}
-      <aside className="ed-right-sidebar">
-        {/* Top inspector tabs: Page, Photo, Text, Element */}
-        <div className="ed-inspector-tabs">
-          <button type="button" className={rightTab === 'page' ? 'active' : ''} onClick={() => setRightTab('page')}>Page</button>
-          <button type="button" className={rightTab === 'photo' ? 'active' : ''} onClick={() => setRightTab('photo')}>Photo</button>
-          <button type="button" className={rightTab === 'text' ? 'active' : ''} onClick={() => setRightTab('text')}>Text</button>
-          <button type="button" className={rightTab === 'element' ? 'active' : ''} onClick={() => setRightTab('element')}>Element</button>
+      <aside className="ed2-right">
+        <div className="ed2-inspector-tabs"><button className={rightTab === 'page' ? 'active' : ''} onClick={() => setRightTab('page')}>Page</button><button className={rightTab === 'photo' ? 'active' : ''} onClick={() => setRightTab('photo')}>Photo</button><button className={rightTab === 'text' ? 'active' : ''} onClick={() => setRightTab('text')}>Text</button></div>
+        <div className="ed2-inspector-body">
+          {rightTab === 'page' && <>
+            <div className="ed2-inspector-title"><b>Page settings</b><span>Page {pageIndex + 1}</span></div>
+            <label className="ed2-field">Album size<select value={album.sizeStyle || '12x36'} onChange={(e) => { const sz = ALBUM_SIZE_MAP[e.target.value]; if (sz) onUpdateAlbum((a) => ({ ...a, sizeStyle: sz.id, sizeName: sz.name, sizeDimensions: sz.resolution, aspectRatio: sz.aspectRatio })); }}>{ALBUM_SIZES.map((sz) => <option key={sz.id} value={sz.id}>{sz.name}</option>)}</select></label>
+            <div className="ed2-dimension"><span><b>{pageWidth}</b>px</span><i>×</i><span><b>{pageHeight}</b>px</span></div>
+            <div className="ed2-field">
+              <span className="ed2-label">Page background image</span>
+              <label className="cnv-upload-btn" style={{ marginBottom: 6 }}>
+                <Upload size={14} /> {page.pageBgImage ? 'Change BG Image' : 'Upload BG Image'}
+                <input hidden type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadBackgroundImage(f); e.target.value = ''; }} />
+              </label>
+              {page.pageBgImage && (
+                <div className="cnv-bg-adjust-box">
+                  <label className="ed2-range-field"><span>Blur <b>{page.pageBgBlur || 0}px</b></span><input type="range" min="0" max="20" step="1" value={page.pageBgBlur || 0} onChange={(e) => onUpdatePage({ pageBgBlur: Number(e.target.value) })} /></label>
+                  <label className="ed2-range-field"><span>Dark overlay <b>{page.pageBgDim ?? 20}%</b></span><input type="range" min="0" max="80" step="2" value={page.pageBgDim ?? 20} onChange={(e) => onUpdatePage({ pageBgDim: Number(e.target.value) })} /></label>
+                  <button type="button" className="cnv-remove-bg-btn" onClick={() => onUpdatePage({ pageBgImage: '', pageBgBlur: 0, pageBgDim: 0 })}><Trash2 size={12} /> Remove BG Image</button>
+                </div>
+              )}
+            </div>
+            <div className="ed2-field"><span className="ed2-label">Page effect</span><div className="ed2-effect-grid">{['none', 'shadow', 'frame', 'paper', 'texture'].map((eff) => <button key={eff} className={(page.pageEffect || 'none') === eff ? 'active' : ''} onClick={() => onUpdatePage({ pageEffect: eff })}><i className={`effect-${eff}`} /><span>{eff}</span></button>)}</div></div>
+            <label className="ed2-toggle-row"><span><b>Print safe area</b><small>Editor guide only</small></span><input type="checkbox" checked={showSafeArea} onChange={(e) => setShowSafeArea(e.target.checked)} /></label>
+            <label className="ed2-toggle-row"><span><b>Page number</b><small>Show in preview and PDF</small></span><input type="checkbox" checked={page.showPageNumber !== false} onChange={(e) => onUpdatePage({ showPageNumber: e.target.checked })} /></label>
+            {page.showPageNumber !== false && <label className="ed2-field">Page number position<select value={page.pageNumberPos || 'bottom-right'} onChange={(e) => onUpdatePage({ pageNumberPos: e.target.value })}><option value="bottom-left">Bottom left</option><option value="bottom-center">Bottom center</option><option value="bottom-right">Bottom right</option></select></label>}
+            <button className="ed2-outline-wide" onClick={() => onUpdateAlbum((a) => ({ ...a, pages: a.pages.map((p) => ({ ...p, pageBgColor: page.pageBgColor, pageBgImage: page.pageBgImage, pageTexture: page.pageTexture, pageEffect: page.pageEffect, showPageNumber: page.showPageNumber, pageNumberPos: page.pageNumberPos })) }))}>Apply page style to all pages</button>
+          </>}
+
+          {rightTab === 'photo' && (selectedCanvasPhoto ? (() => {
+            const adj = photoAdjust(selectedCanvasPhoto);
+            const updateAdj = (patch) => onUpdatePhoto(selectedCanvasPhoto.id, patch);
+            const slotMeta = selectedCanvasSlot >= 0 ? (page.scrapbookFrames?.[selectedCanvasSlot] || null) : null;
+            const currentZ = Number(slotMeta?.zIndex) || (selectedCanvasSlot >= 0 ? selectedCanvasSlot + 2 : 5);
+            return <>
+              <div className="ed2-inspector-title"><b>Photo Studio</b><span>Slot {selectedCanvasSlot + 1}</span></div>
+              <div className="ed2-selected-photo"><img src={selectedCanvasPhoto.src} alt="" style={{ filter: buildPhotoFilter(adj), transform: `scaleX(${adj.flipX ? -1 : 1}) scaleY(${adj.flipY ? -1 : 1})` }} /><div><b>{selectedCanvasPhoto.name || 'Photo'}</b><span>{selectedCanvasPhoto.width || '?'} × {selectedCanvasPhoto.height || '?'} px</span></div></div>
+
+              {/* Layer / Z-Index Control (Canva/Freeform Mode) */}
+              {page.storyMode && selectedCanvasSlot >= 0 && (
+                <div className="psx-ins-group">
+                  <div className="psx-ins-head">LAYER ORDER (Z-INDEX)</div>
+                  <label className="ed2-range-field"><span>Layer <b>z:{currentZ}</b></span><input type="range" min="1" max="24" step="1" value={clamp(currentZ, 1, 24)} onChange={(e) => updateFrameMeta(selectedCanvasSlot, { zIndex: Number(e.target.value) })} /></label>
+                  <div className="psx-quick-row">
+                    <button type="button" onClick={() => updateFrameMeta(selectedCanvasSlot, { zIndex: 1 })} title="Send to very back">Back</button>
+                    <button type="button" onClick={() => updateFrameMeta(selectedCanvasSlot, { zIndex: Math.max(1, currentZ - 1) })} title="Move 1 layer back">↓</button>
+                    <button type="button" onClick={() => updateFrameMeta(selectedCanvasSlot, { zIndex: currentZ + 1 })} title="Move 1 layer forward">↑</button>
+                    <button type="button" onClick={() => updateFrameMeta(selectedCanvasSlot, { zIndex: 20 })} title="Bring to very front">Front</button>
+                  </div>
+                </div>
+              )}
+
+              {/* Transform */}
+              <div className="psx-ins-group">
+                <div className="psx-ins-head">TRANSFORM</div>
+                <div className="ed2-segmented" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                  <button type="button" className={adj.fitMode === 'cover' ? 'active' : ''} onClick={() => updateAdj({ fitMode: 'cover', panX: 0, panY: 0 })}>Fill Frame</button>
+                  <button type="button" className={adj.fitMode === 'contain' ? 'active' : ''} onClick={() => updateAdj({ fitMode: 'contain', panX: 0, panY: 0, zoom: 1 })}>Fit Full Photo</button>
+                </div>
+                <label className="ed2-range-field"><span>Zoom / Scale <b>{Math.round(adj.zoom * 100)}%</b></span><input type="range" min="0.3" max="3.5" step="0.02" value={adj.zoom} onChange={(e) => updateAdj({ zoom: Number(e.target.value) })} /></label>
+                <label className="ed2-range-field"><span>Rotation <b>{Math.round(adj.rotation)}°</b></span><input type="range" min="0" max="359" step="1" value={Math.round(adj.rotation)} onChange={(e) => updateAdj({ rotation: Number(e.target.value) })} /></label>
+                <div className="psx-quick-row">
+                  <button type="button" onClick={() => updateAdj({ rotation: (adj.rotation + 270) % 360 })} title="Rotate -90°"><RotateCcw size={13} /> -90°</button>
+                  <button type="button" onClick={() => updateAdj({ rotation: (adj.rotation + 90) % 360 })} title="Rotate +90°"><RotateCw size={13} /> +90°</button>
+                  <button type="button" className={adj.flipX ? 'active' : ''} onClick={() => updateAdj({ flipX: !adj.flipX })} title="Flip Horizontal"><FlipHorizontal2 size={13} /> H</button>
+                  <button type="button" className={adj.flipY ? 'active' : ''} onClick={() => updateAdj({ flipY: !adj.flipY })} title="Flip Vertical"><FlipVertical2 size={13} /> V</button>
+                </div>
+                <label className="ed2-range-field"><span>Pan X <b>{Math.round(adj.panX)}</b></span><input type="range" min="-100" max="100" step="1" value={adj.panX} onChange={(e) => { const v = Number(e.target.value); updateAdj({ panX: v, focusX: clamp(50 + v, 0, 100) }); }} /></label>
+                <label className="ed2-range-field"><span>Pan Y <b>{Math.round(adj.panY)}</b></span><input type="range" min="-100" max="100" step="1" value={adj.panY} onChange={(e) => { const v = Number(e.target.value); updateAdj({ panY: v, focusY: clamp(50 + v, 0, 100) }); }} /></label>
+              </div>
+
+              {/* Frame & Border */}
+              <div className="psx-ins-group">
+                <div className="psx-ins-head">FRAME &amp; BORDER</div>
+                <div className="psx-preset-chips">
+                  {PHOTO_FRAME_PRESETS.map((fp) => (
+                    <button key={fp.id} type="button" className={adj.framePreset === fp.id ? 'active' : ''} onClick={() => updateAdj(fp.values)}>{fp.label}</button>
+                  ))}
+                </div>
+                <label className="ed2-range-field"><span>Border width <b>{adj.borderWidth}px</b></span><input type="range" min="0" max="24" step="1" value={adj.borderWidth} onChange={(e) => updateAdj({ borderWidth: Number(e.target.value) })} /></label>
+                <div className="psx-color-row">
+                  <span>Border color</span>
+                  <div className="psx-swatches">
+                    {['#ffffff', '#faf3e8', '#1e1916', '#c9a252'].map((sw) => (
+                      <button key={sw} type="button" className={`psx-swatch ${adj.borderColor === sw ? 'active' : ''}`} style={{ background: sw }} onClick={() => updateAdj({ borderColor: sw })} title={sw} />
+                    ))}
+                    <input type="color" value={adj.borderColor} onChange={(e) => updateAdj({ borderColor: e.target.value })} aria-label="Custom border color" />
+                  </div>
+                </div>
+                <label className="ed2-range-field"><span>Corner radius <b>{adj.radius}px</b></span><input type="range" min="0" max="120" step="1" value={adj.radius} onChange={(e) => updateAdj({ radius: Number(e.target.value) })} /></label>
+                <label className="ed2-range-field"><span>Opacity <b>{adj.opacity}%</b></span><input type="range" min="10" max="100" step="1" value={adj.opacity} onChange={(e) => updateAdj({ opacity: Number(e.target.value) })} /></label>
+                <label className="ed2-toggle-row"><span><b>Drop shadow</b><small>Soft studio depth</small></span><input type="checkbox" checked={adj.shadow} onChange={(e) => updateAdj({ shadow: e.target.checked })} /></label>
+              </div>
+
+              {/* Color Filters & Tone */}
+              <div className="psx-ins-group">
+                <div className="psx-ins-head">FILTERS &amp; TONE <Sun size={12} /></div>
+                <div className="psx-preset-chips">
+                  {PHOTO_FILTER_PRESETS.map((fp) => (
+                    <button key={fp.id} type="button" className={adj.filterPreset === fp.id ? 'active' : ''} onClick={() => updateAdj({ ...fp.values, filterPreset: fp.id })}>{fp.label}</button>
+                  ))}
+                </div>
+                <label className="ed2-range-field"><span>Brightness <b>{adj.brightness}%</b></span><input type="range" min="50" max="150" step="1" value={adj.brightness} onChange={(e) => updateAdj({ brightness: Number(e.target.value), filterPreset: 'custom' })} /></label>
+                <label className="ed2-range-field"><span>Contrast <b>{adj.contrast}%</b></span><input type="range" min="50" max="150" step="1" value={adj.contrast} onChange={(e) => updateAdj({ contrast: Number(e.target.value), filterPreset: 'custom' })} /></label>
+                <label className="ed2-range-field"><span>Saturation <b>{adj.saturation}%</b></span><input type="range" min="0" max="200" step="1" value={adj.saturation} onChange={(e) => updateAdj({ saturation: Number(e.target.value), filterPreset: 'custom' })} /></label>
+                <label className="ed2-range-field"><span>Warmth / Sepia <b>{adj.sepia}%</b></span><input type="range" min="0" max="100" step="1" value={adj.sepia} onChange={(e) => updateAdj({ sepia: Number(e.target.value), filterPreset: 'custom' })} /></label>
+              </div>
+
+              <div className="ed2-photo-actions">
+                <button onClick={resetSelectedPhoto}><Maximize2 size={14} /> Reset Crop</button>
+                <button onClick={() => updateAdj({ ...PHOTO_FILTER_PRESETS[0].values, ...PHOTO_FRAME_PRESETS[0].values, opacity: 100, flipX: false, flipY: false, filterPreset: 'original' })}><RotateCcw size={14} /> Reset Style</button>
+              </div>
+              <label className="ed2-file-replace"><ImagePlus size={14} /> Replace photo<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onReplacePhoto(selectedCanvasPhoto.id, f); e.target.value = ''; }} /></label>
+              <button className="ed2-outline-wide" onClick={() => onSetCover(selectedCanvasPhoto.id)}><Heart size={14} /> Set as album cover</button>
+              <button className="ed2-danger-wide" onClick={removePhotoFromPage}><Trash2 size={14} /> Remove from this page</button>
+            </>;
+          })() : <div className="ed2-inspector-empty"><ImageIcon size={28} /><b>Select a photo on the page</b><span>Click any placed photo to open its Photoshop-style transform frame, border, shadow and filters.</span></div>)}
+
+          {rightTab === 'text' && (activeTextBox ? <>
+            <div className="ed2-inspector-title"><b>Text settings</b><span>Selected text</span></div>
+            <label className="ed2-field">Text<textarea rows="4" value={activeTextBox.text || ''} onChange={(e) => updateTextBox(activeTextBox.id, { text: e.target.value })} /></label>
+            <label className="ed2-field">Font<select value={activeTextBox.font || 'Playfair Display'} onChange={(e) => updateTextBox(activeTextBox.id, { font: e.target.value })}>{FONTS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}</select></label>
+            <label className="ed2-range-field"><span>Font size <b>{activeTextBox.fontSize || 26}px</b></span><input type="range" min="14" max="72" value={activeTextBox.fontSize || 26} onChange={(e) => updateTextBox(activeTextBox.id, { fontSize: Number(e.target.value) })} /></label>
+            <label className="ed2-range-field"><span>Box width <b>{activeTextBox.width || 60}%</b></span><input type="range" min="20" max="96" value={activeTextBox.width || 60} onChange={(e) => updateTextBox(activeTextBox.id, { width: Number(e.target.value) })} /></label>
+            <div className="ed2-field"><span className="ed2-label">Alignment</span><div className="ed2-segmented">{['left', 'center', 'right'].map((a) => <button key={a} className={(activeTextBox.textAlign || 'center') === a ? 'active' : ''} onClick={() => updateTextBox(activeTextBox.id, { textAlign: a })}>{a}</button>)}</div></div>
+            <label className="ed2-color-line"><span>Text color</span><input type="color" value={activeTextBox.color || '#2b211a'} onChange={(e) => updateTextBox(activeTextBox.id, { color: e.target.value })} /></label>
+            <div className="ed2-field"><span className="ed2-label">Text style</span><div className="ed2-style-grid">{[['clean','Clean'],['frosted','Frosted'],['gold','Gold'],['banner','Ribbon']].map(([v,l]) => <button key={v} className={(activeTextBox.style || 'clean') === v ? 'active' : ''} onClick={() => updateTextBox(activeTextBox.id, { style: v })}>{l}</button>)}</div></div>
+            <button className="ed2-danger-wide" onClick={() => deleteTextBox(activeTextBox.id)}><Trash2 size={14} /> Delete text box</button>
+          </> : <div className="ed2-inspector-empty"><Type size={28} /><b>No text selected</b><span>Click text on the page or add a new text box.</span><button className="ed2-wide-primary" onClick={() => addTextBox()}><Plus size={14} /> Add text</button></div>)}
         </div>
-
-        {/* PAGE TAB CONTENT (Exact match to reference mockup) */}
-        {rightTab === 'page' && (
-          <div className="ed-inspector-content">
-            {/* Page Size */}
-            <div className="ed-inspector-field">
-              <label>Page Size</label>
-              <select
-                value={album.sizeStyle || '12x36'}
-                onChange={(e) => {
-                  const sz = ALBUM_SIZES.find((s) => s.id === e.target.value);
-                  if (sz && onUpdateAlbum) {
-                    onUpdateAlbum((a) => ({
-                      ...a,
-                      sizeStyle: sz.id,
-                      sizeName: sz.name,
-                      sizeDimensions: sz.dimensions,
-                      aspectRatio: sz.aspectRatio
-                    }));
-                  }
-                }}
-              >
-                {ALBUM_SIZES.map((sz) => (
-                  <option key={sz.id} value={sz.id}>
-                    {sz.name} ({sz.aspectRatio.replace('/', ':')})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="ed-dimension-row">
-              <div>
-                <label>Width</label>
-                <div className="ed-unit-input">
-                  <input type="text" readOnly value="1800" />
-                  <span>px</span>
-                </div>
-              </div>
-              <div>
-                <label>Height</label>
-                <div className="ed-unit-input">
-                  <input type="text" readOnly value="1200" />
-                  <span>px</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Background */}
-            <div className="ed-inspector-field" style={{ marginTop: '16px' }}>
-              <label>Background</label>
-              <div className="ed-bg-mode-tabs">
-                <button
-                  type="button"
-                  className={bgColorType === 'color' ? 'active' : ''}
-                  onClick={() => setBgColorType('color')}
-                >
-                  <Palette size={14} /> Color
-                </button>
-                <button
-                  type="button"
-                  className={bgColorType === 'image' ? 'active' : ''}
-                  onClick={() => setBgColorType('image')}
-                >
-                  <ImageIcon size={14} /> Image
-                </button>
-                <button
-                  type="button"
-                  className={bgColorType === 'texture' ? 'active' : ''}
-                  onClick={() => setBgColorType('texture')}
-                >
-                  <Layers size={14} /> Texture
-                </button>
-              </div>
-
-              {/* Color Swatches Grid */}
-              <div className="ed-swatch-row">
-                {['#ffffff', '#24201e', '#e67340', '#4a6fa5', '#7ea4b3', '#a3c2c8', '#fceee2', '#faeed2'].map((col) => (
-                  <button
-                    key={col}
-                    type="button"
-                    className={`ed-swatch ${(page.pageBgColor || '#fffdf9') === col ? 'selected' : ''}`}
-                    style={{ backgroundColor: col }}
-                    onClick={() => onUpdatePage({ pageBgColor: col })}
-                  />
-                ))}
-                <label className="ed-custom-color-ring" title="Custom color">
-                  <input
-                    type="color"
-                    value={page.pageBgColor || '#fffdf9'}
-                    onChange={(e) => onUpdatePage({ pageBgColor: e.target.value })}
-                  />
-                  <span>🌈</span>
-                </label>
-              </div>
-            </div>
-
-            {/* Page Effects */}
-            <div className="ed-inspector-field" style={{ marginTop: '18px' }}>
-              <label>Page Effects</label>
-              <div className="ed-effects-grid">
-                {[
-                  { id: 'none', label: 'None', bg: '#d6d6d6' },
-                  { id: 'shadow', label: 'Shadow', bg: '#f1efe9', shadow: 'inset 0 0 10px rgba(0,0,0,.15)' },
-                  { id: 'frame', label: 'Frame', bg: '#faf7f2', border: '2px solid #ceb8a3' },
-                  { id: 'paper', label: 'Paper', bg: '#fbf4ea', texture: true },
-                  { id: 'texture', label: 'Texture', bg: '#faedd7', texture: true }
-                ].map((eff) => {
-                  const isSel = (page.pageEffect || 'none') === eff.id;
-                  return (
-                    <button
-                      type="button"
-                      key={eff.id}
-                      className={`ed-effect-card ${isSel ? 'selected' : ''}`}
-                      onClick={() => onUpdatePage({ pageEffect: eff.id })}
-                    >
-                      <div className="ed-eff-box" style={{ backgroundColor: eff.bg, boxShadow: eff.shadow, border: eff.border }} />
-                      <span>{eff.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Page Number */}
-            <div className="ed-inspector-field" style={{ marginTop: '18px' }}>
-              <div className="ed-toggle-row">
-                <label>Page Number</label>
-                <label className="ed-switch">
-                  <input
-                    type="checkbox"
-                    checked={showPageNumber}
-                    onChange={(e) => {
-                      const val = e.target.checked;
-                      setShowPageNumber(val);
-                      onUpdatePage({ showPageNumber: val });
-                    }}
-                  />
-                  <span className="ed-switch-slider" />
-                </label>
-              </div>
-              <div className="ed-pos-row">
-                <span className="ed-pos-label">Show on page</span>
-                <select
-                  value={pageNumberPos}
-                  onChange={(e) => {
-                    const pos = e.target.value;
-                    setPageNumberPos(pos);
-                    onUpdatePage({ pageNumberPos: pos });
-                  }}
-                >
-                  <option value="bottom-right">Bottom Right</option>
-                  <option value="bottom-left">Bottom Left</option>
-                  <option value="bottom-center">Bottom Center</option>
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="ed-apply-all-btn"
-              onClick={() => {
-                if (onUpdateAlbum) {
-                  onUpdateAlbum((a) => ({
-                    ...a,
-                    pages: a.pages.map((p) => ({
-                      ...p,
-                      pageBgColor: page.pageBgColor,
-                      pageEffect: page.pageEffect,
-                      showPageNumber,
-                      pageNumberPos
-                    }))
-                  }));
-                }
-              }}
-            >
-              Apply to All Pages
-            </button>
-          </div>
-        )}
-
-        {/* PHOTO TAB CONTENT */}
-        {rightTab === 'photo' && (
-          <div className="ed-inspector-content">
-            <div className="ed-inspector-field">
-              <label>Photo Adjustment</label>
-              <p className="ed-sub-hint">Click on any photo on the canvas to drag, pan, zoom or replace.</p>
-            </div>
-          </div>
-        )}
-
-        {/* TEXT TAB CONTENT */}
-        {rightTab === 'text' && (
-          <div className="ed-inspector-content">
-            {activeTextBox ? (
-              <>
-                <div className="ed-inspector-field">
-                  <label>Message / Quote</label>
-                  <textarea
-                    rows={3}
-                    value={activeTextBox.text || ''}
-                    onChange={(e) => updateTextBox(activeTextBox.id, { text: e.target.value })}
-                  />
-                </div>
-
-                {/* Box Width & Sizing */}
-                <div className="ed-inspector-field">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label>Box Width ({activeTextBox.width ? `${activeTextBox.width}%` : 'Auto'})</label>
-                    <button
-                      type="button"
-                      style={{ fontSize: '16px', background: 'none', border: 'none', color: '#c65b2d', cursor: 'pointer', fontWeight: 600, padding: 0 }}
-                      onClick={() => updateTextBox(activeTextBox.id, { width: activeTextBox.width ? undefined : 60 })}
-                    >
-                      {activeTextBox.width ? 'Reset Auto' : 'Set Width'}
-                    </button>
-                  </div>
-                  <input
-                    type="range"
-                    min="18"
-                    max="96"
-                    value={activeTextBox.width || 60}
-                    onChange={(e) => updateTextBox(activeTextBox.id, { width: Number(e.target.value) })}
-                  />
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginTop: '6px' }}>
-                    {[
-                      { label: 'Narrow', val: 35 },
-                      { label: 'Medium', val: 60 },
-                      { label: 'Wide', val: 80 },
-                      { label: 'Full', val: 95 }
-                    ].map((s) => (
-                      <button
-                        key={s.label}
-                        type="button"
-                        className={(activeTextBox.width || 60) === s.val ? 'active' : ''}
-                        onClick={() => updateTextBox(activeTextBox.id, { width: s.val })}
-                        style={{
-                          padding: '6px 2px',
-                          fontSize: '16px',
-                          borderRadius: '6px',
-                          border: '1px solid var(--line)',
-                          background: (activeTextBox.width || 60) === s.val ? '#fff5ef' : '#fff',
-                          borderColor: (activeTextBox.width || 60) === s.val ? '#ec6b35' : 'var(--line)',
-                          color: (activeTextBox.width || 60) === s.val ? '#cf5d31' : '#555',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          textAlign: 'center'
-                        }}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Box Padding & Spacing */}
-                <div className="ed-inspector-field">
-                  <label>Box Spacing / Padding ({activeTextBox.padding != null ? `${activeTextBox.padding}px` : '12px'})</label>
-                  <input
-                    type="range"
-                    min="4"
-                    max="36"
-                    value={activeTextBox.padding != null ? activeTextBox.padding : 12}
-                    onChange={(e) => updateTextBox(activeTextBox.id, { padding: Number(e.target.value) })}
-                  />
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', marginTop: '6px' }}>
-                    {[
-                      { label: 'Tight', val: 6 },
-                      { label: 'Normal', val: 14 },
-                      { label: 'Spacious', val: 24 }
-                    ].map((p) => (
-                      <button
-                        key={p.label}
-                        type="button"
-                        className={(activeTextBox.padding != null ? activeTextBox.padding : 12) === p.val ? 'active' : ''}
-                        onClick={() => updateTextBox(activeTextBox.id, { padding: p.val })}
-                        style={{
-                          padding: '6px 4px',
-                          fontSize: '16px',
-                          borderRadius: '6px',
-                          border: '1px solid var(--line)',
-                          background: (activeTextBox.padding != null ? activeTextBox.padding : 12) === p.val ? '#fff5ef' : '#fff',
-                          borderColor: (activeTextBox.padding != null ? activeTextBox.padding : 12) === p.val ? '#ec6b35' : 'var(--line)',
-                          color: (activeTextBox.padding != null ? activeTextBox.padding : 12) === p.val ? '#cf5d31' : '#555',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          textAlign: 'center'
-                        }}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="ed-inspector-field">
-                  <label>Font Family</label>
-                  <select
-                    value={activeTextBox.font || 'Playfair Display'}
-                    onChange={(e) => updateTextBox(activeTextBox.id, { font: e.target.value })}
-                  >
-                    {FONTS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
-                  </select>
-                </div>
-                <div className="ed-inspector-field">
-                  <label>Font Size ({activeTextBox.fontSize || 26}px)</label>
-                  <input
-                    type="range"
-                    min="16"
-                    max="60"
-                    value={activeTextBox.fontSize || 26}
-                    onChange={(e) => updateTextBox(activeTextBox.id, { fontSize: Number(e.target.value) })}
-                  />
-                </div>
-                <div className="ed-inspector-field">
-                  <label>Alignment</label>
-                  <div className="segmented">
-                    {['left', 'center', 'right'].map((x) => (
-                      <button
-                        key={x}
-                        type="button"
-                        className={(activeTextBox.textAlign || 'center') === x ? 'active' : ''}
-                        onClick={() => updateTextBox(activeTextBox.id, { textAlign: x })}
-                      >
-                        {x}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="ed-inspector-field">
-                  <label>Box Style & Theme</label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
-                    {[
-                      { label: 'Clean', val: 'clean' },
-                      { label: 'Frosted Glass', val: 'frosted' },
-                      { label: 'Gold Card', val: 'gold' },
-                      { label: 'Dark Ribbon', val: 'banner' }
-                    ].map((st) => (
-                      <button
-                        key={st.val}
-                        type="button"
-                        className={(activeTextBox.style || 'clean') === st.val ? 'active' : ''}
-                        onClick={() => updateTextBox(activeTextBox.id, { style: st.val })}
-                        style={{
-                          padding: '8px 4px',
-                          fontSize: '16px',
-                          borderRadius: '8px',
-                          border: '1px solid var(--line)',
-                          background: (activeTextBox.style || 'clean') === st.val ? '#fff5ef' : '#fff',
-                          borderColor: (activeTextBox.style || 'clean') === st.val ? '#ec6b35' : 'var(--line)',
-                          color: (activeTextBox.style || 'clean') === st.val ? '#cf5d31' : '#444',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          textAlign: 'center'
-                        }}
-                      >
-                        {st.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="ed-apply-all-btn danger-outline"
-                  onClick={() => deleteTextBox(activeTextBox.id)}
-                >
-                  Delete Text Box
-                </button>
-              </>
-            ) : (
-              <div className="ed-inspector-empty">
-                <p>No text box selected. Click a text box on canvas or add one from the left sidebar.</p>
-                <button type="button" className="ed-add-text-btn" onClick={() => addTextBox()}>
-                  <Plus size={16} /> Add Text Box
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ELEMENT TAB CONTENT */}
-        {rightTab === 'element' && (
-          <div className="ed-inspector-content">
-            <div className="ed-inspector-field">
-              <label>Frame Style</label>
-              <select
-                value={page.frameStyle || 'polaroid'}
-                onChange={(e) => onUpdatePage({ storyMode: true, frameStyle: e.target.value })}
-              >
-                {FRAME_STYLES.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-              </select>
-            </div>
-            <div className="ed-inspector-field">
-              <label>Stickers Active ({page.stickers?.length || 0})</label>
-              <div className="ed-active-stickers">
-                {(page.stickers || []).map((s, i) => (
-                  <span key={i} className="ed-sticker-pill">{s}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </aside>
     </div>
 
-    {/* 3. BOTTOM PHOTO LIBRARY DRAWER */}
-    <section className="ed-bottom-drawer">
-      {/* Top Drawer Controls */}
-      <div className="ed-drawer-topbar">
-        {/* Segmented Pill Tabs */}
-        <div className="ed-drawer-tabs">
-          <button
-            type="button"
-            className={`ed-drawer-tab ${bottomTab === 'library' ? 'active' : ''}`}
-            onClick={() => setBottomTab('library')}
-          >
-            <ImagePlus size={14} />
-            <span>Photo Library</span>
-            <span className="ed-tab-badge">{album.photos.length}</span>
-          </button>
-          <button
-            type="button"
-            className={`ed-drawer-tab ${bottomTab === 'uploads' ? 'active' : ''}`}
-            onClick={() => setBottomTab('uploads')}
-          >
-            <Upload size={14} />
-            <span>My Uploads</span>
-          </button>
-          <button
-            type="button"
-            className={`ed-drawer-tab ${bottomTab === 'favorites' ? 'active' : ''}`}
-            onClick={() => setBottomTab('favorites')}
-          >
-            <Heart size={14} />
-            <span>Favorites</span>
-            {album.photos.filter((p) => p.favorite).length > 0 && (
-              <span className="ed-tab-badge">{album.photos.filter((p) => p.favorite).length}</span>
-            )}
-          </button>
-        </div>
-
-        {/* Middle Search */}
-        <div className="ed-drawer-middle">
-          <div className="ed-search-box">
-            <Search size={14} className="ed-search-icon" />
-            <input
-              type="text"
-              value={photoSearch}
-              onChange={(e) => setPhotoSearch(e.target.value)}
-              placeholder="Search photos..."
-            />
-            {photoSearch && (
-              <button type="button" className="ed-search-clear" onClick={() => setPhotoSearch('')}>
-                <X size={12} />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Right Sort & Batch Controls */}
-        <div className="ed-drawer-right">
-          <div className="ed-sort-group">
-            <span className="ed-sort-label">Sort:</span>
-            <select value={bottomSort} onChange={(e) => setBottomSort(e.target.value)} className="ed-sort-select">
-              <option value="newest">Newest</option>
-              <option value="name">Name</option>
-            </select>
-          </div>
-
-          {selectedPhotosList.length > 0 ? (
-            <div className="ed-selection-actions">
-              <span className="ed-selection-pill">
-                {selectedPhotosList.length} selected
-              </span>
-              <button
-                type="button"
-                className="ed-add-selected-btn"
-                onClick={addSelectedToPage}
-                title="Add selected photos to empty slots on page"
-              >
-                <Plus size={14} /> Add to Page
-              </button>
-              <button
-                type="button"
-                className="ed-delete-selected-btn"
-                onClick={deleteSelectedPhotos}
-                title="Delete selected photos from album"
-              >
-                <Trash2 size={13} /> Delete ({selectedPhotosList.length})
-              </button>
-              <button
-                type="button"
-                className="ed-clear-selected-btn"
-                onClick={() => setSelectedPhotosList([])}
-                title="Clear selection"
-              >
-                <X size={13} />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="ed-select-all-btn"
-              onClick={toggleSelectAll}
-              disabled={filtered.length === 0}
-            >
-              Select All
-            </button>
-          )}
-        </div>
+    <section className={`ed2-photo-drawer ${drawerOpen ? 'open' : 'closed'}`}>
+      <div className="ed2-drawer-head">
+        <div className="ed2-photo-tabs"><button className={photoView === 'all' ? 'active' : ''} onClick={() => setPhotoView('all')}>All Photos <span>{album.photos.length}</span></button><button className={photoView === 'unused' ? 'active' : ''} onClick={() => setPhotoView('unused')}>Unused <span>{album.photos.filter((p) => !usedIds.has(p.id)).length}</span></button><button className={photoView === 'favorites' ? 'active' : ''} onClick={() => setPhotoView('favorites')}>Favorites <span>{album.photos.filter((p) => p.favorite).length}</span></button></div>
+        <div className="ed2-drawer-tools"><label className="ed2-search"><Search size={14} /><input value={photoSearch} onChange={(e) => setPhotoSearch(e.target.value)} placeholder="Search photos" />{photoSearch && <button onClick={() => setPhotoSearch('')}><X size={12} /></button>}</label><select value={photoSort} onChange={(e) => setPhotoSort(e.target.value)}><option value="newest">Newest</option><option value="name">Name</option></select><button className="ed2-collapse" onClick={() => setDrawerOpen((v) => !v)}>{drawerOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}</button></div>
       </div>
-
-      {/* Photo Cards Tray */}
-      <div className="ed-photo-carousel-strip">
-        {/* Upload Card Tile */}
-        <div className="ed-upload-tile" onClick={() => inputPhotosRef.current?.click()}>
-          <div className="ed-upload-icon-wrap">
-            <Upload size={18} />
-          </div>
-          <b>Upload Photos</b>
-          <span>Drop or click</span>
-          <input
-            ref={inputPhotosRef}
-            hidden
-            multiple
-            type="file"
-            accept="image/*"
-            onChange={(e) => onUploadPhotos(e.target.files)}
-          />
-        </div>
-
-        {/* Upload progress indicator if active */}
-        {uploading && (
-          <div className="ed-uploading-card">
-            <div className="ed-spinner" />
-            <span>{uploadProgress.done}/{uploadProgress.total}</span>
-          </div>
-        )}
-
-        {/* Photo Thumbnail Cards */}
-        {filtered.map((p) => {
-          const isChecked = selectedPhotosList.includes(p.id);
-          const isUsed = usedIds.has(p.id);
-          return (
-            <div
-              key={p.id}
-              className={`ed-photo-card ${isChecked ? 'is-checked' : ''} ${selectedPhoto === p.id ? 'is-active-tap' : ''}`}
-              draggable
-              onDragStart={(e) => dragStart(e, p.id)}
-              onClick={() => setSelectedPhoto(selectedPhoto === p.id ? '' : p.id)}
-            >
-              {/* Image */}
-              <img src={p.src} alt={p.name} loading="lazy" />
-
-              {/* Scrim Overlay on hover / active */}
-              <div className="ed-card-scrim" />
-
-              {/* Top Action Bar (Checkbox on left, Favorite & Delete on right) */}
-              <div className="ed-card-topbar">
-                <div
-                  className={`ed-photo-checkbox ${isChecked ? 'checked' : ''}`}
-                  title={isChecked ? 'Deselect photo' : 'Select photo'}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    togglePhotoSelection(p.id);
-                  }}
-                >
-                  {isChecked && <Check size={11} strokeWidth={3} />}
-                </div>
-
-                <div className="ed-card-actions">
-                  <button
-                    type="button"
-                    className={`ed-photo-fav-btn ${p.favorite ? 'is-fav' : ''}`}
-                    title={p.favorite ? 'Remove from favorites' : 'Add to favorites'}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onUpdatePhoto(p.id, { favorite: !p.favorite });
-                    }}
-                  >
-                    <Heart size={12} fill={p.favorite ? '#ef4444' : 'transparent'} color={p.favorite ? '#ef4444' : '#ffffff'} />
-                  </button>
-                  <button
-                    type="button"
-                    className="ed-photo-delete-btn"
-                    title="Delete photo from album"
-                    onClick={(e) => deleteSinglePhoto(e, p.id, p.name)}
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Bottom Meta Bar (Used status on left, filename on right) */}
-              <div className="ed-card-bottombar">
-                {isUsed && (
-                  <span className="ed-used-badge">
-                    <Check size={9} strokeWidth={3} /> Used
-                  </span>
-                )}
-                <span className="ed-photo-filename" title={p.name || 'Photo.jpg'}>
-                  {p.name || 'Photo.jpg'}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-
-        {filtered.length === 0 && (
-          <div className="ed-empty-photos-msg">
-            {bottomTab === 'favorites' ? (
-              <>
-                <Heart size={18} color="#94a3b8" />
-                <span>No favorite photos yet. Click the heart icon on any photo to favorite it.</span>
-              </>
-            ) : (
-              <>
-                <ImagePlus size={18} color="#94a3b8" />
-                <span>No photos found. Upload photos above or try a different search.</span>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Drawer Bottom Status Bar */}
-      <div className="ed-drawer-footer">
-        <div className="ed-footer-left">
-          <span className="ed-count-label">
-            <b>{album.photos.length}</b> {album.photos.length === 1 ? 'photo' : 'photos'} in album
-          </span>
-          <span className="ed-footer-hint">• Drag photo onto canvas or tap slot</span>
-        </div>
-        <div className="ed-footer-right">
-          {filtered.length > 0 && (
-            <button
-              type="button"
-              className="ed-footer-select-btn"
-              onClick={toggleSelectAll}
-            >
-              {selectedPhotosList.length === filtered.length ? 'Deselect All' : `Select All (${filtered.length})`}
-            </button>
-          )}
-        </div>
-      </div>
+      {drawerOpen && <div className="ed2-photo-strip">
+        <label className="ed2-upload-card"><Upload size={20} /><b>Upload Photos</b><span>JPG, PNG, WebP</span><input ref={inputPhotosRef} hidden multiple type="file" accept="image/*" onChange={(e) => { onUploadPhotos(e.target.files); e.target.value = ''; }} /></label>
+        {uploading && <div className="ed2-upload-progress"><div className="ed-spinner" /><b>{uploadProgress.done}/{uploadProgress.total}</b><span>Uploading</span></div>}
+        {failedUploads.length > 0 && <button className="ed2-retry-card" onClick={onRetryFailed}><RotateCcw size={18} /><b>Retry {failedUploads.length}</b><span>failed upload(s)</span></button>}
+        {filteredPhotos.map((p) => { const used = usedIds.has(p.id); const active = sourcePhotoId === p.id; return <article key={p.id} className={`ed2-photo-card ${active ? 'active' : ''}`} draggable onDragStart={(e) => dragStart(e, p.id)} onClick={() => setSourcePhotoId(active ? '' : p.id)}><img src={p.src} alt={p.name || ''} /><div className="ed2-photo-overlay"><button className={p.favorite ? 'favorite' : ''} onClick={(e) => { e.stopPropagation(); onUpdatePhoto(p.id, { favorite: !p.favorite }); }}><Heart size={13} fill={p.favorite ? 'currentColor' : 'none'} /></button><button className="danger" onClick={(e) => { e.stopPropagation(); if (confirm(`Delete \"${p.name || 'photo'}\" from album?`)) { onDeletePhoto(p.id); if (sourcePhotoId === p.id) setSourcePhotoId(''); if (canvasPhotoId === p.id) setCanvasPhotoId(''); } }}><Trash2 size={13} /></button></div><div className="ed2-photo-meta"><span>{used ? 'Used' : 'Unused'}</span><b title={p.name}>{p.name || 'Photo'}</b></div><button className="ed2-photo-add" onClick={(e) => { e.stopPropagation(); addPhotoToFirstEmpty(p.id); }}><Plus size={13} /> Add</button></article> })}
+        {!filteredPhotos.length && <div className="ed2-empty-photos"><ImagePlus size={22} /><b>No photos here</b><span>Upload photos or change the current filter.</span></div>}
+      </div>}
     </section>
   </main>;
 }
@@ -3027,13 +5007,19 @@ function defaultScrapbookFrame(page, idx) {
   return arr[idx] || { x: 8 + (idx % 3) * 29, y: 24 + Math.floor(idx / 3) * 34, w: 26, h: 28 };
 }
 
-function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false, onDragStart, onDrop, onRemove, onUpdatePhoto = () => { }, onReplacePhoto = () => { }, onUpdatePage = () => { }, selectedPhoto = '', onTapSlot = () => { }, activeTextId = null, onSelectText = () => { }, onUpdateTextBox = () => { }, onDeleteTextBox = () => { } }) {
+function PageCanvas({ page, pageNumber = null, photosById, albumAspectRatio = '3/2', editor = false, showSafeArea = false, onDragStart, onDrop, onRemove, onUpdatePhoto = () => { }, onReplacePhoto = () => { }, onUpdatePage = () => { }, selectedPhoto = '', selectedCanvasPhotoId = '', onSelectPhoto = () => { }, onTapSlot = () => { }, activeTextId = null, onSelectText = () => { }, onUpdateTextBox = () => { }, onDeleteTextBox = () => { }, activePanelId = null, onSelectPanel = () => { }, onUpdatePanel = () => { }, selectedFrameIdx = null, onSelectFrameIdx = () => { }, onDeleteFrame = () => { }, onDuplicateFrame = () => { }, onUpdateFrameMeta = () => { } }) {
   const [activeSlot, setActiveSlot] = useState(null);
   const panRef = useRef(null);
   const textDragRef = useRef(null);
   const textResizeRef = useRef(null);
   const frameDragRef = useRef(null);
   const frameResizeRef = useRef(null);
+  const photoScaleRef = useRef(null);
+  const photoRotateRef = useRef(null);
+  const panelDragRef = useRef(null);
+  const panelResizeRef = useRef(null);
+  const [hudLabel, setHudLabel] = useState(null);
+  const [snapGuides, setSnapGuides] = useState({ v: false, h: false });
   useEffect(() => setActiveSlot(null), [page.id]);
 
   const textBoxes = useMemo(() => {
@@ -3057,8 +5043,11 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
   const scrapbookFrame = (idx) => {
     const raw = page.scrapbookFrames?.[idx] || defaultScrapbookFrame(page, idx);
     return {
-      x: clamp(Number(raw.x) || 0, 0, 92), y: clamp(Number(raw.y) || 0, 0, 92),
-      w: clamp(Number(raw.w) || 30, 16, 94), h: clamp(Number(raw.h) || 30, 16, 90)
+      x: clamp(Number(raw.x) || 0, 0, 96), y: clamp(Number(raw.y) || 0, 0, 96),
+      w: clamp(Number(raw.w) || 30, 8, 100), h: clamp(Number(raw.h) || 30, 8, 100),
+      shape: raw.shape || 'rect',
+      zIndex: Number.isFinite(Number(raw.zIndex)) ? Number(raw.zIndex) : idx + 2,
+      locked: Boolean(raw.locked)
     };
   };
   const updateScrapbookFrame = (idx, patch) => {
@@ -3066,11 +5055,48 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
     onUpdatePage({ scrapbookFrames: next });
   };
 
+  // Overlay Panel Drag & Resize (Canva Strip / Vignette)
+  const startPanelDrag = (e, pn) => {
+    if (!editor || pn.locked) { if (editor) onSelectPanel(pn.id); return; }
+    e.preventDefault(); e.stopPropagation();
+    onSelectPanel(pn.id);
+    const paper = e.currentTarget.closest('.album-paper');
+    const rect = paper?.getBoundingClientRect(); if (!rect) return;
+    panelDragRef.current = { id: pn.id, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, start: { x: pn.x, y: pn.y, w: pn.w, h: pn.h }, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const movePanelDrag = (e) => {
+    const d = panelDragRef.current; if (!d || d.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    const dx = ((e.clientX - d.startX) / d.width) * 100;
+    const dy = ((e.clientY - d.startY) / d.height) * 100;
+    onUpdatePanel(d.id, { x: clamp(d.start.x + dx, 0, 100 - d.start.w), y: clamp(d.start.y + dy, 0, 100 - d.start.h) });
+  };
+  const endPanelDrag = (e) => { if (panelDragRef.current?.pointerId === e.pointerId) panelDragRef.current = null; };
+  const startPanelResize = (e, pn) => {
+    if (!editor) return;
+    e.preventDefault(); e.stopPropagation();
+    onSelectPanel(pn.id);
+    const paper = e.currentTarget.closest('.album-paper');
+    const rect = paper?.getBoundingClientRect(); if (!rect) return;
+    panelResizeRef.current = { id: pn.id, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, start: { x: pn.x, y: pn.y, w: pn.w, h: pn.h }, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const movePanelResize = (e) => {
+    const d = panelResizeRef.current; if (!d || d.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    const dw = ((e.clientX - d.startX) / d.width) * 100;
+    const dh = ((e.clientY - d.startY) / d.height) * 100;
+    onUpdatePanel(d.id, { w: clamp(d.start.w + dw, 6, 100 - d.start.x), h: clamp(d.start.h + dh, 6, 100 - d.start.y) });
+  };
+  const endPanelResize = (e) => { if (panelResizeRef.current?.pointerId === e.pointerId) panelResizeRef.current = null; };
+
   const startFrameMove = (e, idx) => {
     if (!editor || !page.storyMode) return;
+    const frame = scrapbookFrame(idx);
+    if (frame.locked) return;
     e.preventDefault(); e.stopPropagation(); setActiveSlot(idx);
     const paper = e.currentTarget.closest('.album-paper'); const rect = paper?.getBoundingClientRect(); if (!rect) return;
-    const frame = scrapbookFrame(idx);
     frameDragRef.current = { idx, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, startFrame: frame, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -3078,24 +5104,120 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
     const drag = frameDragRef.current; if (!drag || drag.pointerId !== e.pointerId) return;
     e.preventDefault();
     const dx = ((e.clientX - drag.startX) / drag.width) * 100, dy = ((e.clientY - drag.startY) / drag.height) * 100;
-    updateScrapbookFrame(drag.idx, { x: clamp(drag.startFrame.x + dx, 0, 100 - drag.startFrame.w), y: clamp(drag.startFrame.y + dy, 0, 100 - drag.startFrame.h) });
+    let nextX = clamp(drag.startFrame.x + dx, 0, 100 - drag.startFrame.w);
+    let nextY = clamp(drag.startFrame.y + dy, 0, 100 - drag.startFrame.h);
+    const centerX = nextX + drag.startFrame.w / 2;
+    const centerY = nextY + drag.startFrame.h / 2;
+    let snapV = false;
+    let snapH = false;
+    if (Math.abs(centerX - 50) < 1.6) { nextX = 50 - drag.startFrame.w / 2; snapV = true; }
+    if (Math.abs(centerY - 50) < 1.6) { nextY = 50 - drag.startFrame.h / 2; snapH = true; }
+    setSnapGuides({ v: snapV, h: snapH });
+    setHudLabel(`X ${Math.round(nextX)}% · Y ${Math.round(nextY)}%`);
+    updateScrapbookFrame(drag.idx, { x: nextX, y: nextY });
   };
-  const endFrameMove = (e) => { if (frameDragRef.current?.pointerId === e.pointerId) frameDragRef.current = null };
-  const startFrameResize = (e, idx) => {
+  const endFrameMove = (e) => {
+    if (frameDragRef.current?.pointerId === e.pointerId) {
+      frameDragRef.current = null;
+      setSnapGuides({ v: false, h: false });
+      setHudLabel(null);
+    }
+  };
+  const startFrameResize = (e, idx, dir = 'se') => {
     if (!editor || !page.storyMode) return;
+    const frame = scrapbookFrame(idx);
+    if (frame.locked) return;
     e.preventDefault(); e.stopPropagation(); setActiveSlot(idx);
     const paper = e.currentTarget.closest('.album-paper'); const rect = paper?.getBoundingClientRect(); if (!rect) return;
-    const frame = scrapbookFrame(idx);
-    frameResizeRef.current = { idx, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, startFrame: frame, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
+    frameResizeRef.current = { idx, dir, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, startFrame: frame, width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const resizeFrame = (e) => {
     const drag = frameResizeRef.current; if (!drag || drag.pointerId !== e.pointerId) return;
     e.preventDefault();
-    const dw = ((e.clientX - drag.startX) / drag.width) * 100, dh = ((e.clientY - drag.startY) / drag.height) * 100;
-    updateScrapbookFrame(drag.idx, { w: clamp(drag.startFrame.w + dw, 16, 100 - drag.startFrame.x), h: clamp(drag.startFrame.h + dh, 16, 100 - drag.startFrame.y) });
+    const dx = ((e.clientX - drag.startX) / drag.width) * 100;
+    const dy = ((e.clientY - drag.startY) / drag.height) * 100;
+    const sf = drag.startFrame;
+    const d = drag.dir;
+    let x = sf.x, y = sf.y, w = sf.w, h = sf.h;
+    if (d.includes('e')) w = clamp(sf.w + dx, 14, 100 - sf.x);
+    if (d.includes('s')) h = clamp(sf.h + dy, 14, 100 - sf.y);
+    if (d.includes('w')) {
+      const nextX = clamp(sf.x + dx, 0, sf.x + sf.w - 14);
+      w = sf.w + (sf.x - nextX);
+      x = nextX;
+    }
+    if (d.includes('n')) {
+      const nextY = clamp(sf.y + dy, 0, sf.y + sf.h - 14);
+      h = sf.h + (sf.y - nextY);
+      y = nextY;
+    }
+    setHudLabel(`W ${Math.round(w)}% · H ${Math.round(h)}%`);
+    updateScrapbookFrame(drag.idx, { x, y, w, h });
   };
-  const endFrameResize = (e) => { if (frameResizeRef.current?.pointerId === e.pointerId) frameResizeRef.current = null };
+  const endFrameResize = (e) => {
+    if (frameResizeRef.current?.pointerId === e.pointerId) {
+      frameResizeRef.current = null;
+      setHudLabel(null);
+    }
+  };
+
+  // Photoshop-style Free-Transform Scale (Classic slot resize handles)
+  const startPhotoScale = (e, photo, idx, dir) => {
+    if (!editor || !photo) return;
+    e.preventDefault(); e.stopPropagation(); setActiveSlot(idx); onSelectPhoto(photo.id);
+    const slotEl = e.currentTarget.closest('.photo-slot');
+    const rect = slotEl?.getBoundingClientRect(); if (!rect) return;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const startDist = Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy));
+    photoScaleRef.current = { photoId: photo.id, pointerId: e.pointerId, cx, cy, startDist, startZoom: photoAdjust(photo).zoom, dir };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const movePhotoScale = (e) => {
+    const drag = photoScaleRef.current; if (!drag || drag.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    const dist = Math.max(12, Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy));
+    const nextZoom = clamp(drag.startZoom * (dist / drag.startDist), 0.3, 3.5);
+    setHudLabel(`Scale ${Math.round(nextZoom * 100)}%`);
+    onUpdatePhoto(drag.photoId, { zoom: nextZoom });
+  };
+  const endPhotoScale = (e) => {
+    if (photoScaleRef.current?.pointerId === e.pointerId) {
+      photoScaleRef.current = null;
+      setHudLabel(null);
+    }
+  };
+
+  // Photoshop-style Rotation Knob (works in BOTH Classic & Scrapbook!)
+  const startPhotoRotate = (e, photo, idx) => {
+    if (!editor || !photo) return;
+    e.preventDefault(); e.stopPropagation(); setActiveSlot(idx); onSelectPhoto(photo.id);
+    const slotEl = e.currentTarget.closest('.photo-slot');
+    const rect = slotEl?.getBoundingClientRect(); if (!rect) return;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+    photoRotateRef.current = { photoId: photo.id, pointerId: e.pointerId, cx, cy, startAngle, startRot: photoAdjust(photo).rotation };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const movePhotoRotate = (e) => {
+    const drag = photoRotateRef.current; if (!drag || drag.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    const angle = Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx) * (180 / Math.PI);
+    let rot = ((drag.startRot + (angle - drag.startAngle)) % 360 + 360) % 360;
+    for (const snap of [0, 90, 180, 270, 360]) {
+      if (Math.abs(rot - snap) < 4) { rot = snap % 360; break; }
+    }
+    setHudLabel(`${Math.round(rot)}°`);
+    onUpdatePhoto(drag.photoId, { rotation: rot });
+  };
+  const endPhotoRotate = (e) => {
+    if (photoRotateRef.current?.pointerId === e.pointerId) {
+      photoRotateRef.current = null;
+      setHudLabel(null);
+    }
+  };
 
   const [isPanning, setIsPanning] = useState(false);
 
@@ -3114,6 +5236,10 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
       startY: e.clientY,
       startPanX: adjust.panX,
       startPanY: adjust.panY,
+      startFocusX: adjust.focusX,
+      startFocusY: adjust.focusY,
+      zoom: adjust.zoom,
+      fitMode: adjust.fitMode,
       width: Math.max(1, rect.width),
       height: Math.max(1, rect.height)
     };
@@ -3124,18 +5250,42 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
     e.preventDefault();
     const dx = ((e.clientX - pan.startX) / pan.width) * 100;
     const dy = ((e.clientY - pan.startY) / pan.height) * 100;
-    const panX = clamp(pan.startPanX + dx, -150, 150);
-    const panY = clamp(pan.startPanY + dy, -150, 150);
-    onUpdatePhoto(pan.photoId, { panX, panY, focusX: clamp(50 + panX, 0, 100), focusY: clamp(50 + panY, 0, 100) });
+    // Slide object-position naturally (drag right reveals left side of photo, drag down reveals top/head!)
+    const focusX = clamp(pan.startFocusX - dx, 0, 100);
+    const focusY = clamp(pan.startFocusY - dy, 0, 100);
+    if (pan.fitMode === 'cover' && pan.zoom <= 1.01) {
+      // Zero blank gap mode: smoothly pan across the entire hidden photo!
+      setHudLabel(`Focus ${Math.round(focusX)}% · ${Math.round(focusY)}%`);
+      onUpdatePhoto(pan.photoId, { panX: 0, panY: 0, focusX, focusY });
+    } else if (pan.fitMode === 'cover') {
+      // Zoomed-in mode: clamp pan within scaled edges so photo always fills frame edge-to-edge!
+      const maxPan = Math.max(0, ((pan.zoom - 1) / (2 * pan.zoom)) * 100);
+      const panX = clamp(pan.startPanX + dx / pan.zoom, -maxPan, maxPan);
+      const panY = clamp(pan.startPanY + dy / pan.zoom, -maxPan, maxPan);
+      setHudLabel(`Focus ${Math.round(focusX)}% · ${Math.round(focusY)}%`);
+      onUpdatePhoto(pan.photoId, { panX, panY, focusX, focusY });
+    } else {
+      // Contain / Fit full photo mode: free gentle shift inside frame
+      const panX = clamp(pan.startPanX + dx, -60, 60);
+      const panY = clamp(pan.startPanY + dy, -60, 60);
+      setHudLabel(`Move ${Math.round(panX)}% · ${Math.round(panY)}%`);
+      onUpdatePhoto(pan.photoId, { panX, panY, focusX: 50, focusY: 50 });
+    }
   };
   const endPan = (e) => {
     if (panRef.current?.pointerId === e.pointerId) {
       panRef.current = null;
       setIsPanning(false);
+      setHudLabel(null);
     }
   };
-  const setZoom = (photo, value) => onUpdatePhoto(photo.id, { zoom: clamp(Number(value), 0.3, 3.5) });
-  const resetPhoto = (photo) => onUpdatePhoto(photo.id, { zoom: 1, panX: 0, panY: 0, focusX: 50, focusY: 50, rotation: 0 });
+  const setZoom = (photo, value) => {
+    const z = clamp(Number(value), 0.3, 3.5);
+    const maxPan = z > 1 ? ((z - 1) / (2 * z)) * 100 : 0;
+    const adj = photoAdjust(photo);
+    onUpdatePhoto(photo.id, { zoom: z, panX: clamp(adj.panX, -maxPan, maxPan), panY: clamp(adj.panY, -maxPan, maxPan) });
+  };
+  const resetPhoto = (photo) => onUpdatePhoto(photo.id, { zoom: 1, panX: 0, panY: 0, focusX: 50, focusY: 50, rotation: 0, fitMode: 'cover' });
 
   // Text Anywhere Draggable Handler
   const startTextBoxDrag = (e, tbId) => {
@@ -3259,11 +5409,97 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
     }
   };
 
+  const textureBackgrounds = {
+    paper: 'radial-gradient(circle at 20% 20%, rgba(120,90,60,.045) 0 1px, transparent 1.4px), radial-gradient(circle at 70% 65%, rgba(120,90,60,.035) 0 1px, transparent 1.3px)',
+    linen: 'repeating-linear-gradient(0deg, rgba(120,90,60,.035) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(120,90,60,.025) 0 1px, transparent 1px 5px)',
+    dots: 'radial-gradient(circle, rgba(120,90,60,.11) 1px, transparent 1.4px)',
+    grid: 'linear-gradient(rgba(120,90,60,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(120,90,60,.07) 1px, transparent 1px)',
+    warm: 'linear-gradient(135deg, rgba(237,184,140,.16), rgba(255,255,255,.15)), radial-gradient(circle at 20% 30%, rgba(150,105,70,.06) 0 1px, transparent 1.6px)'
+  };
+  const textureSizes = { paper: '18px 18px, 23px 23px', linen: 'auto, auto', dots: '14px 14px', grid: '22px 22px, 22px 22px', warm: 'auto, 19px 19px' };
+  const effect = page.pageEffect || 'none';
+  const effectTexture = effect === 'paper' ? textureBackgrounds.paper : effect === 'texture' ? textureBackgrounds.linen : undefined;
+  const effectTextureSize = effect === 'paper' ? textureSizes.paper : effect === 'texture' ? textureSizes.linen : undefined;
+  const canvasStyle = {
+    aspectRatio: albumAspectRatio || '16/9',
+    backgroundColor: page.pageBgColor || '#fffdf9',
+    backgroundImage: !page.pageBgImage ? (textureBackgrounds[page.pageTexture] || effectTexture) : undefined,
+    backgroundSize: !page.pageBgImage ? (textureSizes[page.pageTexture] || effectTextureSize) : undefined,
+    boxShadow: effect === 'shadow' ? 'inset 0 0 28px rgba(65,43,27,.2)' : undefined,
+    border: effect === 'frame' ? '9px double rgba(132,91,59,.34)' : undefined
+  };
+  const bgBlur = clamp(Number(page.pageBgBlur) || 0, 0, 20);
+  const bgDim = clamp(Number.isFinite(Number(page.pageBgDim)) ? Number(page.pageBgDim) : 20, 0, 80);
+
   return <div
-    className={`album-paper layout-${page.layout} ${page.storyMode ? `scrapbook scrapbook-${page.scrapbookTheme || 'kraft'} frame-${page.frameStyle || 'polaroid'}` : ''}`}
-    style={{ aspectRatio: albumAspectRatio || '3/2' }}
+    className={`album-paper layout-${page.layout} page-effect-${effect} page-texture-${page.pageTexture || 'none'} ${page.storyMode ? `scrapbook scrapbook-${page.scrapbookTheme || 'kraft'} frame-${page.frameStyle || 'polaroid'}` : ''}`}
+    style={canvasStyle}
+    onClick={editor ? (e) => { if (e.target === e.currentTarget || e.target.classList?.contains('paper-photo-area')) { setActiveSlot(null); onSelectPhoto(''); onSelectPanel(''); onSelectFrameIdx(null); } } : undefined}
   >
-    {editor && <div className="print-safe-guide"><span>PRINT SAFE AREA</span></div>}
+    {/* Dedicated Clipped Background Image Layer (supports Blur + Darken without blurring foreground!) */}
+    {page.pageBgImage && (
+      <div className="cnv-page-bg-layer" aria-hidden="true">
+        <div
+          className="cnv-page-bg-img"
+          style={{
+            backgroundImage: `url(${page.pageBgImage})`,
+            filter: bgBlur > 0 ? `blur(${bgBlur}px)` : undefined,
+            transform: bgBlur > 0 ? 'scale(1.08)' : undefined
+          }}
+        />
+        {bgDim > 0 && (
+          <div className="cnv-page-bg-dim" style={{ background: `rgba(14, 10, 8, ${bgDim / 100})` }} />
+        )}
+      </div>
+    )}
+    {editor && showSafeArea && <div className="print-safe-guide"><span>PRINT SAFE AREA</span></div>}
+    {editor && snapGuides.v && <div className="psx-snap-guide vertical" aria-hidden="true" />}
+    {editor && snapGuides.h && <div className="psx-snap-guide horizontal" aria-hidden="true" />}
+
+    {/* Canva Overlay Strips & Vignette Panels */}
+    {(page.decorPanels || []).map((pn) => {
+      const isActive = editor && activePanelId === pn.id;
+      const opacityNorm = clamp(Number(pn.opacity ?? 95) / 100, 0.05, 1);
+      const hex = pn.color || '#dad8d6';
+      const bg = pn.type === 'gradient-left'
+        ? `linear-gradient(90deg, ${hex} 0%, ${hex}cc 35%, transparent 100%)`
+        : hex;
+      return (
+        <div
+          key={pn.id}
+          className={`cnv-decor-panel ${isActive ? 'is-selected' : ''} ${editor ? 'is-editor' : ''}`}
+          style={{
+            left: `${pn.x}%`,
+            top: `${pn.y}%`,
+            width: `${pn.w}%`,
+            height: `${pn.h}%`,
+            background: bg,
+            opacity: opacityNorm,
+            zIndex: Number(pn.zIndex) || 4
+          }}
+          onPointerDown={editor ? (e) => startPanelDrag(e, pn) : undefined}
+          onPointerMove={editor ? movePanelDrag : undefined}
+          onPointerUp={editor ? endPanelDrag : undefined}
+          onPointerCancel={editor ? endPanelDrag : undefined}
+          onClick={editor ? (e) => { e.stopPropagation(); onSelectPanel(pn.id); } : undefined}
+        >
+          {isActive && (
+            <>
+              <span className="cnv-panel-tag">{pn.label || 'Panel'}</span>
+              <button
+                type="button"
+                className="cnv-panel-resize"
+                title="Resize panel"
+                onPointerDown={(e) => startPanelResize(e, pn)}
+                onPointerMove={movePanelResize}
+                onPointerUp={endPanelResize}
+                onPointerCancel={endPanelResize}
+              >↘</button>
+            </>
+          )}
+        </div>
+      );
+    })}
     {page.storyMode && <ScrapbookDecor page={page} />}
     {page.storyMode && (page.storyTitle || page.storyDate || page.storyLocation) && <div className="scrapbook-story-head">
       {page.storyTitle && <h3>{page.storyTitle}</h3>}
@@ -3289,23 +5525,203 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
       )}
 
       {page.slots.map((id, idx) => {
-        const photo = id ? photosById[id] : null; const adjust = photoAdjust(photo); const frame = page.storyMode ? scrapbookFrame(idx) : null;
-        const frameStyle = page.storyMode ? { left: `${frame.x}%`, top: `${frame.y}%`, width: `${frame.w}%`, height: `${frame.h}%` } : undefined;
-        return <div key={idx} style={frameStyle} className={`photo-slot slot-${idx} ${editor ? 'editor-slot' : ''} ${editor && selectedPhoto ? 'tap-ready' : ''} ${activeSlot === idx ? 'adjusting' : ''} ${isPanning && activeSlot === idx ? 'panning' : ''} ${page.storyMode ? 'free-scrap-photo' : ''}`} onDragOver={editor ? (e) => e.preventDefault() : undefined} onDrop={editor ? (e) => onDrop(e, idx) : undefined} onContextMenu={editor ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined} onClick={editor && selectedPhoto ? () => onTapSlot(idx) : undefined}>
+        const photo = id ? photosById[id] : null;
+        const adjust = photoAdjust(photo);
+        const frame = page.storyMode ? scrapbookFrame(idx) : null;
+        const shapeObj = frame ? (FRAME_SHAPE_MAP[frame.shape] || FRAME_SHAPES[0]) : null;
+        const isSelected = Boolean(editor && photo && selectedCanvasPhotoId === photo.id);
+        const isEmptyFrameSelected = Boolean(editor && page.storyMode && !photo && selectedFrameIdx === idx);
+        const frameStyle = page.storyMode ? {
+          left: `${frame.x}%`,
+          top: `${frame.y}%`,
+          width: `${frame.w}%`,
+          height: `${frame.h}%`,
+          zIndex: isSelected || isEmptyFrameSelected ? 40 : (frame.zIndex || idx + 2)
+        } : (isSelected ? { zIndex: 40 } : undefined);
+        const clipStyle = {
+          borderRadius: adjust.radius > 0 ? (adjust.radius >= 110 ? '50%' : `${adjust.radius}px`) : (shapeObj && shapeObj.radius !== '0px' ? shapeObj.radius : undefined),
+          clipPath: shapeObj && shapeObj.clip !== 'none' ? shapeObj.clip : undefined,
+          border: photo && adjust.borderWidth > 0 ? `${adjust.borderWidth}px solid ${adjust.borderColor}` : undefined,
+          paddingBottom: photo && adjust.framePreset === 'polaroid' ? '26px' : undefined,
+          backgroundColor: photo && adjust.framePreset === 'polaroid' ? adjust.borderColor : undefined,
+          boxShadow: photo && adjust.shadow ? '0 14px 32px rgba(24,16,10,0.22)' : undefined,
+          opacity: photo ? adjust.opacity / 100 : undefined
+        };
+        const imgStyle = photo ? {
+          objectFit: adjust.fitMode === 'contain' ? 'contain' : 'cover',
+          transform: `translate(${adjust.fitMode === 'cover' && adjust.zoom <= 1.01 ? 0 : adjust.panX}%, ${adjust.fitMode === 'cover' && adjust.zoom <= 1.01 ? 0 : adjust.panY}%) scale(${adjust.zoom}) rotate(${adjust.rotation}deg) scaleX(${adjust.flipX ? -1 : 1}) scaleY(${adjust.flipY ? -1 : 1})`,
+          transformOrigin: 'center center',
+          objectPosition: `${adjust.focusX}% ${adjust.focusY}%`,
+          filter: buildPhotoFilter(adjust)
+        } : undefined;
+        const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+        const cycleFramePreset = (e) => {
+          e.stopPropagation();
+          const curIdx = PHOTO_FRAME_PRESETS.findIndex((fp) => fp.id === adjust.framePreset);
+          const next = PHOTO_FRAME_PRESETS[(curIdx + 1) % PHOTO_FRAME_PRESETS.length];
+          onUpdatePhoto(photo.id, next.values);
+        };
+        const cycleShape = (e) => {
+          e.stopPropagation();
+          const cur = FRAME_SHAPES.findIndex((s) => s.id === (frame?.shape || 'rect'));
+          const next = FRAME_SHAPES[(cur + 1) % FRAME_SHAPES.length];
+          onUpdateFrameMeta(idx, { shape: next.id });
+        };
+        const frameCenterX = frame ? (frame.x + frame.w / 2) : (page.slots.length <= 1 ? 50 : (idx === 0 ? 35 : 70));
+        const frameBottomY = frame ? (frame.y + frame.h) : (idx === 0 ? 80 : 60);
+        const barAlignClass = [
+          frameCenterX > 60 ? 'align-right' : frameCenterX < 40 ? 'align-left' : '',
+          frameBottomY > 82 ? 'align-top' : ''
+        ].filter(Boolean).join(' ');
+
+        return <div
+          key={idx}
+          style={frameStyle}
+          className={`photo-slot slot-${idx} ${editor ? 'editor-slot' : ''} ${editor && selectedPhoto ? 'tap-ready' : ''} ${activeSlot === idx ? 'adjusting' : ''} ${isSelected || isEmptyFrameSelected ? 'canvas-photo-selected psx-selected-slot' : ''} ${isPanning && activeSlot === idx ? 'panning' : ''} ${page.storyMode ? 'free-scrap-photo' : ''}`}
+          onDragOver={editor ? (e) => e.preventDefault() : undefined}
+          onDrop={editor ? (e) => onDrop(e, idx) : undefined}
+          onContextMenu={editor ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+          onClick={editor ? (e) => {
+            if (selectedPhoto) { onTapSlot(idx); return; }
+            if (!photo && page.storyMode) { e.stopPropagation(); onSelectFrameIdx(idx); onSelectPhoto(''); }
+          } : undefined}
+        >
           {photo ? <>
-            <img src={photo.src} alt="" draggable={false} style={{ transform: `translate(${adjust.panX}%, ${adjust.panY}%) scale(${adjust.zoom}) rotate(${adjust.rotation}deg)`, transformOrigin: 'center center', objectPosition: `${adjust.focusX}% ${adjust.focusY}%` }} onPointerDown={editor ? (e) => startPan(e, photo, idx) : undefined} onPointerMove={editor ? movePan : undefined} onPointerUp={editor ? endPan : undefined} onPointerCancel={editor ? endPan : undefined} onContextMenu={editor ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined} onClick={editor && !selectedPhoto ? (e) => { e.stopPropagation(); setActiveSlot(activeSlot === idx ? null : idx) } : undefined} />
-            {editor && <><button className="remove-slot" onClick={(e) => { e.stopPropagation(); onRemove(idx); setActiveSlot(null) }}><X size={13} /></button><div className="move-hint"><Move size={13} /> Right click drag to move</div>
-              {page.storyMode && <><button type="button" className="frame-move-handle" title="Move photo frame" onPointerDown={(e) => startFrameMove(e, idx)} onPointerMove={moveFrame} onPointerUp={endFrameMove} onPointerCancel={endFrameMove}><Move size={13} /><span>Move</span></button><button type="button" className="frame-resize-handle" title="Resize photo frame" onPointerDown={(e) => startFrameResize(e, idx)} onPointerMove={resizeFrame} onPointerUp={endFrameResize} onPointerCancel={endFrameResize}><span>↘</span></button></>}
-              <div className={`photo-adjust-tools ${activeSlot === idx ? 'visible' : ''}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-                <button type="button" title="Zoom out (Minus)" onClick={() => setZoom(photo, adjust.zoom - .1)} disabled={adjust.zoom <= 0.31}><ZoomOut size={14} /></button>
-                <input aria-label="Photo zoom" type="range" min="0.3" max="3.5" step="0.05" value={adjust.zoom} onChange={(e) => setZoom(photo, e.target.value)} />
-                <button type="button" title="Zoom in (Plus)" onClick={() => setZoom(photo, adjust.zoom + .1)} disabled={adjust.zoom >= 3.49}><ZoomIn size={14} /></button>
-                <span className="zoom-val-tag">{Math.round(adjust.zoom * 100)}%</span>
-                <button type="button" title="Rotate 90°" onClick={() => onUpdatePhoto(photo.id, { rotation: (adjust.rotation + 90) % 360 })}>↻</button>
-                <label className="replace-photo-btn" title="Replace photo">Replace<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onReplacePhoto(photo.id, f); e.target.value = '' }} /></label>
-                <button type="button" title="Reset photo" className="reset-adjust" onClick={() => resetPhoto(photo)}><RotateCcw size={13} /></button>
-              </div></>}
-          </> : editor ? <div className="slot-placeholder"><ImagePlus size={24} /><b>{selectedPhoto ? 'Tap to place photo' : 'Drop photo here'}</b><span>Slot {idx + 1}</span></div> : <div className="empty-preview-slot" />}
+            <div className="psx-frame-clip" style={clipStyle}>
+              <img
+                src={photo.src}
+                alt=""
+                draggable={false}
+                style={imgStyle}
+                onPointerDown={editor ? (e) => { onSelectPhoto(photo.id); onSelectFrameIdx(idx); startPan(e, photo, idx); } : undefined}
+                onPointerMove={editor ? movePan : undefined}
+                onPointerUp={editor ? endPan : undefined}
+                onPointerCancel={editor ? endPan : undefined}
+                onContextMenu={editor ? (e) => { e.preventDefault(); e.stopPropagation(); } : undefined}
+                onClick={editor && !selectedPhoto ? (e) => { e.stopPropagation(); setActiveSlot(idx); onSelectPhoto(photo.id); onSelectFrameIdx(idx); } : undefined}
+              />
+            </div>
+
+            {/* Photoshop-Style Free-Transform Frame & Handles Overlay */}
+            {isSelected && (
+              <div className="psx-transform-box" onClick={(e) => e.stopPropagation()}>
+                <div className="psx-rotate-stem" />
+                <button
+                  type="button"
+                  className="psx-rotate-knob"
+                  title="Drag to rotate (snaps to 90°)"
+                  onPointerDown={(e) => startPhotoRotate(e, photo, idx)}
+                  onPointerMove={movePhotoRotate}
+                  onPointerUp={endPhotoRotate}
+                  onPointerCancel={endPhotoRotate}
+                >
+                  <RotateCw size={11} />
+                </button>
+
+                {handles.map((dir) => (
+                  <button
+                    key={dir}
+                    type="button"
+                    className={`psx-handle h-${dir}`}
+                    aria-label={`Resize ${dir}`}
+                    title={page.storyMode ? 'Drag to resize frame' : 'Drag to scale photo'}
+                    onPointerDown={(e) => (page.storyMode ? startFrameResize(e, idx, dir) : startPhotoScale(e, photo, idx, dir))}
+                    onPointerMove={page.storyMode ? resizeFrame : movePhotoScale}
+                    onPointerUp={page.storyMode ? endFrameResize : endPhotoScale}
+                    onPointerCancel={page.storyMode ? endFrameResize : endPhotoScale}
+                  />
+                ))}
+
+                {page.storyMode && (
+                  <button
+                    type="button"
+                    className="psx-move-pill"
+                    title="Drag to move frame anywhere"
+                    onPointerDown={(e) => startFrameMove(e, idx)}
+                    onPointerMove={moveFrame}
+                    onPointerUp={endFrameMove}
+                    onPointerCancel={endFrameMove}
+                  >
+                    <Move size={11} /> Move
+                  </button>
+                )}
+
+                {hudLabel && activeSlot === idx && <div className="psx-hud-pill">{hudLabel}</div>}
+
+                {/* Photoshop Contextual Task Bar */}
+                <div className={`psx-context-bar ${barAlignClass}`} onPointerDown={(e) => e.stopPropagation()}>
+                  <button type="button" onClick={() => setZoom(photo, adjust.zoom - 0.12)} title="Zoom out"><ZoomOut size={13} /></button>
+                  <button type="button" onClick={() => setZoom(photo, adjust.zoom + 0.12)} title="Zoom in"><ZoomIn size={13} /></button>
+                  <button type="button" className={adjust.fitMode === 'contain' ? 'active' : ''} onClick={() => onUpdatePhoto(photo.id, { fitMode: adjust.fitMode === 'contain' ? 'cover' : 'contain', panX: 0, panY: 0, zoom: 1 })} title="Fit full photo without crop">{adjust.fitMode === 'contain' ? 'Fit' : 'Fill'}</button>
+                  <span className="psx-bar-sep" />
+                  <button type="button" onClick={() => onUpdatePhoto(photo.id, { rotation: (adjust.rotation + 270) % 360 })} title="Rotate -90°"><RotateCcw size={13} /></button>
+                  <button type="button" onClick={() => onUpdatePhoto(photo.id, { rotation: (adjust.rotation + 90) % 360 })} title="Rotate +90°"><RotateCw size={13} /></button>
+                  <button type="button" className={adjust.flipX ? 'active' : ''} onClick={() => onUpdatePhoto(photo.id, { flipX: !adjust.flipX })} title="Flip horizontal"><FlipHorizontal2 size={13} /></button>
+                  <span className="psx-bar-sep" />
+                  {page.storyMode && (
+                    <>
+                      <button type="button" onClick={() => onUpdateFrameMeta(idx, { zIndex: Math.max(1, (frame?.zIndex || idx + 2) - 1) })} title="Send backward">↓</button>
+                      <button type="button" onClick={() => onUpdateFrameMeta(idx, { zIndex: (frame?.zIndex || idx + 2) + 2 })} title="Bring forward">↑</button>
+                      <button type="button" className="psx-bar-text" onClick={cycleShape} title="Change frame shape">Shape</button>
+                    </>
+                  )}
+                  <button type="button" className="psx-bar-text" onClick={cycleFramePreset} title="Cycle frame style">Frame</button>
+                  <button type="button" onClick={() => resetPhoto(photo)} title="Reset crop & rotation"><Maximize2 size={12} /></button>
+                  <button type="button" className="danger" onClick={() => { onRemove(idx); onSelectPhoto(''); }} title="Remove photo"><Trash2 size={12} /></button>
+                </div>
+              </div>
+            )}
+          </> : editor ? (
+            <>
+              <div
+                className={`psx-frame-clip cnv-empty-clip ${page.storyMode ? 'is-draggable' : ''}`}
+                style={clipStyle}
+                onPointerDown={page.storyMode && !selectedPhoto ? (e) => {
+                  onSelectFrameIdx(idx);
+                  onSelectPhoto('');
+                  startFrameMove(e, idx);
+                } : undefined}
+                onPointerMove={page.storyMode ? moveFrame : undefined}
+                onPointerUp={page.storyMode ? endFrameMove : undefined}
+                onPointerCancel={page.storyMode ? endFrameMove : undefined}
+              >
+                <div className="slot-placeholder"><ImagePlus size={22} /><b>{selectedPhoto ? 'Tap to place photo' : 'Drop photo here'}</b><span>{page.storyMode ? 'Drag to move' : `Frame ${idx + 1}`}</span></div>
+              </div>
+              {isEmptyFrameSelected && page.storyMode && (
+                <div className="psx-transform-box" onClick={(e) => e.stopPropagation()}>
+                  {handles.map((dir) => (
+                    <button
+                      key={dir}
+                      type="button"
+                      className={`psx-handle h-${dir}`}
+                      onPointerDown={(e) => startFrameResize(e, idx, dir)}
+                      onPointerMove={resizeFrame}
+                      onPointerUp={endFrameResize}
+                      onPointerCancel={endFrameResize}
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    className="psx-move-pill"
+                    onPointerDown={(e) => startFrameMove(e, idx)}
+                    onPointerMove={moveFrame}
+                    onPointerUp={endFrameMove}
+                    onPointerCancel={endFrameMove}
+                  >
+                    <Move size={11} /> Move
+                  </button>
+                  <div className={`psx-context-bar ${barAlignClass}`} onPointerDown={(e) => e.stopPropagation()}>
+                    <button type="button" onClick={() => onUpdateFrameMeta(idx, { zIndex: Math.max(1, (frame?.zIndex || idx + 2) - 1) })} title="Send back">↓</button>
+                    <button type="button" onClick={() => onUpdateFrameMeta(idx, { zIndex: (frame?.zIndex || idx + 2) + 2 })} title="Bring forward">↑</button>
+                    <span className="psx-bar-sep" />
+                    <button type="button" className="psx-bar-text" onClick={cycleShape}>Shape</button>
+                    <button type="button" onClick={() => onDuplicateFrame(idx)} title="Duplicate frame"><Copy size={12} /></button>
+                    <button type="button" className="danger" onClick={() => onDeleteFrame(idx)} title="Delete frame"><Trash2 size={12} /></button>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : <div className="empty-preview-slot" />}
         </div>
       })}
 
@@ -3332,6 +5748,7 @@ function PageCanvas({ page, photosById, albumAspectRatio = '3/2', editor = false
     </div>
 
     {page.storyMode && page.storyNote && <div className="scrapbook-memory-note">{page.storyNote}</div>}
+    {pageNumber && page.showPageNumber !== false && <div className={`page-number page-number-${page.pageNumberPos || 'bottom-right'}`}>{pageNumber}</div>}
 
     {/* Draggable & Resizable Text Anywhere layer */}
     {textBoxes.map((tb) => (
@@ -3477,24 +5894,27 @@ function playPageFlipAudio() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const bufferSize = Math.floor(ctx.sampleRate * 0.16);
+    const duration = 0.35;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     let lastOut = 0.0;
     for (let i = 0; i < bufferSize; i++) {
       const white = Math.random() * 2 - 1;
-      const pink = (lastOut + 0.02 * white) / 1.02;
+      const pink = (lastOut + 0.025 * white) / 1.025;
       lastOut = pink;
       const t = i / bufferSize;
-      const envelope = Math.sin(t * Math.PI) * Math.pow(1 - t, 1.2);
-      data[i] = pink * envelope * 0.22;
+      const env1 = Math.sin(t * Math.PI) * Math.pow(1 - t, 0.75);
+      const env2 = t > 0.72 ? Math.sin((t - 0.72) * 3.5 * Math.PI) * 0.35 : 0;
+      data[i] = (pink * env1 * 0.28) + (Math.sin(2 * Math.PI * 70 * t) * env2 * 0.1);
     }
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
     const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1600, ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.16);
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2400, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + duration);
+    filter.Q.value = 1.1;
     noise.connect(filter);
     filter.connect(ctx.destination);
     noise.start();
@@ -3505,12 +5925,26 @@ function renderPhotobookLeafContent(page, pageNum, photosById, album, side, isWa
   if (page) {
     return (
       <div className="photobook-leaf-canvas-wrap" style={{ position: 'relative', width: '100%', height: '100%' }}>
-        <PageCanvas page={page} photosById={photosById} albumAspectRatio={album.aspectRatio} />
+        <PageCanvas page={page} pageNumber={pageNum} photosById={photosById} albumAspectRatio={album.aspectRatio} />
         {isWatermark && (
           <div className="photobook-watermark-stamp" aria-hidden="true">
             <span>Flipora Trial Preview</span>
           </div>
         )}
+      </div>
+    );
+  }
+  if (side === 'right' && album?.backCover) {
+    return (
+      <div className="photobook-custom-backcover">
+        <img src={album.backCover} alt="Back Page" />
+      </div>
+    );
+  }
+  if (side === 'left' && album?.cover && pageNum === 'FRONT') {
+    return (
+      <div className="photobook-custom-backcover">
+        <img src={album.cover} alt="Front Banner" />
       </div>
     );
   }
@@ -3529,7 +5963,7 @@ function renderPhotobookLeafContent(page, pageNum, photosById, album, side, isWa
 }
 
 function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) {
-  const isWatermark = Boolean(plan?.watermark);
+  const isWatermark = false;
   const photosById = useMemo(() => Object.fromEntries(album.photos.map((p) => [p.id, p])), [album.photos]);
 
   // Compute 2-page facing spreads
@@ -3546,22 +5980,35 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
         rightNum: i + 2 <= pages.length ? i + 2 : null
       });
     }
+    if (album.backCover && pages.length % 2 === 0) {
+      list.push({
+        spreadIndex: list.length,
+        leftPage: null,
+        leftNum: null,
+        rightPage: null,
+        rightNum: 'BACK'
+      });
+    }
     return list;
-  }, [album.pages]);
+  }, [album.pages, album.backCover]);
 
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [isFlipping, setIsFlipping] = useState(false);
   const [flipState, setFlipState] = useState(null); // { direction: 'next'|'prev', fromSpread: number, toSpread: number }
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [isAutoPlay, setIsAutoPlay] = useState(false);
+  const [showThumbnails, setShowThumbnails] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const audioRef = useRef(null);
-  const touchStart = useRef(null);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const [dragFlip, setDragFlip] = useState(null); // { direction, targetIndex, progress, settling? }
 
   const currentSpread = spreads[spreadIndex] || spreads[0];
 
   // Preview + PDF must use the album's real leaf/spread ratio.
-  // The print page size is derived from the physical leaf size so Save PDF opens
-  // in the same landscape proportion as the photobook preview (e.g. 36 × 12 in).
   const albumSizeDef = ALBUM_SIZE_MAP[album.sizeStyle] || ALBUM_SIZES[0];
   const leafRatio = Number(albumSizeDef?.ratioValue) || (() => {
     const [w, h] = String(album.aspectRatio || '3/2').split('/').map(Number);
@@ -3613,7 +6060,7 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
   };
 
   const goToNextSpread = () => {
-    if (isFlipping || spreadIndex >= spreads.length - 1) return;
+    if (isFlipping || dragFlip || spreadIndex >= spreads.length - 1) return;
     if (soundEnabled) playPageFlipAudio();
     setIsFlipping(true);
     setFlipState({
@@ -3625,11 +6072,11 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
       setSpreadIndex((i) => i + 1);
       setIsFlipping(false);
       setFlipState(null);
-    }, 620);
+    }, 780);
   };
 
   const goToPrevSpread = () => {
-    if (isFlipping || spreadIndex <= 0) return;
+    if (isFlipping || dragFlip || spreadIndex <= 0) return;
     if (soundEnabled) playPageFlipAudio();
     setIsFlipping(true);
     setFlipState({
@@ -3641,11 +6088,11 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
       setSpreadIndex((i) => i - 1);
       setIsFlipping(false);
       setFlipState(null);
-    }, 620);
+    }, 780);
   };
 
   const goToSpread = (targetIdx) => {
-    if (isFlipping || targetIdx === spreadIndex || targetIdx < 0 || targetIdx >= spreads.length) return;
+    if (isFlipping || dragFlip || targetIdx === spreadIndex || targetIdx < 0 || targetIdx >= spreads.length) return;
     const dir = targetIdx > spreadIndex ? 'next' : 'prev';
     if (soundEnabled) playPageFlipAudio();
     setIsFlipping(true);
@@ -3658,19 +6105,61 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
       setSpreadIndex(targetIdx);
       setIsFlipping(false);
       setFlipState(null);
-    }, 620);
+    }, 780);
+  };
+
+  // Autoplay Slideshow Effect
+  useEffect(() => {
+    if (!isAutoPlay) return;
+    const interval = setInterval(() => {
+      if (spreadIndex >= spreads.length - 1) {
+        goToSpread(0);
+      } else {
+        goToNextSpread();
+      }
+    }, 3800);
+    return () => clearInterval(interval);
+  }, [isAutoPlay, spreadIndex, spreads.length]);
+
+  // Fullscreen Handlers
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => { });
+    } else {
+      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => { });
+    }
   };
 
   useEffect(() => {
+    const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', handleFsChange);
+    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+  }, []);
+
+  // Keyboard Shortcuts
+  useEffect(() => {
     const onKey = (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') goToPrevSpread();
       if (e.key === 'ArrowRight' || e.key === ' ') goToNextSpread();
+      if (e.key === 'Home') goToSpread(0);
+      if (e.key === 'End') goToSpread(spreads.length - 1);
+      if (e.key === '+' || e.key === '=') setZoomLevel((z) => Math.min(2, +(z + 0.25).toFixed(2)));
+      if (e.key === '-' || e.key === '_') setZoomLevel((z) => Math.max(0.75, +(z - 0.25).toFixed(2)));
+      if (e.key === '0') setZoomLevel(1);
+      if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+      if (e.key === 'a' || e.key === 'A') setIsAutoPlay((v) => !v);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [spreadIndex, spreads.length, isFlipping]);
 
   const onBookClick = (e) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    if (zoomLevel > 1 || isFlipping || dragFlip) return; // Allow pan when zoomed
     const rect = e.currentTarget.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
     if (clickX > rect.width * 0.5) {
@@ -3680,34 +6169,120 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
     }
   };
 
-  const touchEnd = (e) => {
-    if (touchStart.current == null) return;
-    const diff = e.changedTouches[0].clientX - touchStart.current;
-    touchStart.current = null;
-    if (Math.abs(diff) > 40) {
-      if (diff < 0) goToNextSpread();
-      else goToPrevSpread();
-    }
+  // Realistic pointer-driven page turn. The page follows the mouse/finger,
+  // then either completes or springs back depending on drag distance.
+  const startPageDrag = (e) => {
+    if (zoomLevel > 1 || isFlipping || dragFlip || spreads.length <= 1) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    const direction = localX >= rect.width / 2 ? 'next' : 'prev';
+    if (direction === 'next' && spreadIndex >= spreads.length - 1) return;
+    if (direction === 'prev' && spreadIndex <= 0) return;
+
+    const targetIndex = direction === 'next' ? spreadIndex + 1 : spreadIndex - 1;
+    if (isAutoPlay) setIsAutoPlay(false);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      lastX: e.clientX,
+      startTime: performance.now(),
+      width: Math.max(1, rect.width),
+      direction,
+      targetIndex,
+      moved: false
+    };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setDragFlip({ direction, targetIndex, progress: 0, settling: false });
   };
 
-  const fromSpreadObj = flipState ? spreads[flipState.fromSpread] : currentSpread;
-  const toSpreadObj = flipState ? spreads[flipState.toSpread] : currentSpread;
+  const movePageDrag = (e) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const rawDistance = drag.direction === 'next'
+      ? drag.startX - e.clientX
+      : e.clientX - drag.startX;
+    if (Math.abs(e.clientX - drag.startX) > 4) drag.moved = true;
+    drag.lastX = e.clientX;
+    const progress = clamp(rawDistance / (drag.width * 0.44), 0, 1);
+    if (drag.moved) e.preventDefault();
+    setDragFlip((prev) => prev ? { ...prev, progress } : prev);
+  };
+
+  const finishPageDrag = (e, cancelled = false) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const elapsed = Math.max(16, performance.now() - drag.startTime);
+    const signedDistance = drag.direction === 'next'
+      ? drag.startX - drag.lastX
+      : drag.lastX - drag.startX;
+    const velocity = signedDistance / elapsed;
+    const progress = clamp(signedDistance / (drag.width * 0.44), 0, 1);
+    const shouldCommit = !cancelled && (progress >= 0.28 || (progress >= 0.12 && velocity > 0.55));
+
+    // A simple tap/click should keep the existing click-to-turn behavior.
+    if (!drag.moved || progress < 0.015) {
+      dragRef.current = null;
+      setDragFlip(null);
+      return;
+    }
+
+    if (drag.moved) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => { suppressClickRef.current = false; }, 180);
+    }
+
+    if (shouldCommit && soundEnabled) playPageFlipAudio();
+    setDragFlip({
+      direction: drag.direction,
+      targetIndex: drag.targetIndex,
+      progress: shouldCommit ? 1 : 0,
+      settling: true
+    });
+    dragRef.current = null;
+
+    window.setTimeout(() => {
+      if (shouldCommit) setSpreadIndex(drag.targetIndex);
+      setDragFlip(null);
+    }, 300);
+  };
+
+  const cancelPageDrag = (e) => finishPageDrag(e, true);
+
+  const zoomIn = () => setZoomLevel((z) => Math.min(2, +(z + 0.25).toFixed(2)));
+  const zoomOut = () => setZoomLevel((z) => Math.max(0.75, +(z - 0.25).toFixed(2)));
+  const resetZoom = () => setZoomLevel(1);
+
+  const activeFlipState = dragFlip
+    ? { direction: dragFlip.direction, fromSpread: spreadIndex, toSpread: dragFlip.targetIndex }
+    : flipState;
+  const flipActive = isFlipping || !!dragFlip;
+  const fromSpreadObj = activeFlipState ? spreads[activeFlipState.fromSpread] : currentSpread;
+  const toSpreadObj = activeFlipState ? spreads[activeFlipState.toSpread] : currentSpread;
+  const dragWave = dragFlip ? Math.sin(Math.PI * dragFlip.progress) : 0;
+  const dragTurningStyle = dragFlip ? {
+    transform: `translateX(${(dragFlip.direction === 'next' ? -26 : 26) * dragFlip.progress}px) rotateY(${(dragFlip.direction === 'next' ? -180 : 180) * dragFlip.progress}deg) translateZ(${52 * dragWave}px) scale(${1 + 0.025 * dragWave}) skewY(${(dragFlip.direction === 'next' ? -1 : 1) * dragWave}deg)`,
+    animation: 'none',
+    transition: dragFlip.settling ? 'transform .28s cubic-bezier(.22,.78,.2,1), box-shadow .28s ease' : 'none',
+    boxShadow: `${(dragFlip.direction === 'next' ? -18 : 18) * dragWave}px ${10 + 26 * dragWave}px ${20 + 48 * dragWave}px rgba(0,0,0,${0.14 + 0.34 * dragWave})`
+  } : undefined;
 
   const totalSpreads = spreads.length;
   const leftStackCount = Math.min(8, spreadIndex + 1);
   const rightStackCount = Math.min(8, totalSpreads - spreadIndex);
 
   return (
-    <main className="preview-page photobook-mode">
+    <main className={`preview-page photobook-mode ${isFullscreen ? 'is-fullscreen' : ''}`}>
       <audio ref={audioRef} loop />
       <header className="preview-header">
         <div>
           <button className="preview-back-btn" onClick={onBack}>
             <ArrowLeft size={18} />
-            <span>{publicMode ? 'Back to Flipora' : 'Back to Editor'}</span>
+            <span>{publicMode ? 'Back to Flipora' : 'Back to Dashboard'}</span>
           </button>
           <div className="preview-album-title">
-            <small>{publicMode ? 'SHARED WEDDING PHOTOBOOK' : 'PHOTOBOOK SPREAD PREVIEW'}</small>
+            <small>{publicMode ? 'REAL 3D DIGITAL PHOTOBOOK' : 'REAL 3D PHOTOBOOK PREVIEW'}</small>
             <b>{album.title}</b>
           </div>
           <span className="photobook-size-tag">📐 {album.sizeName || '12 × 36 inch'}</span>
@@ -3752,11 +6327,11 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
         </div>
       </header>
 
-      {/* 2-Page Photobook Stage */}
+      {/* 2-Page Real 3D Photobook Stage */}
       <section className="photobook-stage">
         <button
           className="viewer-arrow arrow-left"
-          disabled={spreadIndex === 0 || isFlipping}
+          disabled={spreadIndex === 0 || flipActive}
           onClick={goToPrevSpread}
           title="Previous Spread (←)"
           aria-label="Previous Spread"
@@ -3766,8 +6341,6 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
 
         <div
           className="photobook-wrapper"
-          onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; }}
-          onTouchEnd={touchEnd}
         >
           {/* Spread Top Header Meta */}
           <div className="photobook-spread-meta">
@@ -3779,14 +6352,29 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
                 Pages {currentSpread?.leftNum} {currentSpread?.rightNum ? `& ${currentSpread.rightNum}` : ''} of {album.pages.length}
               </span>
             </div>
-
+            {isAutoPlay && (
+              <span className="real3d-autoplay-pill">
+                <span className="autoplay-pulse" /> Auto-playing
+              </span>
+            )}
           </div>
 
-          {/* Hardcover Bound Casing with 2 Facing Pages */}
+          {/* Hardcover Bound Casing with 2 Facing Pages with Zoom transform */}
           <div
-            className={`photobook-casing ${isFlipping ? `is-flipping flip-${flipState?.direction}` : ''}`}
-            style={{ '--leaf-ratio': leafRatio, '--spread-ratio': spreadRatio }}
+            className={`photobook-casing ${isFlipping ? `is-flipping flip-${activeFlipState?.direction}` : ''} ${dragFlip ? `is-dragging drag-${dragFlip.direction}` : ''}`}
+            style={{
+              '--leaf-ratio': leafRatio,
+              '--spread-ratio': spreadRatio,
+              '--drag-shadow': dragWave,
+              transform: zoomLevel !== 1 ? `scale(${zoomLevel})` : undefined,
+              transformOrigin: 'center center',
+              transition: isFlipping ? 'none' : 'transform 0.22s ease'
+            }}
             onClick={onBookClick}
+            onPointerDown={startPageDrag}
+            onPointerMove={movePageDrag}
+            onPointerUp={finishPageDrag}
+            onPointerCancel={cancelPageDrag}
           >
             {/* Paper stack depth on left edge */}
             <div
@@ -3799,8 +6387,8 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
             <div className="photobook-half half-left" title="Click to flip back">
               <div className="photobook-leaf leaf-left">
                 {renderPhotobookLeafContent(
-                  (isFlipping && flipState?.direction === 'prev') ? toSpreadObj?.leftPage : fromSpreadObj?.leftPage,
-                  (isFlipping && flipState?.direction === 'prev') ? toSpreadObj?.leftNum : fromSpreadObj?.leftNum,
+                  (flipActive && activeFlipState?.direction === 'prev') ? toSpreadObj?.leftPage : fromSpreadObj?.leftPage,
+                  (flipActive && activeFlipState?.direction === 'prev') ? toSpreadObj?.leftNum : fromSpreadObj?.leftNum,
                   photosById,
                   album,
                   'left',
@@ -3808,9 +6396,9 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
                 )}
                 <div className="gutter-fold-shadow fold-left" aria-hidden="true" />
                 <div className="leaf-footer footer-left">
-                  <span>Page {(isFlipping && flipState?.direction === 'prev') ? toSpreadObj?.leftNum : fromSpreadObj?.leftNum}</span>
+                  <span>Page {(flipActive && activeFlipState?.direction === 'prev') ? toSpreadObj?.leftNum : fromSpreadObj?.leftNum}</span>
                 </div>
-                {spreadIndex > 0 && !isFlipping && (
+                {spreadIndex > 0 && !flipActive && (
                   <div className="page-curl-corner corner-left" title="Click to flip back">
                     <span className="curl-icon">‹</span>
                   </div>
@@ -3828,20 +6416,20 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
             <div className="photobook-half half-right" title="Click to flip forward">
               <div className="photobook-leaf leaf-right">
                 {renderPhotobookLeafContent(
-                  (isFlipping && flipState?.direction === 'next') ? toSpreadObj?.rightPage : fromSpreadObj?.rightPage,
-                  (isFlipping && flipState?.direction === 'next') ? toSpreadObj?.rightNum : fromSpreadObj?.rightNum,
+                  (flipActive && activeFlipState?.direction === 'next') ? toSpreadObj?.rightPage : fromSpreadObj?.rightPage,
+                  (flipActive && activeFlipState?.direction === 'next') ? toSpreadObj?.rightNum : fromSpreadObj?.rightNum,
                   photosById,
                   album,
                   'right',
                   isWatermark
                 )}
                 <div className="gutter-fold-shadow fold-right" aria-hidden="true" />
-                {((isFlipping && flipState?.direction === 'next') ? toSpreadObj?.rightNum : fromSpreadObj?.rightNum) && (
+                {((flipActive && activeFlipState?.direction === 'next') ? toSpreadObj?.rightNum : fromSpreadObj?.rightNum) && (
                   <div className="leaf-footer footer-right">
-                    <span>Page {(isFlipping && flipState?.direction === 'next') ? toSpreadObj?.rightNum : fromSpreadObj?.rightNum}</span>
+                    <span>Page {(flipActive && activeFlipState?.direction === 'next') ? toSpreadObj?.rightNum : fromSpreadObj?.rightNum}</span>
                   </div>
                 )}
-                {spreadIndex < totalSpreads - 1 && !isFlipping && (
+                {spreadIndex < totalSpreads - 1 && !flipActive && (
                   <div className="page-curl-corner corner-right" title="Click to flip forward">
                     <span className="curl-icon">›</span>
                   </div>
@@ -3856,27 +6444,30 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
               aria-hidden="true"
             />
 
-            {/* 3D Dynamic Turning Leaf (Flips like physical book) */}
-            {isFlipping && flipState && (
-              <div className={`photobook-turning-leaf turning-${flipState.direction}`}>
+            {/* 3D Dynamic Turning Leaf (Flips like physical Real3D book) */}
+            {flipActive && activeFlipState && (
+              <div
+                className={`photobook-turning-leaf turning-${activeFlipState.direction} ${dragFlip ? 'is-dragging' : ''}`}
+                style={dragTurningStyle}
+              >
                 {/* Front Face */}
                 <div className="turning-face face-front">
-                  {flipState.direction === 'next' ? (
+                  {activeFlipState.direction === 'next' ? (
                     renderPhotobookLeafContent(fromSpreadObj?.rightPage, fromSpreadObj?.rightNum, photosById, album, 'right', isWatermark)
                   ) : (
                     renderPhotobookLeafContent(fromSpreadObj?.leftPage, fromSpreadObj?.leftNum, photosById, album, 'left', isWatermark)
                   )}
-                  <div className="turning-dynamic-shadow" />
+                  <div className="turning-dynamic-shadow" style={dragFlip ? { opacity: Math.min(.82, .16 + dragWave * .72) } : undefined} />
                 </div>
 
                 {/* Back Face */}
                 <div className="turning-face face-back">
-                  {flipState.direction === 'next' ? (
+                  {activeFlipState.direction === 'next' ? (
                     renderPhotobookLeafContent(toSpreadObj?.leftPage, toSpreadObj?.leftNum, photosById, album, 'left', isWatermark)
                   ) : (
                     renderPhotobookLeafContent(toSpreadObj?.rightPage, toSpreadObj?.rightNum, photosById, album, 'right', isWatermark)
                   )}
-                  <div className="turning-dynamic-highlight" />
+                  <div className="turning-dynamic-highlight" style={dragFlip ? { opacity: Math.min(.78, .12 + dragWave * .66) } : undefined} />
                 </div>
               </div>
             )}
@@ -3885,7 +6476,7 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
 
         <button
           className="viewer-arrow arrow-right"
-          disabled={spreadIndex >= totalSpreads - 1 || isFlipping}
+          disabled={spreadIndex >= totalSpreads - 1 || flipActive}
           onClick={goToNextSpread}
           title="Next Spread (→)"
           aria-label="Next Spread"
@@ -3894,14 +6485,192 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
         </button>
       </section>
 
-      {isWatermark && (
-        <div className="preview-trial-watermark-bar preview-trial-watermark-below">
-          <span><b>Trial preview</b> · Watermark active</span>
-          <small>Upgrade to remove watermark and enable HD download.</small>
+      {/* Real 3D FlipBook Floating Toolbar Dock */}
+      <div className="real3d-dock">
+        {/* Navigation buttons */}
+        <div className="real3d-group">
+          <button
+            type="button"
+            className="real3d-btn"
+            disabled={spreadIndex === 0 || flipActive}
+            onClick={() => goToSpread(0)}
+            title="First Spread (Home)"
+            aria-label="First Spread"
+          >
+            <SkipBack size={16} />
+          </button>
+          <button
+            type="button"
+            className="real3d-btn"
+            disabled={spreadIndex === 0 || flipActive}
+            onClick={goToPrevSpread}
+            title="Previous Spread (Left Arrow)"
+            aria-label="Previous Spread"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <div className="real3d-counter">
+            <span>Spread</span>
+            <input
+              type="number"
+              min={1}
+              max={totalSpreads}
+              value={spreadIndex + 1}
+              onChange={(e) => {
+                const val = parseInt(e.target.value, 10);
+                if (!isNaN(val) && val >= 1 && val <= totalSpreads) {
+                  goToSpread(val - 1);
+                }
+              }}
+              title="Jump to Spread Number"
+            />
+            <span>/ {totalSpreads}</span>
+          </div>
+          <button
+            type="button"
+            className="real3d-btn"
+            disabled={spreadIndex >= totalSpreads - 1 || flipActive}
+            onClick={goToNextSpread}
+            title="Next Spread (Right Arrow)"
+            aria-label="Next Spread"
+          >
+            <ChevronRight size={18} />
+          </button>
+          <button
+            type="button"
+            className="real3d-btn"
+            disabled={spreadIndex >= totalSpreads - 1 || flipActive}
+            onClick={() => goToSpread(totalSpreads - 1)}
+            title="Last Spread (End)"
+            aria-label="Last Spread"
+          >
+            <SkipForward size={16} />
+          </button>
         </div>
+
+        <div className="real3d-divider" />
+
+        {/* Feature toggles: Slideshow & Thumbnails */}
+        <div className="real3d-group">
+          <button
+            type="button"
+            className={`real3d-btn ${isAutoPlay ? 'active' : ''}`}
+            onClick={() => setIsAutoPlay((v) => !v)}
+            title={isAutoPlay ? 'Pause Autoplay' : 'Start Autoplay Slideshow'}
+          >
+            {isAutoPlay ? <Pause size={16} /> : <Play size={16} />}
+            <span className="real3d-btn-label">{isAutoPlay ? 'Playing' : 'Autoplay'}</span>
+          </button>
+          <button
+            type="button"
+            className={`real3d-btn ${showThumbnails ? 'active' : ''}`}
+            onClick={() => setShowThumbnails((v) => !v)}
+            title="Toggle Thumbnails Strip"
+          >
+            <LayoutGrid size={16} />
+            <span className="real3d-btn-label">Thumbnails</span>
+          </button>
+        </div>
+
+        <div className="real3d-divider" />
+
+        {/* Zoom, Audio & Fullscreen */}
+        <div className="real3d-group">
+          <button
+            type="button"
+            className="real3d-btn"
+            onClick={zoomOut}
+            disabled={zoomLevel <= 0.75}
+            title="Zoom Out (-)"
+          >
+            <ZoomOut size={16} />
+          </button>
+          <button
+            type="button"
+            className="real3d-btn real3d-zoom-badge"
+            onClick={resetZoom}
+            title={`Reset Zoom (${Math.round(zoomLevel * 100)}%)`}
+          >
+            {Math.round(zoomLevel * 100)}%
+          </button>
+          <button
+            type="button"
+            className="real3d-btn"
+            onClick={zoomIn}
+            disabled={zoomLevel >= 2}
+            title="Zoom In (+)"
+          >
+            <ZoomIn size={16} />
+          </button>
+          <button
+            type="button"
+            className={`real3d-btn ${soundEnabled ? 'active' : ''}`}
+            onClick={() => setSoundEnabled((v) => !v)}
+            title={soundEnabled ? 'Mute Flip Audio' : 'Unmute Flip Audio'}
+          >
+            {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
+          <button
+            type="button"
+            className="real3d-btn"
+            onClick={toggleFullscreen}
+            title="Toggle Fullscreen (F)"
+          >
+            <Maximize2 size={16} />
+          </button>
+        </div>
+      </div>
+
+      {/* Real 3D Thumbnails Drawer */}
+      {showThumbnails && (
+        <aside className="real3d-thumbnails-tray" aria-label="Spread Thumbnails">
+          <div className="real3d-thumbnails-header">
+            <span>Spread Thumbnails ({totalSpreads} Spreads)</span>
+            <button
+              type="button"
+              className="real3d-thumbnails-close"
+              onClick={() => setShowThumbnails(false)}
+              title="Close Thumbnails"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div className="real3d-thumbnails-scroll">
+            {spreads.map((s, idx) => (
+              <button
+                type="button"
+                key={idx}
+                className={`real3d-thumb-card ${idx === spreadIndex ? 'active' : ''}`}
+                onClick={() => goToSpread(idx)}
+                title={`Go to Spread ${idx + 1}`}
+              >
+                <div className="real3d-thumb-preview">
+                  <div className="thumb-mini-leaf">
+                    {s.leftPage?.slots?.[0] && photosById[s.leftPage.slots[0]] ? (
+                      <img src={photosById[s.leftPage.slots[0]].src} alt="" />
+                    ) : (
+                      <div className="thumb-mini-placeholder">P.{s.leftNum}</div>
+                    )}
+                  </div>
+                  <div className="thumb-mini-leaf">
+                    {s.rightPage?.slots?.[0] && photosById[s.rightPage.slots[0]] ? (
+                      <img src={photosById[s.rightPage.slots[0]].src} alt="" />
+                    ) : (
+                      <div className="thumb-mini-placeholder">{s.rightNum ? `P.${s.rightNum}` : 'End'}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="real3d-thumb-meta">
+                  <b>Spread {idx + 1}</b>
+                  <small>Pages {s.leftNum}{s.rightNum ? `-${s.rightNum}` : ''}</small>
+                </div>
+              </button>
+            ))}
+          </div>
+        </aside>
       )}
 
-      {/* Spread dots navigation */}
+      {/* Spread dots navigation (subtle indicator) */}
       <div className="photobook-spread-dots">
         {spreads.map((s, idx) => (
           <button
@@ -3958,7 +6727,12 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
 }
 
 function PublicShareView({ slug, onExit }) {
-  const [album, setAlbum] = useState(null); const [loading, setLoading] = useState(true);
+  const [album, setAlbum] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [pwInput, setPwInput] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [unlocked, setUnlocked] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -3969,50 +6743,53 @@ function PublicShareView({ slug, onExit }) {
       }
       if (!found) found = await dbGet(`${PUBLIC_PREFIX}${slug}`);
       if (!cancelled) setAlbum(found ? normalizeAlbum(found) : null);
-    })().finally(() => { if (!cancelled) setLoading(false) });
-    return () => { cancelled = true };
+    })().finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [slug]);
+
   if (loading) return <div className="loading">Opening shared album…</div>;
   if (!album) return <main className="share-not-found"><BookOpen size={52} /><h1>Album not found</h1><p>This share link is invalid, unpublished, or no longer available.</p><button className="primary" onClick={onExit}>Back to Flipora</button></main>;
-  return <Preview album={album} publicMode onBack={onExit} onPublish={() => { }} />;
+
+  if (album.clientPassword && !unlocked) {
+    return (
+      <main className="efs-pw-gate">
+        <form className="efs-pw-card" onSubmit={(e) => {
+          e.preventDefault();
+          if (pwInput.trim() === album.clientPassword) { setUnlocked(true); setPwError(''); }
+          else setPwError('Incorrect password. Please try again.');
+        }}>
+          <div className="efs-pw-ico"><Lock size={24} /></div>
+          <h1>{album.title || 'Private Album'}</h1>
+          <p>Enter the client password shared by your studio to unlock this 3D album.</p>
+          <input type="password" value={pwInput} onChange={(e) => { setPwInput(e.target.value); setPwError(''); }} placeholder="Enter client password" autoFocus />
+          {pwError && <small className="efs-pw-err">{pwError}</small>}
+          <button type="submit" className="efs-btn-purple lg" style={{ width: '100%' }}>Unlock 3D Album</button>
+          <button type="button" className="efs-pw-back" onClick={onExit}>Back to Flipora</button>
+        </form>
+      </main>
+    );
+  }
+
+  return <StudioLivePreviewModal album={album} presetTracks={getPresetAudioTracks()} onClose={onExit} />;
 }
+
 
 function PlanModal({ current, usedPages, onClose, onSelect }) {
   return (
-    <Modal title="Choose Your Plan" onClose={onClose} wide>
-      <div className="plan-grid modal-plan-grid">
-        {PLANS.map((p) => {
-          const isCurrent = current?.id === p.id;
-          return (
-            <article className={`plan-card ${isCurrent ? 'current' : ''} ${p.popular ? 'popular' : ''} ${p.vip ? 'vip' : ''}`} key={p.id}>
-              {p.popular && <span className="p-badge popular">★ Most Popular</span>}
-              {p.vip && <span className="p-badge vip">★ Best Value</span>}
-              <small className="plan-card-name">{p.name}</small>
-              <div className="plan-card-duration">⏱️ Duration: <b>{p.duration}</b></div>
-              <h2 className="plan-card-price">{planPrice(p)}</h2>
-              <p className="plan-card-desc">{p.description}</p>
-              <ul className="plan-card-features">
-                <li><Check size={14} /> <b>{p.albums}</b> Album{p.albums > 1 ? 's' : ''}</li>
-                <li><Check size={14} /> <b>{p.photos}</b> Photos storage</li>
-                <li><Check size={14} /> {p.watermark ? 'Watermark preview' : 'No watermark preview'}</li>
-                <li><Check size={14} /> {p.hdDownload ? 'HD PDF download' : 'Preview only'}</li>
-                {p.vip && <li><Check size={14} /> <b>Priority support</b></li>}
-              </ul>
-              <button
-                className={`plan-card-btn ${isCurrent ? 'btn-current' : 'btn-select'}`}
-                disabled={isCurrent}
-                onClick={() => onSelect(p.id)}
-              >
-                {isCurrent ? 'Current Plan' : 'Select Plan'}
-              </button>
-            </article>
-          );
-        })}
+    <div className="flipora-modal-backdrop" onClick={onClose}>
+      <div className="flipora-plan-modal-container" onClick={(e) => e.stopPropagation()}>
+        <ChoosePlanContent
+          current={current}
+          usedPages={usedPages}
+          onClose={onClose}
+          onSelect={onSelect}
+          isModal={true}
+        />
       </div>
-      <p className="modal-note">Selecting a plan will immediately update your album and photo limits.</p>
-    </Modal>
+    </div>
   );
 }
+
 
 function Modal({ title, onClose, children, wide = false }) { return <div className="modal-backdrop" onMouseDown={onClose}><section className={`modal ${wide ? 'wide' : ''}`} onMouseDown={(e) => e.stopPropagation()}><div className="modal-head"><h3>{title}</h3><button className="icon-btn" onClick={onClose}><X /></button></div>{children}</section></div>; }
 
