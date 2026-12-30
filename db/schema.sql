@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  plan TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'starter', 'plus', 'unlimited')),
+  plan TEXT NOT NULL DEFAULT 'single' CHECK (plan IN ('free', 'trial', 'single', 'starter', 'pro', 'monthly', 'plus', 'business', 'yearly', 'unlimited')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

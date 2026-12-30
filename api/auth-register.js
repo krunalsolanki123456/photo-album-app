@@ -11,7 +11,8 @@ async function handler(request) {
     const name = String(body?.name || '').trim();
     const email = String(body?.email || '').trim().toLowerCase();
     const password = String(body?.password || '');
-    const plan = ['free', 'starter', 'plus', 'unlimited'].includes(body?.plan) ? body.plan : 'free';
+    const VALID_PLANS = ['free', 'trial', 'single', 'starter', 'pro', 'monthly', 'plus', 'business', 'yearly', 'unlimited'];
+    const plan = VALID_PLANS.includes(body?.plan) ? body.plan : 'single';
     if (!name) throw Object.assign(new Error('Please enter your name.'), { status: 400 });
     if (!email || !email.includes('@')) throw Object.assign(new Error('Please enter a valid email address.'), { status: 400 });
     if (password.length < 6) throw Object.assign(new Error('Password must be at least 6 characters.'), { status: 400 });

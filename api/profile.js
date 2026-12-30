@@ -12,7 +12,8 @@ async function handler(request) {
     const values = [];
     if (body?.plan != null) {
       const plan = String(body.plan || '');
-      if (!['free', 'starter', 'plus', 'unlimited'].includes(plan)) {
+      const VALID_PLANS = ['free', 'trial', 'single', 'starter', 'pro', 'monthly', 'plus', 'business', 'yearly', 'unlimited'];
+      if (!VALID_PLANS.includes(plan)) {
         throw Object.assign(new Error('Invalid plan.'), { status: 400 });
       }
       values.push(plan);
