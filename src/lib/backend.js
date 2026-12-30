@@ -110,7 +110,7 @@ async function uploadDataUrlToDb(albumId, mediaId, dataUrl) {
   if (dataUrl.length > 4_300_000) {
     throw new Error('One uploaded file (e.g. a large MP3 > 3 MB) exceeds the free upload size limit. Please use a smaller file or a built-in music track.');
   }
-  const data = await api('/api/media-db', {
+  const data = await api('/api/media', {
     method: 'POST',
     body: JSON.stringify({ albumId, mediaId, dataUrl }),
     timeout: 30000,
