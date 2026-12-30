@@ -1633,6 +1633,21 @@ function AuthScreen({ onAuthenticated, initialMode = 'login', initialPlan = 'fre
   </div>;
 }
 
+const getShareSlugFromUrl = () => {
+  const hash = location.hash || '';
+  if (hash.startsWith('#/share/')) return decodeURIComponent(hash.replace('#/share/', '').split(/[?#]/)[0]);
+  const p = location.pathname || '';
+  if (p.startsWith('/share/')) return decodeURIComponent(p.replace('/share/', '').split('/')[0]);
+  return '';
+};
+const getStudioHandleFromUrl = () => {
+  const hash = location.hash || '';
+  if (hash.startsWith('#/studio/')) return decodeURIComponent(hash.replace('#/studio/', '').split(/[?#]/)[0]);
+  const p = location.pathname || '';
+  if (p.startsWith('/studio/')) return decodeURIComponent(p.replace('/studio/', '').split('/')[0]);
+  return '';
+};
+
 function App() {
   const initialResetToken = location.hash.startsWith('#/reset/') ? decodeURIComponent(location.hash.replace('#/reset/', '')) : '';
   const [session, setSession] = useState(() => {
@@ -1649,7 +1664,8 @@ function App() {
   });
   const [authPlan, setAuthPlan] = useState('monthly');
   const [resetToken, setResetToken] = useState(initialResetToken);
-  const [shareSlug, setShareSlug] = useState(() => location.hash.startsWith('#/share/') ? location.hash.replace('#/share/', '') : '');
+  const [shareSlug, setShareSlug] = useState(getShareSlugFromUrl);
+  const [studioHandle, setStudioHandle] = useState(getStudioHandleFromUrl);
 
   useEffect(() => {
     if (import.meta.env.DEV && !isBackendConfigured) {
@@ -1660,9 +1676,11 @@ function App() {
   useEffect(() => {
     const h = () => {
       const hash = location.hash || '';
-      const shared = hash.startsWith('#/share/') ? hash.replace('#/share/', '') : '';
+      const shared = getShareSlugFromUrl();
+      const studio = getStudioHandleFromUrl();
       const reset = hash.startsWith('#/reset/') ? decodeURIComponent(hash.replace('#/reset/', '')) : '';
       setShareSlug(shared);
+      setStudioHandle(studio);
       setResetToken(reset);
       if (reset) {
         setSession(null);
@@ -1676,12 +1694,16 @@ function App() {
         setPublicView('register');
       } else if (hash === '#/dashboard' || hash.startsWith('#/workspace')) {
         setPublicView('dashboard');
-      } else if (!shared && (hash === '' || hash === '#/' || hash === '#/home')) {
+      } else if (!shared && !studio && (hash === '' || hash === '#/' || hash === '#/home')) {
         setPublicView('home');
       }
     };
     window.addEventListener('hashchange', h);
-    return () => window.removeEventListener('hashchange', h);
+    window.addEventListener('popstate', h);
+    return () => {
+      window.removeEventListener('hashchange', h);
+      window.removeEventListener('popstate', h);
+    };
   }, []);
 
   useEffect(() => {
@@ -1711,7 +1733,16 @@ function App() {
     };
   }, [resetToken]);
 
-  if (shareSlug) return <PublicShareView slug={shareSlug} onExit={() => { location.hash = ''; setShareSlug('') }} />;
+  const exitPublicRoute = () => {
+    if (location.pathname !== '/') history.replaceState(null, '', '/');
+    location.hash = '';
+    setShareSlug('');
+    setStudioHandle('');
+    setPublicView('home');
+  };
+
+  if (shareSlug) return <PublicShareView slug={shareSlug} onExit={exitPublicRoute} />;
+  if (studioHandle) return <PublicStudioView handle={studioHandle} currentUser={session} onExit={exitPublicRoute} />;
   if (!authReady) return <div className="loading">Connecting Flipora…</div>;
 
   const onAuthenticated = (user) => {
@@ -6771,6 +6802,147 @@ function PublicShareView({ slug, onExit }) {
   }
 
   return <StudioLivePreviewModal album={album} presetTracks={getPresetAudioTracks()} onClose={onExit} />;
+}
+
+function PublicStudioView({ handle, currentUser, onExit }) {
+  const [albums, setAlbums] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [studioName, setStudioName] = useState(handle);
+  const [activeAlbum, setActiveAlbum] = useState(null);
+  const [pwInput, setPwInput] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [unlockedId, setUnlockedId] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const targetHandle = String(handle || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const slugify = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 14);
+      const users = readUsers();
+      const matchedUser =
+        users.find((u) => slugify(u?.name) === targetHandle) ||
+        (currentUser && slugify(currentUser.name) === targetHandle ? currentUser : null);
+
+      let list = [];
+      if (matchedUser) {
+        if (!cancelled) setStudioName(matchedUser.name || handle);
+        const saved = await dbGet(`${USER_ALBUMS_PREFIX}${matchedUser.id}`).catch(() => []);
+        if (Array.isArray(saved)) {
+          list = saved.map(normalizeAlbum).filter((a) => a.shareSlug || a.isPublicFeatured);
+        }
+      }
+      if (!cancelled) {
+        setAlbums(list);
+        setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [handle, currentUser]);
+
+  if (loading) return <div className="loading">Opening studio showcase…</div>;
+
+  if (activeAlbum) {
+    if (activeAlbum.clientPassword && unlockedId !== activeAlbum.id) {
+      return (
+        <main className="efs-pw-gate">
+          <form className="efs-pw-card" onSubmit={(e) => {
+            e.preventDefault();
+            if (pwInput.trim() === activeAlbum.clientPassword) { setUnlockedId(activeAlbum.id); setPwError(''); }
+            else setPwError('Incorrect password. Please try again.');
+          }}>
+            <div className="efs-pw-ico"><Lock size={24} /></div>
+            <h1>{activeAlbum.title || 'Private Album'}</h1>
+            <p>Enter the client password shared by this studio to unlock this 3D album.</p>
+            <input type="password" value={pwInput} onChange={(e) => { setPwInput(e.target.value); setPwError(''); }} placeholder="Enter client password" autoFocus />
+            {pwError && <small className="efs-pw-err">{pwError}</small>}
+            <button type="submit" className="efs-btn-purple lg" style={{ width: '100%' }}>Unlock 3D Album</button>
+            <button type="button" className="efs-pw-back" onClick={() => { setActiveAlbum(null); setPwInput(''); setPwError(''); }}>Back to Studio</button>
+          </form>
+        </main>
+      );
+    }
+    return <StudioLivePreviewModal album={activeAlbum} presetTracks={getPresetAudioTracks()} onClose={() => { setActiveAlbum(null); setPwInput(''); setPwError(''); }} />;
+  }
+
+  return (
+    <div className="efs-shell" style={{ minHeight: '100vh' }}>
+      <header className="efs-topbar">
+        <div className="efs-top-left">
+          <button type="button" className="efs-brand" onClick={onExit} aria-label="Flipora Home">
+            <img src="/assets/brand/flipora-logo.png" alt="Flipora" className="efs-brand-logo" />
+          </button>
+        </div>
+        <div className="efs-top-right">
+          <button type="button" className="efs-btn-outline" onClick={onExit}>
+            <ArrowLeft size={14} /> Home
+          </button>
+        </div>
+      </header>
+
+      <main className="efs-main" style={{ maxWidth: 1120, margin: '0 auto' }}>
+        <div className="efs-welcome-row" style={{ marginBottom: 26 }}>
+          <small style={{ color: '#e2b86d', fontWeight: 800, letterSpacing: '0.16em', fontSize: 11 }}>STUDIO SHOWCASE · /studio/{handle}</small>
+          <h1 style={{ marginTop: 6 }}>{studioName}</h1>
+          <p style={{ color: '#9aa4b6', margin: '6px 0 0', fontSize: 15 }}>
+            Browse live 3D digital photo albums. Click any cover to flip through with music.
+          </p>
+        </div>
+
+        {albums.length === 0 ? (
+          <section className="efs-empty-hero">
+            <div className="efs-empty-orb"><BookOpen size={24} /></div>
+            <h3>No public albums found on this device yet</h3>
+            <p>
+              To show <b>/studio/{handle}</b> live on every phone &amp; visitor browser, make sure your albums are published with a Live Link (and Vercel backend database is connected for cross-device sharing).
+            </p>
+            <div className="efs-empty-actions">
+              <button type="button" className="efs-btn-purple lg" onClick={onExit}>Back to Flipora Home</button>
+            </div>
+          </section>
+        ) : (
+          <section className="efs-album-grid">
+            {albums.map((a) => {
+              const coverSrc = a.cover || a.photos?.[0]?.src || '';
+              return (
+                <article key={a.id} className="efs-album-card" onClick={() => setActiveAlbum(a)} style={{ cursor: 'pointer' }}>
+                  <div className="efs-ac-media">
+                    {coverSrc && (
+                      <img
+                        src={coverSrc}
+                        alt={a.title}
+                        className="efs-ac-fg"
+                        onLoad={(e) => {
+                          const img = e.currentTarget;
+                          if (img.naturalWidth && img.naturalHeight && img.parentElement) {
+                            img.parentElement.style.aspectRatio = Math.max(0.66, Math.min(1.85, img.naturalWidth / img.naturalHeight)).toFixed(3);
+                          }
+                        }}
+                      />
+                    )}
+                    <div className="efs-ac-badges">
+                      <span className="efs-ac-size">{a.sizeStyle || '12×36'}</span>
+                      <span className="efs-ac-status live">{a.clientPassword ? '🔒 PRIVATE' : '● LIVE'}</span>
+                    </div>
+                  </div>
+                  <div className="efs-ac-body">
+                    <div className="efs-ac-head">
+                      <div>
+                        <small style={{ color: '#e2b86d' }}>{a.eventType || 'ALBUM'}</small>
+                        <h3>{a.title || 'Untitled Album'}</h3>
+                      </div>
+                    </div>
+                    <div className="efs-ac-actions">
+                      <button type="button" className="primary"><Eye size={13} /> Open 3D Album</button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        )}
+      </main>
+    </div>
+  );
 }
 
 

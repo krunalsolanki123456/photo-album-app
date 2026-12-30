@@ -163,7 +163,16 @@ export function EventFoldDashboard({
 }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('ALL');
-  const [publicProfile, setPublicProfile] = useState(false);
+  const [publicProfile, setPublicProfile] = useState(() => {
+    try { return localStorage.getItem(`flipora_public_profile:${user?.id || 'default'}`) === 'true'; } catch { return false; }
+  });
+  const togglePublicProfile = () => {
+    setPublicProfile((prev) => {
+      const next = !prev;
+      try { localStorage.setItem(`flipora_public_profile:${user?.id || 'default'}`, String(next)); } catch {}
+      return next;
+    });
+  };
   const [copiedId, setCopiedId] = useState('');
   const [musicAlbumId, setMusicAlbumId] = useState('');
   const [shareAlbumId, setShareAlbumId] = useState('');
@@ -394,14 +403,14 @@ export function EventFoldDashboard({
             <button
               type="button"
               className={`efs-toggle-pill ${publicProfile ? 'is-on' : ''}`}
-              onClick={() => setPublicProfile((v) => !v)}
+              onClick={togglePublicProfile}
             >
               {publicProfile ? 'LIVE ON' : 'PRIVATE OFF'} <i />
             </button>
             <button
               type="button"
               className="efs-pub-btn"
-              onClick={() => copyLink(`${location.origin}${location.pathname}#/studio/${handle}`, 'profile')}
+              onClick={() => copyLink(`${location.origin}/studio/${handle}`, 'profile')}
             >
               <Copy size={13} /> {copiedId === 'profile' ? 'Copied' : 'Copy Link'}
             </button>
