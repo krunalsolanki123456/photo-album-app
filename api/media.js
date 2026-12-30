@@ -50,12 +50,53 @@ async function handleDbMedia(request, url) {
     const decoded = decodeDataUrl(row.data_url);
     if (!decoded) return new Response('Invalid media', { status: 500 });
 
+    const mime = row.content_type || decoded.contentType;
+    const totalLen = decoded.buf.length;
+    const cacheCtrl = isPublic ? 'public, max-age=31536000, immutable' : 'private, max-age=3600';
+    const rangeHeader = request.headers.get('range');
+
+    // Support Range requests (206 Partial Content) for smooth MP3/audio streaming on mobile & desktop
+    // and automatically cap chunks under Vercel's 4.5 MB response limit for large audio files.
+    const MAX_CHUNK = 3_500_000;
+    if (rangeHeader || totalLen > MAX_CHUNK) {
+      let start = 0;
+      let end = Math.min(totalLen - 1, MAX_CHUNK - 1);
+      if (rangeHeader) {
+        const m = rangeHeader.match(/bytes=(\d*)-(\d*)/);
+        if (m) {
+          start = m[1] ? Number(m[1]) : 0;
+          const reqEnd = m[2] ? Number(m[2]) : totalLen - 1;
+          end = Math.min(totalLen - 1, reqEnd, start + MAX_CHUNK - 1);
+        }
+      }
+      if (start >= totalLen || start > end) {
+        return new Response(null, {
+          status: 416,
+          headers: { 'Content-Range': `bytes */${totalLen}` },
+        });
+      }
+      const slice = decoded.buf.subarray(start, end + 1);
+      return new Response(slice, {
+        status: 206,
+        headers: {
+          'Content-Type': mime,
+          'Content-Length': String(slice.length),
+          'Content-Range': `bytes ${start}-${end}/${totalLen}`,
+          'Accept-Ranges': 'bytes',
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': cacheCtrl,
+        },
+      });
+    }
+
     return new Response(decoded.buf, {
       status: 200,
       headers: {
-        'Content-Type': row.content_type || decoded.contentType,
+        'Content-Type': mime,
+        'Content-Length': String(totalLen),
+        'Accept-Ranges': 'bytes',
         'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': isPublic ? 'public, max-age=31536000, immutable' : 'private, max-age=3600',
+        'Cache-Control': cacheCtrl,
       },
     });
   }
@@ -69,25 +110,42 @@ async function handleDbMedia(request, url) {
     return json({ ok: true });
   }
 
-  // POST: Idempotent upsert (album_id, media_id) — zero duplicate files ever!
+  // POST: Idempotent upsert (album_id, media_id) with optional sequential chunking for large MP3s (> 3 MB)
   const body = await readJson(request);
   const albumId = String(body?.albumId || '').trim();
   const mediaId = String(body?.mediaId || '').trim();
-  const dataUrl = String(body?.dataUrl || '');
-  if (!albumId || !mediaId || !dataUrl.startsWith('data:')) {
+  const chunkIndex = Number(body?.chunkIndex || 0);
+  const dataUrl = String(body?.dataUrl ?? body?.chunk ?? '');
+  if (!albumId || !mediaId || !dataUrl) {
     throw Object.assign(new Error('Invalid media payload.'), { status: 400 });
   }
-  const contentType = (dataUrl.match(/^data:([^;,]+)/) || [])[1] || 'application/octet-stream';
 
-  await sql(
-    `INSERT INTO album_media (album_id, media_id, user_id, content_type, data_url)
-     VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (album_id, media_id) DO UPDATE SET
-       content_type = EXCLUDED.content_type,
-       data_url = EXCLUDED.data_url
-     WHERE album_media.user_id = EXCLUDED.user_id`,
-    [albumId, mediaId, session.id, contentType, dataUrl]
-  );
+  if (chunkIndex === 0) {
+    if (!dataUrl.startsWith('data:')) {
+      throw Object.assign(new Error('Invalid media data URL.'), { status: 400 });
+    }
+    const contentType = (dataUrl.match(/^data:([^;,]+)/) || [])[1] || 'application/octet-stream';
+    await sql(
+      `INSERT INTO album_media (album_id, media_id, user_id, content_type, data_url)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (album_id, media_id) DO UPDATE SET
+         content_type = EXCLUDED.content_type,
+         data_url = EXCLUDED.data_url
+       WHERE album_media.user_id = EXCLUDED.user_id`,
+      [albumId, mediaId, session.id, contentType, dataUrl]
+    );
+  } else {
+    const updated = await sql(
+      `UPDATE album_media
+       SET data_url = data_url || $1
+       WHERE album_id = $2 AND media_id = $3 AND user_id = $4
+       RETURNING media_id`,
+      [dataUrl, albumId, mediaId, session.id]
+    );
+    if (!updated.length) {
+      throw Object.assign(new Error('Media chunk upload failed — initial chunk missing.'), { status: 400 });
+    }
+  }
 
   const mediaUrl = `/api/media?albumId=${encodeURIComponent(albumId)}&id=${encodeURIComponent(mediaId)}`;
   return json({ ok: true, url: mediaUrl, storagePath: `db:${albumId}:${mediaId}` });

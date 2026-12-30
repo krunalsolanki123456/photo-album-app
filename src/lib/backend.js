@@ -106,16 +106,32 @@ async function uploadDataUrlToDb(albumId, mediaId, dataUrl) {
   if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
     return { src: dataUrl, storagePath: '' };
   }
-  // Protect against Vercel's 4.5 MB request body limit (~3.2 MB raw = ~4.3 MB base64)
-  if (dataUrl.length > 4_300_000) {
-    throw new Error('One uploaded file (e.g. a large MP3 > 3 MB) exceeds the free upload size limit. Please use a smaller file or a built-in music track.');
+  // Safety cap: ~20 MB raw (~27M base64 chars)
+  if (dataUrl.length > 28_000_000) {
+    throw new Error('This file is larger than 20 MB. Please use a smaller audio/image file.');
   }
-  const data = await api('/api/media', {
-    method: 'POST',
-    body: JSON.stringify({ albumId, mediaId, dataUrl }),
-    timeout: 30000,
-  });
-  return { src: data.url, storagePath: data.storagePath };
+  // Chunk large files (> 2.5 MB base64) to stay well under Vercel's 4.5 MB request body limit
+  const CHUNK_SIZE = 2_500_000;
+  if (dataUrl.length <= CHUNK_SIZE) {
+    const data = await api('/api/media', {
+      method: 'POST',
+      body: JSON.stringify({ albumId, mediaId, chunkIndex: 0, dataUrl }),
+      timeout: 30000,
+    });
+    return { src: data.url, storagePath: data.storagePath };
+  }
+
+  let lastData = null;
+  const totalChunks = Math.ceil(dataUrl.length / CHUNK_SIZE);
+  for (let i = 0; i < totalChunks; i += 1) {
+    const chunk = dataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+    lastData = await api('/api/media', {
+      method: 'POST',
+      body: JSON.stringify({ albumId, mediaId, chunkIndex: i, chunk }),
+      timeout: 30000,
+    });
+  }
+  return { src: lastData.url, storagePath: lastData.storagePath };
 }
 
 async function hydrateAlbumMediaToDb(album, onProgress) {
