@@ -18,8 +18,8 @@ function toRow(userId, album) {
 }
 
 function mediaPaths(album) {
-  const photos = (album?.photos || []).map((p) => p.storagePath).filter(Boolean);
-  const music = (album?.musicLibrary || []).map((m) => m.storagePath).filter(Boolean);
+  const photos = (album?.photos || []).map((p) => p.storagePath).filter((p) => p && !String(p).startsWith('db:'));
+  const music = (album?.musicLibrary || []).map((m) => m.storagePath).filter((p) => p && !String(p).startsWith('db:'));
   return [...new Set([...photos, ...music])];
 }
 
@@ -38,6 +38,7 @@ async function handler(request) {
       const id = new URL(request.url).searchParams.get('id');
       if (!id) throw Object.assign(new Error('Album id missing.'), { status: 400 });
       const rows = await sql('DELETE FROM albums WHERE id = $1 AND user_id = $2 RETURNING data', [id, session.id]);
+      await sql('DELETE FROM album_media WHERE album_id = $1 AND user_id = $2', [id, session.id]).catch(() => {});
       if (rows[0]?.data) {
         const paths = mediaPaths(rows[0].data);
         if (paths.length) await del(paths).catch((err) => console.error('Blob cleanup failed:', err));

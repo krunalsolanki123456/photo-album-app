@@ -52,6 +52,18 @@ async function ensureSchema(sql) {
   await sql`CREATE INDEX IF NOT EXISTS albums_user_id_idx ON albums(user_id)`;
   await sql`CREATE INDEX IF NOT EXISTS albums_share_slug_idx ON albums(share_slug)`;
   await sql`CREATE INDEX IF NOT EXISTS albums_status_idx ON albums(status)`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS album_media (
+      album_id TEXT NOT NULL,
+      media_id TEXT NOT NULL,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+      data_url TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (album_id, media_id)
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS album_media_album_idx ON album_media(album_id)`;
 }
 
 export function getDb() {

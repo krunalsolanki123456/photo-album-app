@@ -102,30 +102,27 @@ export async function saveAlbumBackend(_userId, album) {
   });
 }
 
-function dataUrlToFile(dataUrl, baseName = 'file') {
-  const [meta, b64] = String(dataUrl || '').split(',');
-  const mime = (meta?.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
-  const ext = (mime.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace('mpeg', 'mp3').replace(/[^a-z0-9]/gi, '').slice(0, 6) || 'bin';
-  const bin = atob(b64 || '');
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-  const safeBase = cleanFileName(baseName).replace(/\.[a-z0-9]+$/i, '');
-  return new File([bytes], `${safeBase || 'media'}.${ext}`, { type: mime });
+async function uploadDataUrlToDb(albumId, mediaId, dataUrl) {
+  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
+    return { src: dataUrl, storagePath: '' };
+  }
+  // Protect against Vercel's 4.5 MB request body limit (~3.2 MB raw = ~4.3 MB base64)
+  if (dataUrl.length > 4_300_000) {
+    throw new Error('One uploaded file (e.g. a large MP3 > 3 MB) exceeds the free upload size limit. Please use a smaller file or a built-in music track.');
+  }
+  const data = await api('/api/media-db', {
+    method: 'POST',
+    body: JSON.stringify({ albumId, mediaId, dataUrl }),
+    timeout: 30000,
+  });
+  return { src: data.url, storagePath: data.storagePath };
 }
 
-async function uploadDataUrlIfNeeded(userId, albumId, src, name, kind = 'photos') {
-  if (!src || typeof src !== 'string' || !src.startsWith('data:')) return { src, storagePath: '' };
-  const file = dataUrlToFile(src, name || (kind === 'audio' ? 'track' : 'photo'));
-  const uploaded = await uploadAlbumMediaBackend({ userId, albumId, file, kind });
-  return { src: uploaded.url, storagePath: uploaded.path };
-}
-
-async function hydrateAlbumMediaToBlob(userId, album, onProgress) {
-  if (!userId || !album?.id) return album;
+async function hydrateAlbumMediaToDb(album, onProgress) {
+  if (!album?.id) return album;
   const tasks = [];
   const srcToUrl = new Map();
 
-  // Deduplicate cover/backCover uploads against photos list
   const photoItems = (album.photos || []).map((p, i) => ({ idx: i, p }));
   const dataPhotos = photoItems.filter(({ p }) => p?.src && p.src.startsWith('data:'));
   const uniqueCover = album.cover && album.cover.startsWith('data:') && !dataPhotos.some(({ p }) => p.src === album.cover);
@@ -143,7 +140,8 @@ async function hydrateAlbumMediaToBlob(userId, album, onProgress) {
   const photos = [...(album.photos || [])];
   dataPhotos.forEach(({ idx, p }) => {
     tasks.push(async () => {
-      const up = await uploadDataUrlIfNeeded(userId, album.id, p.src, p.name || `photo-${idx + 1}`, 'photos');
+      const mediaId = cleanFileName(p.id || `photo-${idx + 1}`);
+      const up = await uploadDataUrlToDb(album.id, mediaId, p.src);
       srcToUrl.set(p.src, up.src);
       photos[idx] = { ...p, src: up.src, storagePath: up.storagePath };
       tick('Uploading photos');
@@ -153,7 +151,7 @@ async function hydrateAlbumMediaToBlob(userId, album, onProgress) {
   let cover = album.cover || '';
   if (uniqueCover) {
     tasks.push(async () => {
-      const up = await uploadDataUrlIfNeeded(userId, album.id, cover, 'front-cover', 'photos');
+      const up = await uploadDataUrlToDb(album.id, 'front-cover', cover);
       srcToUrl.set(cover, up.src);
       cover = up.src;
       tick('Uploading front cover');
@@ -163,7 +161,7 @@ async function hydrateAlbumMediaToBlob(userId, album, onProgress) {
   let backCover = album.backCover || '';
   if (uniqueBack) {
     tasks.push(async () => {
-      const up = await uploadDataUrlIfNeeded(userId, album.id, backCover, 'back-cover', 'photos');
+      const up = await uploadDataUrlToDb(album.id, 'back-cover', backCover);
       srcToUrl.set(backCover, up.src);
       backCover = up.src;
       tick('Uploading back cover');
@@ -173,14 +171,15 @@ async function hydrateAlbumMediaToBlob(userId, album, onProgress) {
   const musicLibrary = [...(album.musicLibrary || [])];
   dataMusic.forEach(({ idx, m }) => {
     tasks.push(async () => {
-      const up = await uploadDataUrlIfNeeded(userId, album.id, m.src, m.name || `track-${idx + 1}`, 'audio');
+      const mediaId = cleanFileName(m.id || `track-${idx + 1}`);
+      const up = await uploadDataUrlToDb(album.id, mediaId, m.src);
       musicLibrary[idx] = { ...m, src: up.src, storagePath: up.storagePath };
       tick('Uploading music');
     });
   });
 
-  // Upload up to 6 items in parallel for 6x faster publishing on large albums
-  const CONCURRENCY = 6;
+  // Upload up to 4 items in parallel (idempotent upsert, ZERO duplicates!)
+  const CONCURRENCY = 4;
   let cursor = 0;
   const workers = Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, async () => {
     while (cursor < tasks.length) {
@@ -197,20 +196,21 @@ async function hydrateAlbumMediaToBlob(userId, album, onProgress) {
   return { ...album, cover, backCover, photos, musicLibrary };
 }
 
-export async function saveAlbumsBackend(userId, albums) {
+export async function saveAlbumsBackend(_userId, albums) {
   if (!albums?.length) return;
-  const prepared = [];
-  for (const album of albums) {
-    try {
-      prepared.push(await hydrateAlbumMediaToBlob(userId, album));
-    } catch (err) {
-      console.error('Blob offload skipped for album save:', err);
-      prepared.push(album);
-    }
-  }
+  // NEVER upload raw multi-MB base64 blobs inside background autosave (prevents duplicate storage bloat!).
+  // Only save lightweight albums that are already hydrated (no giant base64 strings).
+  const lightweight = albums.filter((a) => {
+    const hasBigPhoto = (a?.photos || []).some((p) => typeof p?.src === 'string' && p.src.startsWith('data:'));
+    const hasBigCover = typeof a?.cover === 'string' && a.cover.startsWith('data:');
+    const hasBigBack = typeof a?.backCover === 'string' && a.backCover.startsWith('data:');
+    const hasBigMusic = (a?.musicLibrary || []).some((m) => typeof m?.src === 'string' && m.src.startsWith('data:'));
+    return !hasBigPhoto && !hasBigCover && !hasBigBack && !hasBigMusic;
+  });
+  if (!lightweight.length) return;
   await api('/api/albums', {
     method: 'POST',
-    body: JSON.stringify({ albums: prepared }),
+    body: JSON.stringify({ albums: lightweight }),
   });
 }
 
@@ -218,8 +218,8 @@ export async function deleteAlbumBackend(_userId, albumId) {
   await api(`/api/albums?id=${encodeURIComponent(albumId)}`, { method: 'DELETE' });
 }
 
-export async function publishAlbumBackend(userId, album, onProgress) {
-  const prepared = await hydrateAlbumMediaToBlob(userId, album, onProgress);
+export async function publishAlbumBackend(_userId, album, onProgress) {
+  const prepared = await hydrateAlbumMediaToDb(album, onProgress);
   onProgress?.(1, 1, 'Publishing live link');
   await api('/api/publish', {
     method: 'POST',
