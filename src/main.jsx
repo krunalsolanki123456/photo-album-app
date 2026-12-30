@@ -1741,7 +1741,7 @@ function App() {
     setPublicView('home');
   };
 
-  if (shareSlug) return <PublicShareView slug={shareSlug} onExit={exitPublicRoute} />;
+  if (shareSlug) return <PublicShareView slug={shareSlug} currentUser={session} onExit={exitPublicRoute} />;
   if (studioHandle) return <PublicStudioView handle={studioHandle} currentUser={session} onExit={exitPublicRoute} />;
   if (!authReady) return <div className="loading">Connecting Flipora…</div>;
 
@@ -3819,7 +3819,7 @@ function ProfileSettingsPage({ user, plan, albums, initialTab = 'profile', onBac
 
 function PublishSharePage({ album, onBack, onPreview, onRepublish }) {
   const [copied, setCopied] = useState(false);
-  const link = album.shareSlug ? `${location.origin}${location.pathname}#/share/${album.shareSlug}` : '';
+  const link = album.shareSlug ? `${location.origin}/share/${album.shareSlug}` : '';
   const ensureLink = async () => { if (link) return link; await onRepublish(); return ''; };
   const copy = async () => { if (!link) { await onRepublish(); return; } try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { window.prompt('Copy this link', link); } };
   const shareText = `${album.title} — view our Flipora album`;
@@ -6757,7 +6757,7 @@ function Preview({ album, onBack, onPublish, publicMode = false, plan = null }) 
   );
 }
 
-function PublicShareView({ slug, onExit }) {
+function PublicShareView({ slug, currentUser, onExit }) {
   const [album, setAlbum] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pwInput, setPwInput] = useState('');
@@ -6767,19 +6767,26 @@ function PublicShareView({ slug, onExit }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      let found = null;
-      if (isBackendConfigured) {
+      // 1. Check local IndexedDB first so creator's device opens instantaneously (0ms) even if API is offline
+      let found = await dbGet(`${PUBLIC_PREFIX}${slug}`).catch(() => null);
+      if (!found && currentUser?.id) {
+        const userAlbums = await dbGet(`${USER_ALBUMS_PREFIX}${currentUser.id}`).catch(() => []);
+        if (Array.isArray(userAlbums)) {
+          found = userAlbums.find((a) => a?.shareSlug === slug) || null;
+        }
+      }
+      // 2. Fallback to backend API for cross-device / client browsers
+      if (!found && isBackendConfigured) {
         try { found = await loadPublicAlbumBackend(slug); }
         catch (err) { console.error('Public album backend lookup failed:', err); }
       }
-      if (!found) found = await dbGet(`${PUBLIC_PREFIX}${slug}`);
       if (!cancelled) setAlbum(found ? normalizeAlbum(found) : null);
     })().finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, currentUser?.id]);
 
   if (loading) return <div className="loading">Opening shared album…</div>;
-  if (!album) return <main className="share-not-found"><BookOpen size={52} /><h1>Album not found</h1><p>This share link is invalid, unpublished, or no longer available.</p><button className="primary" onClick={onExit}>Back to Flipora</button></main>;
+  if (!album) return <main className="share-not-found"><BookOpen size={52} /><h1>Album not found</h1><p>This share link is either invalid/unpublished, or the album is only stored in the creator’s browser (cloud database is required for sharing across different phones &amp; browsers).</p><button className="primary" onClick={onExit}>Back to Flipora</button></main>;
 
   if (album.clientPassword && !unlocked) {
     return (

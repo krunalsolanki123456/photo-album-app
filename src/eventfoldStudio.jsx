@@ -212,7 +212,7 @@ export function EventFoldDashboard({
     try {
       const slug = album.shareSlug || await onEnsureShareLink?.(album.id);
       if (slug) {
-        await copyLink(`${location.origin}${location.pathname}#/share/${slug}`, album.id);
+        await copyLink(`${location.origin}/share/${slug}`, album.id);
       }
     } finally {
       setShareBusy(false);
@@ -693,7 +693,7 @@ export function EventFoldDashboard({
             <div className="efs-sm-link-box">
               <input
                 readOnly
-                value={shareAlbum.shareSlug ? `${location.origin}${location.pathname}#/share/${shareAlbum.shareSlug}` : 'Click below to generate Live Link'}
+                value={shareAlbum.shareSlug ? `${location.origin}/share/${shareAlbum.shareSlug}` : 'Click below to generate Live Link'}
               />
               <button type="button" className="efs-btn-purple" disabled={shareBusy} onClick={() => handleEnsureAndCopy(shareAlbum)}>
                 {copiedId === shareAlbum.id ? <><Check size={14} /> Copied!</> : <><Copy size={14} /> {shareAlbum.shareSlug ? 'Copy' : 'Publish & Copy'}</>}
@@ -703,7 +703,7 @@ export function EventFoldDashboard({
             {shareAlbum.shareSlug && (
               <a
                 className="efs-sm-open"
-                href={`${location.origin}${location.pathname}#/share/${shareAlbum.shareSlug}`}
+                href={`${location.origin}/share/${shareAlbum.shareSlug}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
